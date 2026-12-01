@@ -2,84 +2,65 @@
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Matchday</title><link rel="stylesheet" href="sidebar.css"></head>
 <body>
-  <header><div class="identity"><img src="icons/icon48.png" width="32" height="32" alt=""><div class="brand"><h1>Matchday<span class="brand-period">.</span></h1></div></div><button id="settings-toggle" aria-label="Settings" aria-expanded="false" aria-controls="settings"><img src="icons/settings.svg" width="19" height="19" alt=""></button></header>
+  <header><div class="identity"><img src="icons/icon48.png" width="32" height="32" alt=""><div class="brand"><h1>Matchday<span class="brand-period">.</span></h1></div></div><div class="header-actions"><a id="update-available" href="https://github.com/cryptoteatime/matchday/releases/latest" target="_blank" rel="noopener" hidden title="A newer release is available. Opens the download and update instructions.">Update</a><button id="settings-toggle" aria-label="Settings" aria-expanded="false" aria-controls="settings"><img src="icons/settings.svg" width="19" height="19" alt=""></button></div></header>
   <section id="settings" hidden aria-labelledby="settings-title">
     <div class="settings-top"><div class="settings-heading"><h2 id="settings-title">Settings</h2><button id="settings-done">Done</button></div>
     <div class="settings-tabs" role="tablist" aria-label="Settings sections">
       <button id="settings-tab-general" data-settings-tab="general" role="tab" aria-selected="true" aria-controls="settings-panel-general" tabindex="0">General</button>
       <button id="settings-tab-data" data-settings-tab="data" role="tab" aria-selected="false" aria-controls="settings-panel-data" tabindex="-1">Data</button>
       <button id="settings-tab-forecasts" data-settings-tab="forecasts" role="tab" aria-selected="false" aria-controls="settings-panel-forecasts" tabindex="-1">Forecasts</button>
-      <button id="settings-tab-trading" data-settings-tab="trading" role="tab" aria-selected="false" aria-controls="settings-panel-trading" tabindex="-1">Trading</button>
+      <button id="settings-tab-portfolio" data-settings-tab="portfolio" role="tab" aria-selected="false" aria-controls="settings-panel-portfolio" tabindex="-1">Portfolio</button>
       <button id="settings-tab-history" data-settings-tab="history" role="tab" aria-selected="false" aria-controls="settings-panel-history" tabindex="-1">History</button>
     </div></div>
     <div id="settings-panel-general" role="tabpanel" aria-labelledby="settings-tab-general" >
     <fieldset><legend>Hide sports</legend><div id="hidden-sports"></div></fieldset>
-    <label class="setting-row upcoming-setting"><span>Show upcoming games</span><input id="show-upcoming" type="checkbox" checked></label>
-    <label class="setting-row"><span title="Tennis includes open winner-only matches.">Games</span><select id="market-mode"><option value="expanded">With extra markets</option><option value="combos">In Combo Builder</option><option value="all">All games</option></select></label>
+    <label class="setting-row upcoming-setting"><span>Show upcoming games</span><input id="show-upcoming" type="checkbox" checked title="Show games before they start. Entered upcoming games remain visible in chronological order." aria-description="Show games before they start. Entered upcoming games remain visible in chronological order."></label>
+    <label class="setting-row"><span title="Tennis includes open winner-only matches.">Games</span><select id="market-mode" title="Choose games with extra markets, confirmed Combo Builder eligibility, or all supported games. Tennis allows winner-only markets." aria-description="Choose games with extra markets, confirmed Combo Builder eligibility, or all supported games. Tennis allows winner-only markets."><option value="expanded">With extra markets</option><option value="combos">In Combo Builder</option><option value="all">All games</option></select></label>
+    <div class="update-controls"><span id="update-version"></span><button id="update-check" title="Check the public GitHub release. Does not install code or change your settings.">Check updates</button></div><p id="update-status" role="status"></p>
     </div>
     <div id="settings-panel-data" role="tabpanel" aria-labelledby="settings-tab-data" hidden >
     <label class="setting-row" title="ESPN public scoreboards. No key required; coverage and availability vary."><span>Backup live scores</span><input id="live-backup" type="checkbox" checked></label>
     <fieldset class="data-settings"><legend>Optional API keys</legend>
       <p>Keys stay in this browser and go only to their provider.</p>
-      <label for="football-data-key">Soccer · football-data.org</label><input id="football-data-key" data-key="footballData" type="password" autocomplete="off" spellcheck="false" placeholder="Optional free API key" maxlength="256">
+      <label for="football-data-key">Soccer · football-data.org</label><input id="football-data-key" data-key="footballData" type="password" autocomplete="off" spellcheck="false" placeholder="Optional free API key" maxlength="256" title="Optional football-data.org key. Stored locally and sent only to that provider." aria-description="Optional football-data.org key. Stored locally and sent only to that provider.">
       <a href="https://www.football-data.org/client/register" target="_blank" rel="noopener">Get key ↗</a>
-      <label for="api-football-key">Soccer, hockey & NFL/NCAA · API-Sports</label><input id="api-football-key" data-key="apiFootball" type="password" autocomplete="off" spellcheck="false" placeholder="Optional API-Sports key" maxlength="256">
+      <label for="api-football-key">Soccer, hockey & NFL/NCAA · API-Sports</label><input id="api-football-key" data-key="apiFootball" type="password" autocomplete="off" spellcheck="false" placeholder="Optional API-Sports key" maxlength="256" title="Optional API-Sports key for supported soccer, hockey and American football feeds. Provider quotas still apply." aria-description="Optional API-Sports key for supported soccer, hockey and American football feeds. Provider quotas still apply.">
       <a href="https://dashboard.api-football.com/register" target="_blank" rel="noopener">Get key ↗</a>
-      <label for="cfbd-key">NCAA FB · CollegeFootballData</label><input id="cfbd-key" data-key="cfbd" type="password" autocomplete="off" spellcheck="false" placeholder="Optional free API key" maxlength="256">
+      <label for="cfbd-key">NCAA FB · CollegeFootballData</label><input id="cfbd-key" data-key="cfbd" type="password" autocomplete="off" spellcheck="false" placeholder="Optional free API key" maxlength="256" title="Optional CollegeFootballData key for supported NCAA football history." aria-description="Optional CollegeFootballData key for supported NCAA football history.">
       <a href="https://collegefootballdata.com/key" target="_blank" rel="noopener">Get key ↗</a>
       <button id="test-feeds">Check saved keys</button><div id="feed-checks" role="status"></div>
       <p id="key-status" role="status"></p>
     </fieldset>
     </div>
     <div id="settings-panel-forecasts" role="tabpanel" aria-labelledby="settings-tab-forecasts" hidden>
-      <label class="setting-row"><span>Model</span><select id="forecast-sport"><option value="fifteen">15m</option><option value="soccer">Soccer</option><option value="hockey">Hockey</option><option value="nfl">NFL</option><option value="ncaaf">NCAA Football</option><option value="tennis">Tennis</option></select></label>
-      <label class="setting-row"><span>Profile</span><select id="forecast-profile"><option value="default">Default</option><option value="cautious">Cautious</option><option value="custom">Custom</option></select></label>
+      <label class="setting-row"><span>Model</span><select id="forecast-sport" title="Each sport and 15m model has separate settings." aria-description="Each sport and 15m model has separate settings."><option value="fifteen">15m</option><option value="soccer">Soccer</option><option value="hockey">Hockey</option><option value="nfl">NFL</option><option value="ncaaf">NCAA Football</option><option value="tennis">Tennis</option></select></label>
+      <label class="setting-row"><span>Profile</span><select id="forecast-profile" title="Default preserves the original model. Cautious is an experimental preset. Custom lets you set individual values. Changes are drafts until Apply." aria-description="Default preserves the original model. Cautious is an experimental preset. Custom lets you set individual values. Changes are drafts until Apply."><option value="default">Default</option><option value="cautious">Cautious</option><option value="custom">Custom</option></select></label>
       <div id="forecast-fields"></div>
-      <div class="portfolio-actions"><button id="forecast-apply">Apply</button><button id="forecast-reset">Reset model</button></div>
-      <p class="forecast-note">Experimental · affects forecasts, highlights and exit evaluations.</p>
+      <div class="portfolio-actions"><button id="forecast-apply" title="Save only this model’s displayed values. Other models and API connections are unchanged." aria-description="Save only this model’s displayed values. Other models and API connections are unchanged.">Apply</button><button id="forecast-reset" title="Fill this model with its original values. Apply is still required; other models are unchanged." aria-description="Fill this model with its original values. Apply is still required; other models are unchanged.">Reset model</button></div>
+      <p class="forecast-note">Experimental · forecasts and screens only.</p>
       <p id="forecast-status" role="status"></p>
     </div>
-    <div id="settings-panel-trading" role="tabpanel" aria-labelledby="settings-tab-trading" hidden >
+    <div id="settings-panel-portfolio" role="tabpanel" aria-labelledby="settings-tab-portfolio" hidden >
     <fieldset id="portfolio-settings" class="data-settings"><legend>Kalshi portfolio</legend>
       <p id="portfolio-status" role="status">Not connected</p>
       <p>Read-only · key stays in this browser.</p>
       <details id="portfolio-credentials" open><summary id="portfolio-credentials-label">Connect a key</summary>
-        <label for="portfolio-key-id">API key ID</label><input id="portfolio-key-id" type="password" autocomplete="off" spellcheck="false" placeholder="Read-only key ID" maxlength="100">
-        <label for="portfolio-private-key">Private key file</label><input id="portfolio-private-key" type="file" accept=".pem,.key,.txt" autocomplete="off">
+        <label for="portfolio-key-id">API key ID</label><input id="portfolio-key-id" type="password" autocomplete="off" spellcheck="false" placeholder="Read-only key ID" maxlength="100" title="Your own Kalshi read-only key ID. Trade and transfer scopes are rejected." aria-description="Your own Kalshi read-only key ID. Trade and transfer scopes are rejected.">
+        <label for="portfolio-private-key">Private key file</label><input id="portfolio-private-key" type="file" accept=".pem,.key,.txt" autocomplete="off" title="Import a read-only private key locally. It is not included in a ZIP or shared with sports-data providers." aria-description="Import a read-only private key locally. It is not included in a ZIP or shared with sports-data providers.">
         <div class="portfolio-actions"><button id="portfolio-connect">Connect</button></div>
       </details><div class="portfolio-actions"><button id="portfolio-disconnect">Disconnect</button></div>
-    </fieldset>
-    <fieldset class="data-settings" id="paper-settings"><legend>Paper exits · 15m</legend>
-      <label class="setting-row"><span>Paper exits</span><input id="paper-enabled" type="checkbox" checked></label>
-      <details><summary>Simulation rules</summary>
-        <label>Minimum simulated profit ($)<input id="paper-profit" type="number" min="0" max="10000" step="0.01" value="0.01"></label>
-        <label>Confidence below (%)<input id="paper-confidence" type="number" min="50" max="99" step="1" value="80"></label>
-        <label>Drop from peak (pp)<input id="paper-drop" type="number" min="1" max="50" step="1" value="10"></label>
-        <label>Fee/slippage reserve (¢/contract)<input id="paper-reserve" type="number" min="0" max="100" step="0.1" value="2"></label>
-
-      </details>
-      <p id="paper-rule-status" role="status"></p>
-      <label class="setting-row"><span>Enable live exits · no entries</span><input id="live-exits-enabled" type="checkbox"></label>
-      <p id="live-exit-status" role="status">Live exits off · separate trading key required</p>
-      <details id="live-exit-credentials"><summary>Live exit connection</summary>
-        <p>Separate same-account key · read + write::trade permissions.</p>
-        <label for="live-exit-key-id">Exit API key ID</label><input id="live-exit-key-id" type="password" autocomplete="off" maxlength="100">
-        <label for="live-exit-key-file">Exit private-key file</label><input id="live-exit-key-file" type="file" accept=".pem,.key,.txt">
-        <button id="live-exit-connect">Connect exit key</button>
-        <p>Direct 15m holdings only · reducing IOC orders. Unknown order results pause exits. Fees and fills may vary.</p>
-      </details>
     </fieldset>
     </div>
     <div id="settings-panel-history" role="tabpanel" aria-labelledby="settings-tab-history" hidden >
     <fieldset class="data-settings prediction-settings"><legend>Prediction history</legend>
       <p id="prediction-status" role="status">Recording locally · checking history…</p>
       <div id="prediction-results"></div>
-      <div class="portfolio-actions"><button id="prediction-check">Check results</button><button id="prediction-export">Export history</button></div>
+      <div class="portfolio-actions"><button id="prediction-check">Check results</button><button id="prediction-export" title="Save local sports forecasts and confirmed outcomes to a file. Keep personal exports out of public issues and commits." aria-description="Save local sports forecasts and confirmed outcomes to a file. Keep personal exports out of public issues and commits.">Export history</button></div>
       <p title="Samples about every two minutes while Brave runs. A separate local archive preserves first forecasts, fixed-stage samples and outcomes for up to 90 days, 5,000 games or 32 MB. Detailed polls are compacted. Export for a permanent copy; records removed before this archive was enabled cannot be recovered automatically.">Local archive · up to 90 days · no account or trade data.</p>
     </fieldset>
     <fieldset class="data-settings"><legend>15m history</legend>
-      <p id="paper-status" role="status">Paper only · live orders disabled</p><details><summary>Forecast checks</summary><div id="paper-calibration">Waiting for confirmed outcomes.</div></details>
-      <div class="portfolio-actions"><button id="paper-check">Check paper log</button><button id="paper-export">Export paper history</button></div>
+      <p id="paper-status" role="status">Forecast history · no orders</p><details><summary>Forecast checks</summary><div id="paper-calibration">Waiting for confirmed outcomes.</div></details>
+      <div class="portfolio-actions"><button id="paper-check">Check history</button><button id="paper-export" title="Export 15m forecasts and confirmed outcomes for offline review. Existing historical records are preserved." aria-description="Export 15m forecasts and confirmed outcomes for offline review. Existing historical records are preserved.">Export 15m history</button></div>
     </fieldset>
     </div>
   </section>

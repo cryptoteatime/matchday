@@ -38,8 +38,7 @@
   },
   "credentials": {
     "sportsApiKeys": null,
-    "portfolioKey": null,
-    "liveExitKey": null
+    "portfolioKey": null
   },
-  "liveExitsEnabled": false
+  "orderSubmission": false
 }

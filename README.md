@@ -56,8 +56,8 @@ Fresh installations contain **no API keys, trading credentials, positions, favor
 | Keyless backup scores | On |
 | Forecasts | Original model settings |
 | API/portfolio connections | Not connected |
-| Paper exit monitoring | On; simulation only |
-| Live exits | **Off** |
+| Forecast history | On; local recording |
+| Order submission | **Not implemented** |
 
 See [docs/defaults.json](docs/defaults.json) for preference/forecast values. Updates preserve an existing installation's settings.
 
@@ -73,7 +73,7 @@ In 15m, green entered cards lead, then blue/purple screens and remaining cards. 
 
 ## Forecasting
 
-**Settings → Forecasts** selects a model, profile and bounded weights. Edit a draft, then **Apply**. **Reset model** fills that model's original values; Apply saves the reset. Other sports, API keys and execution settings are preserved.
+**Settings → Forecasts** selects a model, profile and bounded weights. Edit a draft, then **Apply**. **Reset model** fills that model's original values; Apply saves the reset. Other sports and API connections are preserved.
 
 <p align="center"><img src="docs/screenshots/forecasts.jpg" alt="Compact forecast settings with profiles and bounded weights" width="340"></p>
 
@@ -89,6 +89,8 @@ In 15m, green entered cards lead, then blue/purple screens and remaining cards. 
 
 Custom forecasts have distinct model IDs and recorded numeric settings. They cannot inherit an old model's confirmed 15m blue state and are excluded from frozen default-model comparison cohorts. First forecasts and existing anchors remain unchanged. Settings reuse cached inputs and subsequent normal updates; applying a profile does not reset feeds or force new provider requests.
 
+Hover or focus a forecast field for a short explanation. Tooltips also clarify the relevant settings and pace values.
+
 See [docs/FORECASTING.md](docs/FORECASTING.md) for formulas, parameter scope and research. Percentages are **uncalibrated estimates**, not guarantees, market prices or financial advice. A high probability does not establish a favorable trade at a high ask. Goal ranges are scoring scenarios, not calibrated confidence intervals.
 
 ## Optional connections
@@ -100,16 +102,19 @@ Keyless sources work without registration. Feeds can lag, disagree, rate-limit o
 | football-data.org | Supported soccer results/history | Settings → Data; [register](https://www.football-data.org/client/register) |
 | API-Sports | Supported soccer, hockey and American football statistics | Settings → Data; [provider dashboard](https://dashboard.api-football.com/register) |
 | CollegeFootballData | NCAA football context | Settings → Data; [provider keys](https://collegefootballdata.com/key) |
-| Kalshi read-only key | Portfolio/combos tracking; supported authenticated data transport | Settings → Trading; import your own key ID/private key file |
-| Separate Kalshi trading key | Optional live exit adapter | Settings → Trading; separate same-account key; off by default |
+| Kalshi read-only key | Portfolio/combos tracking; supported authenticated data transport | Settings → Portfolio; import your own read-only key ID/private key file |
 
 Plans, scopes and free-tier availability can change. Use your actual entitlement and provider terms. Matchday preserves budgets/cooldowns across reloads and falls back only where access and coverage permit. It does not rotate keys or bypass limits.
 
-### Optional exits
+### Read-only scope
 
-Paper exits are simulation. Live exits require explicit enable, a separate supported `read` + `write::trade` key, matching account, fresh holdings/evidence and a reducing IOC order. There are **no entry, addition or reversal actions**. Unknown order results pause further attempts. Current live validation accepts the default 15m model identity; custom profiles remain ineligible. Forecast controls never enable live orders.
+Matchday is an aid: filtering, scores, statistics, forecasts, portfolio markers and local research. It has **no order-submission code, trading-key form, live-exit toggle or paper-exit simulation**. The optional Kalshi connection is read-only. Trades are made by you on the platform.
 
-Review [docs/PRIVACY.md](docs/PRIVACY.md) and the source before connecting a trading key. This release's preparation and verification placed no orders.
+### Update notices
+
+The sidebar checks the public GitHub release at most twice daily, with persistent caching/backoff. A compact **Update** link appears only when a newer stable release is known. Settings → General shows the installed version and **Check updates**. No keys, portfolio data or model settings are sent to GitHub; nothing is installed automatically.
+
+For this unpacked installation, download the release, replace files in the same folder and reload the extension while keeping browser storage. A future Chrome Web Store build can use the browser's automatic-update system; the current GitHub ZIP is a manual installation. Never clear storage just to update.
 
 ## Privacy and permissions
 

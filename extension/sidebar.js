@@ -11,7 +11,7 @@
   let fifteenData=null,fifteenBusy=false,fifteenError='',fifteenAttempt=0,fifteenTimer,fifteenMode=false,fifteenMeta={},fifteenFavorites=[],fifteenFavoriteMigration=false,fifteenPaintAt=0;
   let fifteenReadingOrder=null,fifteenOrderScope='',fifteenPointerCard=null,fifteenForceOrder=false,fifteenWasScrolled=false;
   const fifteenState=globalThis.MatchdayFifteenView?.createState?.();
-  globalThis.MatchdaySidebarCheck?.attach({runtime:chrome.runtime,document,state:()=>({active:!document.hidden&&fifteenMode&&!settingsOpen&&!comparison&&view==='games',ready:!!fifteenData&&!fifteenError&&Date.now()>=fifteenData.checkedAt&&Date.now()-fifteenData.checkedAt<=30000,rows:fifteenState?.inspect?.()||[]})});
+  globalThis.MatchdaySidebarCheck?.attach({runtime:chrome.runtime,document,state:()=>({forecasts:!document.hidden&&settingsOpen&&settingsTab==='forecasts',active:!document.hidden&&fifteenMode&&!settingsOpen&&!comparison&&view==='games',ready:!!fifteenData&&!fifteenError&&Date.now()>=fifteenData.checkedAt&&Date.now()-fifteenData.checkedAt<=30000,rows:fifteenState?.inspect?.()||[]})});
   const fifteenWire=MatchdayFifteenWire.receiver();let wireRecovery,wireRecoveryAt=0;
   function receiveFifteenWire(frame){if(fifteenWire.seen(frame))return true;const data=fifteenWire.accept(frame);if(!data)return false;acceptFifteen(data);if(fifteenMode&&!settingsOpen)scheduleRender();return true;}
   function recoverFifteenWire(){
@@ -107,14 +107,26 @@
     }catch(e){$('prediction-status').textContent=e.message||'Couldn’t read prediction history.';}
     finally{$('prediction-check').disabled=false;$('prediction-export').disabled=false;}
   }
+  function updateStatus(data){
+    if(!data?.ok||!/^\d+(?:\.\d+){2,3}$/.test(data.current||''))return;
+    $('update-version').textContent='v'+data.current;
+    const link=$('update-available');link.hidden=!data.available;
+    if(data.available){link.href=data.url;link.textContent='Update '+data.version;}
+    $('update-status').textContent=data.available?'Update available':data.error?'Check unavailable':data.checkedAt?'Up to date':'';
+  }
+  async function checkUpdates(check=false){
+    if(check)$('update-check').disabled=true;
+    try{updateStatus(await chrome.runtime.sendMessage({type:'matchday:updates',check}));}
+    catch{if(check)$('update-status').textContent='Check unavailable';}
+    finally{if(check)$('update-check').disabled=false;}
+  }
   async function paperReport(download=false){
-    try{$('paper-export').disabled=true;let parts,d;if(download){$('paper-status').textContent='Exporting…';const result=await MatchdayPaperExport.read(chrome.runtime);parts=result.parts;d=result.summary;}else{const r=await chrome.runtime.sendMessage({type:'matchday:paper-report',export:false});if(!r?.ok)throw Error();d=r.data;}$('paper-status').textContent=d.error||`Paper only · ${d.exits} simulated exits · ${d.settled}/${d.rounds} markets settled${d.lastAt?' · checked '+new Date(d.lastAt).toLocaleTimeString():''}${d.comparison?.status==='ready'?' · comparison ready':d.comparison?.status==='error'?' · comparison unavailable':''}`;
+    try{$('paper-export').disabled=true;let parts,d;if(download){$('paper-status').textContent='Exporting…';const result=await MatchdayPaperExport.read(chrome.runtime);parts=result.parts;d=result.summary;}else{const r=await chrome.runtime.sendMessage({type:'matchday:paper-report',export:false});if(!r?.ok)throw Error();d=r.data;}$('paper-status').textContent=d.error||`Forecasts · ${d.settled}/${d.rounds} markets settled${d.lastAt?' · checked '+new Date(d.lastAt).toLocaleTimeString():''}${d.comparison?.status==='ready'?' · comparison ready':d.comparison?.status==='error'?' · comparison unavailable':''}`;
       $('paper-calibration').innerHTML=(d.probabilityChecks||[]).map(c=>`<p>${escape(c.model)} · ${escape(c.band)}: predicted ${Math.round(c.predicted*100)}%, observed ${Math.round(c.observed*100)}% · ${c.samples} markets / ${c.windows} time windows</p>`).join('')||'Waiting for confirmed outcomes. Recent, overlapping markets do not validate a win percentage.';
       if(download){const url=URL.createObjectURL(new Blob(parts,{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='matchday-paper-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-    }catch{$('paper-status').textContent='Paper history unavailable · saved data kept';}finally{$('paper-export').disabled=false;}
+    }catch{$('paper-status').textContent='Forecast history unavailable · saved data kept';}finally{$('paper-export').disabled=false;}
   }
-  async function liveExitStatus(){try{const r=await chrome.runtime.sendMessage({type:'matchday:live-exit-status'});if(r?.ok){$('live-exits-enabled').checked=r.status.enabled===true;$('live-exit-status').textContent=r.status.message;}}catch{$('live-exit-status').textContent='Live status unavailable';}}
-  async function connectExitKey(){const file=$('live-exit-key-file').files?.[0];if(!file||file.size>32000){$('live-exit-status').textContent='Choose an exit private-key file';return;}try{const r=await chrome.runtime.sendMessage({type:'matchday:live-exit-connect',id:$('live-exit-key-id').value.trim(),pem:await file.text()});if(!r?.ok)throw Error(r?.message);$('live-exit-key-id').value='';$('live-exit-key-file').value='';await liveExitStatus();}catch(e){$('live-exit-status').textContent=e.message||'Couldn’t connect exit key';}}
+
   function recordDisplayed(sorted){
     if(!globalThis.MatchdayPredictionLog||error||settingsOpen||comparison||document.hidden)return;
     const visible=new Set([...document.querySelectorAll('article [data-entered]')].map(el=>el.dataset.entered)),at=Date.now(),observations=[];
@@ -230,7 +242,7 @@
   }
   function renderForecastControls(draft){
     const controls=MatchdayForecastControls,sport=$('forecast-sport').value,config=draft||controls.get(sport),schema=controls.schemas[sport];
-    $('forecast-fields').innerHTML=Object.entries(schema).map(([key,f])=>`<label class="setting-row"><span>${escape(f.label)}</span><input aria-label="${escape(f.label)}" data-forecast-field="${key}" type="number" min="${f.min}" max="${f.max}" step="${f.step}" value="${config[key]}"></label>`).join('');
+    $('forecast-fields').innerHTML=Object.entries(schema).map(([key,f])=>`<label class="setting-row forecast-field"><span>${escape(f.label)}</span><input aria-label="${escape(f.label)}" aria-describedby="forecast-help-${key}" data-forecast-field="${key}" type="number" min="${f.min}" max="${f.max}" step="${f.step}" value="${config[key]}"><span id="forecast-help-${key}" class="field-tooltip" role="tooltip">${escape(f.help)}</span></label>`).join('');
     const same=name=>JSON.stringify(config)===JSON.stringify(controls.preset(sport,name));
     $('forecast-profile').querySelector('[value="cautious"]').disabled=!('temperature'in config);
     $('forecast-profile').value=same('default')?'default':same('cautious')?'cautious':'custom';
@@ -245,9 +257,9 @@
     try{await chrome.storage.local.set({[controls.KEY]:draft});controls.set(draft);$('forecast-status').textContent='Saved';render();}
     catch{$('forecast-status').textContent='Couldn’t save';}finally{$('forecast-apply').disabled=false;}
   }
-  const settingsTabs=['general','data','forecasts','trading','history'];
+  const settingsTabs=['general','data','forecasts','portfolio','history'];
   function selectSettingsTab(tab,{focus=false,load=false}={}) {
-    settingsTab=settingsTabs.includes(tab)?tab:'general';
+    if(tab==='trading')tab='portfolio';settingsTab=settingsTabs.includes(tab)?tab:'general';
     for(const key of settingsTabs){
       const active=key===settingsTab,button=$('settings-tab-'+key);
       button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;
@@ -255,7 +267,7 @@
     }
     $('settings').scrollTop=0;
     if(focus)$('settings-tab-'+settingsTab).focus();
-    if(load){if(settingsTab==='history'){predictionReport();paperReport();}else if(settingsTab==='trading')liveExitStatus();else if(settingsTab==='forecasts')renderForecastControls();}
+    if(load){if(settingsTab==='history'){predictionReport();paperReport();}else if(settingsTab==='forecasts')renderForecastControls();}
   }
   $('settings').addEventListener('keydown',event=>{
     const tab=event.target.closest('[data-settings-tab]');if(!tab)return;
@@ -436,7 +448,7 @@
     const adjustment=p.redCardAdjustment;
     const note=p.hockeyEstimate?`Hockey scenario using ${p.hockeyEstimate.used.join(', ')}. Shot-volume effects are bounded; current strength affects only the next ${p.hockeyEstimate.stateWindowSeconds} game-clock seconds. Uncalibrated model; not shot-quality xG or trade odds.`:p.soccerEstimate?`Estimated regulation result from ${p.soccerEstimate.historical?'season scoring rates':'neutral team priors'}, live score/clock${adjustment?', red card':''}${p.soccerEstimate.used.length?', '+p.soccerEstimate.used.join(', '):''}. Bounded, unvalidated assumptions; not calibrated trade odds.${p.soccerEstimate.assumedAdded?' Assumes 5 minutes of second-half added time until an allowance is reported; the countdown does not use this assumption.':''}${p.soccerEstimate.rolling?' Announced or assumed allowance has elapsed; forecasts a rolling one-minute tail while play remains live.':p.soccerEstimate.minimumEnd?' To the announced minimum only; more time may be played.':''}`:adjustment?(adjustment.unavailable||`Rough red-card scenario using ${adjustment.basis}. Remaining expected goals: home ${adjustment.homeRemaining.toFixed(2)}, away ${adjustment.awayRemaining.toFixed(2)}. Unvalidated model; not a win probability.`):p.historical?`Season scoring rates + live pace · ${(p.historySources||[]).join(', ')}. Unvalidated estimate; injury and lineup effects are not quantified.`:p.stoppage?'Pace continues through added time. A reported minimum is not a final-whistle prediction.':'Whole-game scoring pace projection';
     const projected=Number.isFinite(p.projected)?'~'+p.projected.toFixed(1):'—';
-    return `<div class="pace-strip" aria-label="Scoring pace estimate"><span><small>Total ${p.unit}</small><strong>${p.total}</strong></span><span><small>${metric}</small><strong>${rate}</strong></span><span class="projection ${adjustment?'card-adjusted':''}" title="${escape(note)}"><small>${p.stoppage?(p.minimumEnd?'Min. total':'Est. total'):adjustment?'Adj. total':p.hockeyEstimate||p.soccerEstimate?.used.length?'Stats + pace':p.historical?'Stats + pace':'Projected total'}</small><strong>${projected}</strong>${p.range?`<small class="projection-range" title="Central 80% remaining-goals Poisson model range. Uncalibrated; does not include model, feed or added-time uncertainty. Not trade odds.">Range ${p.range.lower}–${p.range.upper}</small>`:''}</span></div>${soccerResultRow(g,p.soccerEstimate,note)}`;
+    return `<div class="pace-strip" aria-label="Scoring pace estimate"><span title="Combined scoring by both teams so far."><small>Total ${p.unit}</small><strong>${p.total}</strong></span><span title="${g.sport==='soccer'||g.sport==='hockey'?'Elapsed game minutes divided by goals. A lower number means faster scoring; zero goals shows a dash.':'Points scored per elapsed game-clock minute.'}"><small>${metric}</small><strong>${rate}</strong></span><span class="projection ${adjustment?'card-adjusted':''}" title="${escape(note)}"><small>${p.stoppage?(p.minimumEnd?'Min. total':'Est. total'):adjustment?'Adj. total':p.hockeyEstimate||p.soccerEstimate?.used.length?'Stats + pace':p.historical?'Stats + pace':'Projected total'}</small><strong>${projected}</strong>${p.range?`<small class="projection-range" title="Central 80% remaining-goals Poisson model range. Uncalibrated; does not include model, feed or added-time uncertainty. Not trade odds.">Range ${p.range.lower}–${p.range.upper}</small>`:''}</span></div>${soccerResultRow(g,p.soccerEstimate,note)}`;
   }
   function soccerResultRow(g,e,note) {
     if(!e)return '';
@@ -641,7 +653,7 @@
     if(!button) return;
     if(button.id==='fifteen-reorder'){fifteenForceOrder=true;$('games').scrollTop=0;render();}
     else if(button.dataset.streamAuto){selectedStreams.delete(button.dataset.streamAuto);closeStreams();render();}
-    else if(button.id==='live-exit-connect'){if(event.isTrusted)connectExitKey();}
+    else if(button.id==='update-check'){await checkUpdates(true);}
     else if(button.id==='paper-check'){paperReport();}
     else if(button.id==='paper-export'){paperReport(true);}
     else if(button.id==='prediction-check'){predictionReport(true);}
@@ -691,9 +703,6 @@
     if(!event.target.matches('input,select')) return;
     if(event.target.closest('#portfolio-settings'))return;
     if(event.target.closest('#settings-panel-forecasts')){if(event.target.id==='forecast-sport'){renderForecastControls();}else if(event.target.id==='forecast-profile'){if(event.target.value!=='custom')renderForecastControls(MatchdayForecastControls.preset($('forecast-sport').value,event.target.value));$('forecast-status').textContent='Unsaved';}else{$('forecast-profile').value='custom';$('forecast-status').textContent='Unsaved';}return;}
-    if(event.target.id==='live-exits-enabled'){if(!event.isTrusted){event.target.checked=false;return;}const enabled=event.target.checked;try{if(enabled){const inputs=[$('paper-profit'),$('paper-confidence'),$('paper-drop'),$('paper-reserve')];if(inputs.some(el=>!el.checkValidity()||el.value===''))throw Error('Check exit rule values first');const [minProfit,confidence,drop,reserve]=inputs.map(el=>Number(el.value));await chrome.storage.local.set({matchdayPaperExitSettings:{enabled:$('paper-enabled').checked,minProfit,confidence:confidence/100,drop:drop/100,reservePerContract:reserve/100}});}const r=await chrome.runtime.sendMessage({type:'matchday:live-exit-enable',enabled});if(!r?.ok)throw Error(r?.message);await liveExitStatus();}catch(e){event.target.checked=false;$('live-exit-status').textContent=e.message||'Live exits remain off';}return;}
-    if(event.target.closest('#live-exit-credentials'))return;
-    if(event.target.closest('#paper-settings')){const inputs=[$('paper-profit'),$('paper-confidence'),$('paper-drop'),$('paper-reserve')];if(inputs.some(el=>!el.checkValidity()||el.value==='')){$('paper-rule-status').textContent='Check simulation rule values';return;}const [minProfit,confidence,drop,reserve]=inputs.map(el=>Number(el.value));try{await chrome.storage.local.set({matchdayPaperExitSettings:{enabled:$('paper-enabled').checked,minProfit,confidence:confidence/100,drop:drop/100,reservePerContract:reserve/100}});$('paper-rule-status').textContent='Saved';}catch{$('paper-rule-status').textContent='Couldn’t save paper rules';}return;}
     if(event.target.dataset.key){
       const key=event.target.dataset.key;dataKeys[key]=event.target.value.trim();
       try{await chrome.storage.local.set({matchdayDataKeys:dataKeys});$('key-status').textContent='Saved in this browser.';}catch{$('key-status').textContent='Couldn’t save the key. Try again.';}
@@ -707,13 +716,12 @@
   });
   document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(openStreams.size){const id=[...openStreams][0];closeStreams();[...document.querySelectorAll('[data-stream-options]')].find(el=>el.dataset.streamOptions===id)?.querySelector('summary').focus();event.preventDefault();return;}if(settingsOpen){settingsOpen=false;render();$('settings-toggle').focus();}else if(comparison)closeComparison();}});
   $('sort').addEventListener('change',render);
-  chrome.storage.local.get(['matchdayFavorites','matchdayPreferences','matchdayTracking','matchdayDataKeys','matchdayPortfolioStatus','matchdayFifteenFavorites','matchdayFifteenView','matchdayPaperExitSettings','matchdaySettingsTab']).then(async values=>{
+  chrome.storage.local.get(['matchdayFavorites','matchdayPreferences','matchdayTracking','matchdayDataKeys','matchdayPortfolioStatus','matchdayFifteenFavorites','matchdayFifteenView','matchdaySettingsTab']).then(async values=>{
     await globalThis.MatchdayForecastControls?.ready;
     favorites=Array.isArray(values.matchdayFavorites)?values.matchdayFavorites.filter(x=>typeof x==='string'):[];
     fifteenFavoriteMigration=values.matchdayFifteenFavorites?.schema===1;
     fifteenFavorites=fifteenFavoriteMigration&&Array.isArray(values.matchdayFifteenFavorites.keys)?values.matchdayFifteenFavorites.keys.filter(k=>/^KX[A-Z0-9]+15M(?::[A-Z0-9]{2,10})?$/.test(k)):[];
     const restored=fifteenState?.restore(values.matchdayFifteenView);if(restored?.rows.length)fifteenData=restored;
-    const pc=values.matchdayPaperExitSettings;if(pc){$('paper-enabled').checked=pc.enabled!==false;for(const [id,value] of [['paper-profit',pc.minProfit],['paper-confidence',pc.confidence*100],['paper-drop',pc.drop*100],['paper-reserve',pc.reservePerContract*100]])if(Number.isFinite(value))$(id).value=value;}
     selectSettingsTab(values.matchdaySettingsTab);
     tracking=MatchdayTracking.normalize(values.matchdayTracking);
     dataKeys=values.matchdayDataKeys||{};
@@ -723,8 +731,8 @@
   }).catch(()=>refresh());
   chrome.storage.onChanged.addListener((changes,area)=>{
     if(area!=='local') return;
+    if(changes.matchdayUpdateCheck)checkUpdates();
     if(changes.matchdayForecastSettings){MatchdayForecastControls.set(changes.matchdayForecastSettings.newValue);if(settingsOpen&&settingsTab==='forecasts')renderForecastControls();render();}
-    if(changes.matchdayLiveExitControl||changes.matchdayLiveExitStatus)liveExitStatus();
     if(changes.matchdayPortfolioStatus)portfolioState(changes.matchdayPortfolioStatus.newValue);
     // Score caches, histories and request budgets do not change this view.
     if(!['matchdayTracking','matchdayFavorites','matchdayPreferences','matchdayFifteenFavorites'].some(key=>changes[key]))return;
@@ -735,6 +743,7 @@
     render();
     if(changes.matchdayPreferences)refresh();
   });
+  checkUpdates();
   watchFifteen();
   setInterval(()=>{if(!document.hidden&&!fifteenMode&&!settingsOpen)refresh();},15000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){streamWatchAt=0;renewFifteenStream();refreshFifteen();if(!fifteenMode)refresh();}else chrome.runtime.sendMessage({type:'matchday:fifteen-watch',visible:false}).catch(()=>{});});

@@ -5,7 +5,7 @@ import {join} from 'node:path';
 // Audit the actual index, not every untracked file in a personal installation.
 const paths=execFileSync('git',['ls-files','--cached','-z'],{encoding:'utf8'}).split('\0').filter(Boolean);
 if(!paths.length)throw Error('No staged/tracked public files to audit');
-const allowedReports=new Set(['reports/prediction-experiment-1.json','reports/fifteen-calibration-candidate-1.json','reports/sports-comparison-plan-1.json','reports/verification-1.63.0.md']);
+const allowedReports=new Set(['reports/prediction-experiment-1.json','reports/fifteen-calibration-candidate-1.json','reports/sports-comparison-plan-1.json','reports/verification-1.63.0.md','reports/verification-1.64.0.md']);
 const privateValues=new Set();
 function collect(v,key=''){
   if(typeof v==='string'&&/key|token|secret|pem/i.test(key)&&v.length>=12)privateValues.add(v);

@@ -292,3 +292,14 @@ article.fifteen-card.supported, article.fifteen-card.blue-tracking { border-colo
 article.fifteen-card.blue-tracking .fifteen-verdict { color:var(--cyan); }
 article.fifteen-card.supported.model-gap { border-color:#b5a2ff; box-shadow:inset 3px 0 #b5a2ff; }
 
+
+.header-actions { display:flex; align-items:center; gap:10px; }
+#update-available { color:var(--cyan); font-size:11px; text-decoration:none; border:1px solid #38545b; border-radius:5px; padding:6px 8px; }
+#update-available[hidden] { display:none; }
+.update-controls { display:flex; justify-content:space-between; align-items:center; margin-top:24px; color:#9999a6; font-size:12px; }
+#update-check { color:var(--cyan); font-size:11px; }
+#update-status { color:#9999a6; font-size:11px; }
+
+.forecast-field { position:relative; }
+.field-tooltip { display:none; position:absolute; left:0; right:0; bottom:calc(100% - 6px); z-index:5; padding:10px 12px; border:1px solid #405965; border-radius:6px; background:#171a21; color:#dce5eb; font-size:12px; line-height:1.5; box-shadow:0 5px 18px #0008; pointer-events:none; }
+.forecast-field:hover .field-tooltip, .forecast-field:focus-within .field-tooltip { display:block; }

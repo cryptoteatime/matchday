@@ -1,6 +1,6 @@
 # Forecasting and custom profiles
 
-The defaults are the original models, not newly fitted weights. `extension/forecast-controls.js` defines the bounded settings. Controls alter forecasts only when the user explicitly applies a profile. They never change API keys, feed cadence, source-validation gates or trading enable state.
+The defaults are the original models, not newly fitted weights. `extension/forecast-controls.js` defines the bounded settings. Controls alter forecasts only when the user explicitly applies a profile. They never change API keys, feed cadence, source-validation gates or account settings.
 
 ## Strategies and parameters
 
@@ -45,6 +45,10 @@ Frozen automatic comparisons accept their exact predeclared default model versio
 
 Exports are private local artifacts. Offline tools in `scripts/` read explicitly supplied exports; never commit them. Compare current and alternate forecasts at the same original stage, verify outcomes and report paired clustered uncertainty and coverage before proposing new defaults. Data volume alone does not establish calibration or a profitable execution strategy.
 
-## Execution boundary
+## Read-only boundary
 
-Changing forecasts changes the probabilities used for display/screens and paper monitoring. It does not enable live exits or modify execution rules. The existing live validator only accepts its reviewed default model ID, so a custom 15m forecast is ineligible for live execution. No entries, additions or reversals are implemented.
+Profiles change estimates and visual screens only. Background collection records forecasts/outcomes without book-depth requests, holding-cost checks or simulated/live exits. The extension has no order-submission path. Existing archive records and sealed comparisons survive this cleanup.
+
+Field tooltips explain each weight, its limits and missing-data behavior on hover and keyboard focus. They do not alter parameters. No default model weights were changed for the read-only release.
+
+![Forecast explanation on keyboard focus, using synthetic data](screenshots/forecast-help.jpg)

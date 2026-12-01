@@ -1,5 +1,7 @@
 # Matchday maintenance
 
+- Matchday is a read-only aid. Do not add order endpoints, trading-key imports, entry/exit automation or paper-exit simulation. Keep verified read-only portfolio tracking and forecast research. Preserve legacy archives without activating old execution settings.
+
 - Soccer and hockey cards must display **Min / goal** (elapsed minutes divided by total goals). At zero goals show `—`. Football stays `pts/min`. Keep this shared contract in `MatchdaySports.paceDisplay`; the forecast models still consume per-minute rates internally.
 - Preserve the pace contract and rendered-sidebar regression tests when changing card layouts, score normalization or feeds. Run `npm test` before packaging an update.
 - Preserve persistent feed caches, original freshness timestamps, quota counters and provider cooldowns across worker restarts and extension reloads. Only fetch missing or expired data; never clear storage to activate an update.

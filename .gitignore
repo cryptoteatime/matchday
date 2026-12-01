@@ -19,9 +19,11 @@ dist/
 !/reports/fifteen-calibration-candidate-1.json
 !/reports/sports-comparison-plan-1.json
 !/reports/verification-1.63.0.md
+!/reports/verification-1.64.0.md
 
 # Demo screenshots are intentionally reviewed public assets.
 /docs/screenshots/*
 !/docs/screenshots/sports.jpg
 !/docs/screenshots/fifteen.jpg
 !/docs/screenshots/forecasts.jpg
+!/docs/screenshots/forecast-help.jpg

@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import {IDBFactory} from 'fake-indexeddb';
 const source=n=>fs.readFileSync(new URL('../extension/'+n,import.meta.url),'utf8');
 const at=Date.parse('2026-11-30T06:10:00Z');
-function setup(){const c=vm.createContext({AbortSignal,URL,URLSearchParams,setTimeout,fetch:()=>assert.fail('recorder cannot fetch')});for(const file of ['fifteen-indicators.js','fifteen-research.js','fifteen.js','paper-exits.js'])vm.runInContext(source(file),c);return c;}
+function setup(){const c=vm.createContext({AbortSignal,URL,URLSearchParams,setTimeout,fetch:()=>assert.fail('recorder cannot fetch')});for(const file of ['fifteen-indicators.js','fifteen-research.js','fifteen.js','fifteen-history.js'])vm.runInContext(source(file),c);return c;}
 const market=(over={})=>({id:'KXBTC15M-26NOV300115-00',event:'KXBTC15M-26NOV300115',asset:'BTC',open:at-600000,close:at+300000,method:'close',comparison:'greater_or_equal',digits:2,strike:100,quoteAt:at,yesAsk:.9,noAsk:.11,yesBid:.89,noBid:.1,...over});
 const chart=(m,end=at,fn=(s)=>100+s*.001)=>({event:m.event,method:m.method,source:'Kalshi asset chart',receivedAt:end,points:Array.from({length:1801},(_,i)=>[end-(1800-i)*1000,fn(i-1800)])});
 const plain=x=>JSON.parse(JSON.stringify(x));
@@ -44,9 +44,9 @@ test('journal sampling is bounded, immutable, restart safe and preserves stale q
 });
 
 test('background archive records motion on fixed snapshots and anchors, survives restart, and does not change estimates or request orders',async()=>{
- const c=setup(),idb=new IDBFactory(),store=c.MatchdayPaperExits.archive(idb);let clock=at,fail=false,calls=0;
+ const c=setup(),idb=new IDBFactory(),store=c.MatchdayFifteenHistory.archive(idb);let clock=at,fail=false,calls=0;
  const m=market(),estimate=c.MatchdayFifteen.estimate;c.MatchdayFifteen={...c.MatchdayFifteen,estimate:(...a)=>fail?{ok:false,reason:'history unavailable',version:'asset-distance-2'}:estimate(...a)};
- const engine=()=>c.MatchdayPaperExits.create({store,now:()=>clock,storage:{get:async()=>({matchdayPaperExitSettings:{enabled:false}})},getBook:()=>{calls++;},onExitCandidate:()=>{calls++;}});let e=engine();
+ const engine=()=>c.MatchdayFifteenHistory.create({store,now:()=>clock,storage:{get:async()=>({matchdayPaperExitSettings:{enabled:false}})},getBook:()=>{calls++;},onExitCandidate:()=>{calls++;}});let e=engine();
  const board=()=>({rows:[{market:{...m,quoteAt:clock},chart:chart(m,clock,s=>102+.1*Math.sin(s/25))}]}),before=estimate(m,board().rows[0].chart,clock);await e.observe(board(),{ok:false});let rows=await e.researchRecords(),first=plain(rows[0].first);assert.equal(first.yes,before.yes);assert.equal(first.research.motion.version,'motion-1');assert.equal(rows[0].motionResearch.samples.length,1);
  clock+=3000;await e.observe(board(),{ok:false});assert.equal((await e.researchRecords())[0].motionResearch.samples.length,1);clock+=30000;e=engine();await e.observe(board(),{ok:false});rows=await e.researchRecords();assert.equal(rows[0].motionResearch.samples.length,2);assert.deepEqual(plain(rows[0].first),first);assert.equal(calls,0);
  fail=true;clock+=30000;await e.observe(board(),{ok:false});rows=await e.researchRecords();assert.equal(rows[0].motionResearch.samples.length,3);assert.equal(rows[0].motionResearch.samples.at(-1).model,null);assert.deepEqual(plain(rows[0].first),first);
@@ -54,8 +54,8 @@ test('background archive records motion on fixed snapshots and anchors, survives
 });
 
 test('new missing-model records retain motion without inventing a forecast; failed atomic writes preserve earlier research',async()=>{
- const c=setup(),idb=new IDBFactory(),store=c.MatchdayPaperExits.archive(idb),m=market();c.MatchdayFifteen={...c.MatchdayFifteen,estimate:()=>({ok:false,reason:'Not enough history',version:'asset-distance-2'})};
- const e=c.MatchdayPaperExits.create({store,storage:{get:async()=>({})},now:()=>at});await e.observe({rows:[{market:m,chart:chart(m)}]},{ok:false});const row=(await e.researchRecords())[0];assert.equal(row.first,undefined);assert.equal(row.motionResearch.samples[0].model,null);assert.equal(row.motionResearch.samples[0].quotes.fresh,true);
+ const c=setup(),idb=new IDBFactory(),store=c.MatchdayFifteenHistory.archive(idb),m=market();c.MatchdayFifteen={...c.MatchdayFifteen,estimate:()=>({ok:false,reason:'Not enough history',version:'asset-distance-2'})};
+ const e=c.MatchdayFifteenHistory.create({store,storage:{get:async()=>({})},now:()=>at});await e.observe({rows:[{market:m,chart:chart(m)}]},{ok:false});const row=(await e.researchRecords())[0];assert.equal(row.first,undefined);assert.equal(row.motionResearch.samples[0].model,null);assert.equal(row.motionResearch.samples[0].quotes.fresh,true);
  await assert.rejects(store.update([m.id],()=>{throw Error('failed transaction');}));assert.deepEqual(plain((await e.researchRecords())[0]),plain(row));await store.close();
 });
 

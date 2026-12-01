@@ -32,14 +32,14 @@ Never commit API keys, private keys, account identifiers, personal paths, positi
 - Verified positions, favorites, chronology, entered/exited groups and scroll/focus stability must survive updates.
 - Preserve caches, original timestamps, quota counters and cooldowns across reloads. No blanket storage reset or extra provider requests just to activate an update.
 - First forecasts, fixed-stage anchors and sealed research cohorts are immutable. Custom configurations need distinct model identities. Research is separate from production defaults.
-- Keep live exits off on a fresh installation. No entry, add-to-position or reversal path. A forecast change must not weaken account identity, freshness, reducing-order or unknown-receipt guards.
+- Keep the extension read-only. No trading key, order submission, entry/exit automation or paper-exit simulation. Portfolio keys must remain read-only. Preserve identity and freshness guards.
 - Keep the UI compact. Do not add sorting legends, polling banners or repeated explanations to cards.
 
 ## Forecast research
 
 Submit the hypothesis, parameter definition, frozen selection rule, prospective test boundary and independent outcome coverage. Evaluate each sport, model version and stage separately. Do not tune defaults to a handful of wins/losses, pool correlated stages or label a goal range calibrated confidence. A different score is not proof of an executable edge after fees.
 
-No automated promotion changes production defaults. Changes to defaults or execution need a separate, explicit review.
+No automated promotion changes production defaults. Changes to defaults or account access need a separate, explicit review.
 
 ## Data and licensing
 

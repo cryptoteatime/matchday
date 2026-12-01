@@ -6,6 +6,14 @@ import vm from 'node:vm';
 import {JSDOM} from 'jsdom';
 const read=n=>readFileSync(new URL('../extension/'+n,import.meta.url),'utf8'),tick=()=>new Promise(r=>setTimeout(r,25)),plain=x=>JSON.parse(JSON.stringify(x));
 function api(){const c=vm.createContext({console,Date,setTimeout,clearTimeout,crypto:webcrypto});vm.runInContext(read('sidebar-check.js'),c);return c.MatchdaySidebarCheck;}
+test('Forecasts inspection exposes only structural facts, never weights, API inputs or control actions',async t=>{
+ const dom=new JSDOM(read('sidebar.html'),{url:'chrome-extension://test/sidebar.html',runScripts:'outside-only'});t.after(()=>dom.window.close());const w=dom.window;w.eval(read('sidebar-check.js'));let listener;const reports=[],at=Date.now();
+ const root=w.document.getElementById('forecast-fields');root.innerHTML='<label><input data-forecast-field="history" aria-describedby="safe-help" type="number" min="0" max="3" step="0.1" value="1.7"><span id="safe-help">History weight explanation</span></label>';
+ w.document.getElementById('football-data-key').value='PRIVATE-API-VALUE';
+ w.MatchdaySidebarCheck.attach({document:w.document,state:()=>({forecasts:true}),runtime:{id:'test',getManifest:()=>({version:'1.64.0'}),onMessage:{addListener:fn=>listener=fn},sendMessage:async m=>reports.push(m)},now:()=>at,setTimer:()=>1,clearTimer(){}});
+ listener({type:'matchday:sidebar-check-probe',nonce:'check'},{id:'test'});await tick();const r=w.MatchdaySidebarCheck.clean(reports[0].report,at);assert.equal(r.pass,true);assert.equal(r.state,'forecast-settings');assert.equal(r.fields,1);assert.equal(r.helpLinked,1);assert.doesNotMatch(JSON.stringify(r),/PRIVATE|1\.7|apiKey|weight|value/);
+ root.querySelector('input').value='9';listener({type:'matchday:sidebar-check-probe',nonce:'check2'},{id:'test'});await tick();assert.equal(w.MatchdaySidebarCheck.clean(reports.at(-1).report,at).pass,false);assert.equal(root.querySelector('input').value,'9');assert.equal(w.document.getElementById('football-data-key').value,'PRIVATE-API-VALUE');
+});
 test('broker accepts only live SIDE_PANEL document replies and exposes a bounded public-only schema',async()=>{
  const check=api(),at=Date.now(),url='chrome-extension://test/sidebar.html',page=check.PAGE,listeners=[],sent=[];let queries=0,broker;
  const runtime={id:'test',getURL:n=>'chrome-extension://test/'+n,getContexts:async filter=>{queries++;assert.deepEqual(plain(filter),{documentUrls:[url]});return [{contextType:'SIDE_PANEL',documentUrl:url,documentId:'real'},{contextType:'TAB',documentUrl:url,documentId:'copy'}];},sendMessage:async m=>sent.push(m)};

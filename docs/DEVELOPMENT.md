@@ -1,6 +1,6 @@
 # Development
 
-Use Node.js 24.15+ and `npm ci`. There is no transpilation step; `extension/` is directly loadable. Production has no npm runtime dependencies.
+Use Node.js 24.15+ and `npm ci`. There is no transpilation step; `extension/` is directly loadable. Production has no npm runtime dependencies. Packaging and public auditing require `zip` and `unzip` on PATH (as on macOS/Linux).
 
 ## Architecture
 
@@ -12,7 +12,7 @@ Use Node.js 24.15+ and `npm ci`. There is no transpilation step; `extension/` is
 | 15m data/stream/renderer | `fifteen.js`, `fifteen-stream.js`, `fifteen-bridge.js`, `fifteen-wire.js`, `fifteen-view.js`, `fifteen-indicators.js` |
 | Side panel | `sidebar.html`, `sidebar.css`, `sidebar.js` |
 | Page hiding/holdings fallback | `rules.js`, `visibility.js`, `filter.js`, `tracking.js`, `position-watch.js` |
-| Optional portfolio/exits | `portfolio.js`, `paper-exits.js`, `live-exits.js`, `monitor*` |
+| Read-only portfolio/collection | `portfolio.js`, `fifteen-history.js`, `monitor*` |
 | Research/history | `prediction-log.js`, `prediction-archive.js`, `sports-research.js`, `fifteen-research.js`, `research-review.js` |
 | Watch matching | `streams.js`, provider parsers and watch-page content scripts |
 
@@ -36,7 +36,7 @@ npm run package
 npm run audit:public
 ```
 
-The Node test suite includes jsdom-rendered cards, streaming/wire/state tests, IndexedDB lifecycle, source/identity/freshness checks, credential scope checks, paper/live exit guards, archive integrity and research gates. The package command reruns all tests before replacing the ZIP. Public auditing reads the Git index, so stage the exact intended source before running it.
+The Node test suite includes jsdom-rendered cards, streaming/wire/state tests, IndexedDB lifecycle, source/identity/freshness checks, credential scope checks, absence-of-order guards, archive integrity and research gates. The package command reruns all tests before replacing the ZIP. Public auditing reads the Git index, so stage the exact intended source before running it.
 
 Follow [CHECKLIST.md](../CHECKLIST.md) after a logical edit. Record exact current tests, source/ZIP match, privacy review and actual observed sidebar behavior in a versioned report. State unobserved live cases explicitly. Synthetic, source-only and installed-browser evidence are different.
 

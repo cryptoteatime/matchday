@@ -16,13 +16,12 @@ A clean checkout/release has no account configuration, API credentials, holdings
 | Kalshi signing key material | Non-exportable Web Crypto key in extension-origin IndexedDB; not ordinary content-script storage |
 | Portfolio connection/status and minimal holdings metadata | Local storage; no account credentials in diagnostics |
 | Sports/paper prediction archives | Separate local IndexedDB; retention/size bounds; explicit local export |
-| Exit intent/status journal | Local durable state for reducing-order and unknown-receipt protection |
 
 Local/non-exportable does not mean safe from a compromised device or someone controlling the browser. The extension can use a configured key for its allowed requests. Uninstalling/clearing extension data can remove these records; export history first if needed.
 
 ## Network activity
 
-Public Kalshi data and supported sports/stream listing providers receive necessary lookup requests. ESPN and other public website feeds have variable coverage and no uptime guarantee. With a key, its intended provider receives authenticated requests. A configured Kalshi read-only connection permits supported signed reads and price streaming. Only the separately enabled exit adapter has a reducing-order write path.
+Public Kalshi data and supported sports/stream listing providers receive necessary lookup requests. ESPN and other public website feeds have variable coverage and no uptime guarantee. With a key, its intended provider receives authenticated requests. A configured Kalshi read-only connection permits supported signed reads and price streaming. There is no order-submission adapter. GitHub receives unauthenticated release-metadata checks only; credentials are omitted and API/model/portfolio settings are never included.
 
 There is no project analytics collector, ad tracker, telemetry endpoint or remotely downloaded executable code. Clicking an external game/stream/provider link opens that provider's site, whose policies and access requirements apply. This project does not host or license streams. Content scripts on supported watch pages inspect listings for matching; they do not bypass authentication or geoblocks.
 
@@ -42,11 +41,17 @@ There is no project analytics collector, ad tracker, telemetry endpoint or remot
 
 The [manifest](../extension/manifest.json) is the exact host/match list. Permissions are broader than just the current game because the extension supports multiple sports and optional providers. No new permissions were added for forecast settings or the public release.
 
-## Trading boundaries
+## Read-only boundary
 
-The read-only portfolio connection rejects trade/transfer scopes and supports only its allowed GET paths. Live exits require a separate same-account key with the supported `read` and `write::trade` permissions, an explicit user enable and fresh evidence. Fresh installations have live exits off; connecting a key leaves them off. No entries, additions or reversals exist.
+The portfolio connection rejects trade/transfer scopes and supports only its allowed signed GET requests. There is no trading-key import, order endpoint, entry/exit automation or paper-exit simulation. Old settings or runtime messages cannot enable removed functionality.
 
-The exit adapter checks account identity, nonzero holdings, side/quantity/cost, available bid depth, evidence freshness, reducing IOC semantics, durable intent and the kill switch. Unknown outcomes pause further attempts rather than blindly retrying. Custom forecast identities do not pass the current default-model validator. These guards reduce certain errors; they do not guarantee fills, profit, uninterrupted operation or absence of bugs.
+Upgrades retain the existing browser profile, provider keys, cache/quota state and prediction archives. Legacy exit records/credentials from an older release are not silently erased or imported; the removed adapter cannot use them. Historical forecasts and sealed comparison evidence are preserved. Old simulation fields may remain in private legacy exports for compatibility and do not represent new actions.
+
+## Updates
+
+The new GitHub host permission allows reading the project's public latest-release metadata. Requests omit browser credentials and redirects are rejected. Only a stable version and canonical project release link are retained; no remote executable code is fetched or run. Checks are coalesced and cached for twelve hours, with persisted rate-limit cooldowns. A manual check cannot bypass an active provider cooldown.
+
+An unpacked extension cannot silently replace its own files through this notice. The link opens release/download instructions; updates keep the same installation and storage. Store-managed automatic updates require store distribution.
 
 ## Sharing safely
 

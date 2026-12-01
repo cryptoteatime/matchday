@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Matchday \u2014 Kalshi Focus",
-  "version": "1.63.0",
+  "version": "1.64.0",
   "minimum_chrome_version": "120",
   "description": "Hide basketball on Kalshi. A simple sidebar for Soccer, NFL, NCAA Football, Hockey and Tennis scores, favorites and upcoming games.",
   "permissions": [
@@ -13,6 +13,7 @@
     "webRequest"
   ],
   "host_permissions": [
+    "https://api.github.com/repos/cryptoteatime/matchday/*",
     "wss://external-api-ws.kalshi.com/*",
     "https://api.elections.kalshi.com/*",
     "https://www.tennisexplorer.com/*",
