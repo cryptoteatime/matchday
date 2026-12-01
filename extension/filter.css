@@ -1,0 +1,20 @@
+/* Loaded before the page renders; JavaScript supplies the broader structural matching. */
+[data-matchday-hidden],
+html:not([data-matchday-basketball-visible]) a:is([href*="basketball" i], [href*="/kxnba" i], [href*="/kxwnba" i], [href*="/kxncaamb" i], [href*="/kxncaawb" i], [href*="/nba-" i], [href*="/nba/" i], [href$="/nba" i], [href$="/wnba" i]),
+html:not([data-matchday-basketball-visible]) :is([data-testid="market-tile"], .card-surface):has(:is(a[href*="/kxnba" i],a[href*="/kxwnba" i],a[href*="/kxncaamb" i],a[href*="/kxncaawb" i],a[href*="basketball" i], img[src*="/KXNBA" i])) {
+  display: none !important;
+}
+html[data-matchday-blocked-page] body > :not(#matchday-page) {
+  display: none !important;
+}
+html[data-matchday-blocked-page] { background: #080808 !important; }
+#matchday-page {
+  position: fixed !important; inset: 0 !important; z-index: 2147483645 !important;
+  display: grid !important; place-items: center !important; background: #080808 !important;
+  color: #eeeeee !important; font: 16px/1.6 system-ui, sans-serif !important; text-align: center !important;
+}
+#matchday-page section { max-width: 440px; padding: 32px; }
+#matchday-page h1 { font: 600 32px/1.2 system-ui, sans-serif; letter-spacing: -1px; margin: 18px 0; color: #eeeeee; }
+#matchday-page p { color: #999999; margin: 0 0 26px; }
+#matchday-page a { display: inline-block; padding: 11px 18px; background: #eeeeee; color: #111111; border-radius: 7px; text-decoration: none; font-weight: 600; }
+#matchday-page small { color: #888888; letter-spacing: 2px; font-size: 11px; }

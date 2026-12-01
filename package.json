@@ -1,0 +1,26 @@
+{
+  "name": "matchday-kalshi-focus",
+  "version": "1.63.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-concurrency=4 tests/*.test.js",
+    "package": "node scripts/package.js",
+    "evaluate": "node scripts/evaluate-predictions.js",
+    "audit:public": "node scripts/audit-public.js",
+    "preview": "node scripts/preview.js"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "6.2.8",
+    "jsdom": "31.0.1"
+  },
+  "description": "A focused Kalshi companion: hide basketball, follow sports, inspect 15m forecasts.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cryptoteatime/matchday.git"
+  }
+}

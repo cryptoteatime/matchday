@@ -1,0 +1,508 @@
+[
+  {
+    "type": "tennis_tournament_singles",
+    "milestone": {
+      "id": "0549c8ea-ec7a-490e-9ac0-e30fc5878644",
+      "type": "tennis_tournament_singles",
+      "title": "Deflandre vs Jones",
+      "start_date": "2026-11-25T07:09:16Z",
+      "details": {
+        "first_competitor_id": "a2421607-fa63-4219-a2cb-b350e9237297",
+        "gender": "men",
+        "main_game_event_ticker": "KXITFMATCH-26NOV25DEFJON",
+        "round": "Round of 32",
+        "second_competitor_id": "fcc0e0dc-d476-4fe6-a166-69fc782194ba",
+        "status": "P",
+        "tour": "ITF",
+        "tournament_name": "M15 Heraklion"
+      }
+    },
+    "live": {
+      "details": {
+        "advantage": "",
+        "away_overall_score": 2,
+        "competitor1_current_round_score": 0,
+        "competitor1_id": "a2421607-fa63-4219-a2cb-b350e9237297",
+        "competitor1_is_home": true,
+        "competitor1_overall_score": 0,
+        "competitor1_round_scores": [
+          {
+            "outcome": "loser",
+            "score": 2
+          },
+          {
+            "outcome": "loser",
+            "score": 3
+          }
+        ],
+        "competitor1_seed": 0,
+        "competitor1_statistics": {},
+        "competitor2_current_round_score": 0,
+        "competitor2_id": "fcc0e0dc-d476-4fe6-a166-69fc782194ba",
+        "competitor2_overall_score": 2,
+        "competitor2_round_scores": [
+          {
+            "outcome": "winner",
+            "score": 6
+          },
+          {
+            "outcome": "winner",
+            "score": 6
+          }
+        ],
+        "competitor2_seed": 0,
+        "competitor2_statistics": {},
+        "completed_rounds": 2,
+        "home_overall_score": 0,
+        "last_set_scoring_type": "StandardTiebreak",
+        "match_status": "",
+        "result_pending": false,
+        "round_winners": [
+          "fcc0e0dc-d476-4fe6-a166-69fc782194ba",
+          "fcc0e0dc-d476-4fe6-a166-69fc782194ba"
+        ],
+        "server": "fcc0e0dc-d476-4fe6-a166-69fc782194ba",
+        "status": "closed",
+        "widget_status": "finished",
+        "winner": "fcc0e0dc-d476-4fe6-a166-69fc782194ba"
+      },
+      "milestone_id": "0549c8ea-ec7a-490e-9ac0-e30fc5878644",
+      "type": "tennis_tournament_singles"
+    }
+  },
+  {
+    "type": "soccer_tournament_multi_leg",
+    "milestone": {
+      "id": "04b903ae-d7d6-52d7-a5ea-4233a8ca0c84",
+      "type": "soccer_tournament_multi_leg",
+      "title": "Yokohama vs Vegalta",
+      "start_date": "2026-11-25T10:00:00Z",
+      "details": {
+        "away_team_id": "61655a06-8d1a-4cd2-ac02-73ce30ff1ee5",
+        "coverage": {},
+        "home_team_id": "ec0be9e4-a91c-42b4-8b57-cf5b2790d2d1",
+        "is_ko": false,
+        "league": "Japan J2 League",
+        "main_game_event_ticker": "KXJ2LEAGUEGAME-26NOV25YOKVEG",
+        "status": "closed",
+        "tie_id": "111193d4-9b1f-4bd8-ab7c-9de252737f05"
+      }
+    },
+    "live": {
+      "details": {
+        "aggregate_text": "",
+        "away_aggregate_score": 1,
+        "away_penalties": [],
+        "away_regulation_score": 1,
+        "away_same_game_score": 1,
+        "away_significant_events": [
+          {
+            "event_type": "yellow_card",
+            "player": "",
+            "time": "68'"
+          },
+          {
+            "event_type": "score_change",
+            "player": "",
+            "time": "72'"
+          }
+        ],
+        "half": "FT",
+        "home_aggregate_score": 2,
+        "home_penalties": [],
+        "home_regulation_score": 2,
+        "home_same_game_score": 2,
+        "home_significant_events": [
+          {
+            "event_type": "yellow_card",
+            "player": "",
+            "time": "22'"
+          },
+          {
+            "event_type": "score_change",
+            "player": "",
+            "time": "25'"
+          },
+          {
+            "event_type": "score_change",
+            "player": "",
+            "time": "84'"
+          },
+          {
+            "event_type": "yellow_card",
+            "player": "",
+            "time": "90+7'"
+          }
+        ],
+        "last_play": {
+          "description": "Yokohama Football Club: Yellow card"
+        },
+        "match_status": "ended",
+        "penalties_text": "0-0",
+        "period_scores": [
+          {
+            "away_score": 0,
+            "home_score": 1,
+            "number": 1,
+            "type": "regular_period"
+          },
+          {
+            "away_score": 1,
+            "home_score": 1,
+            "number": 2,
+            "type": "regular_period"
+          }
+        ],
+        "show_penalties": false,
+        "status": "closed",
+        "status_text": "Full-Time",
+        "time": "",
+        "widget_status": "finished",
+        "winner": "home"
+      },
+      "milestone_id": "04b903ae-d7d6-52d7-a5ea-4233a8ca0c84",
+      "type": "soccer_tournament_multi_leg"
+    }
+  },
+  {
+    "type": "hockey_match",
+    "milestone": {
+      "id": "f61d6917-2fae-55ca-8cc0-df58e8733144",
+      "type": "hockey_match",
+      "title": "Vegas at Edmonton",
+      "start_date": "2026-11-25T01:00:00Z",
+      "details": {
+        "away_last_games": [
+          {
+            "date": "2026-11-22T00:00:00+00:00",
+            "opponent_points": 4,
+            "opponent_structured_id": "6f769f6d-161e-43d3-a586-db5451c5050e",
+            "points": 5,
+            "structured_id": "d599b5cc-5e06-4679-9303-4d5dad7c4cce",
+            "winner": true
+          },
+          {
+            "date": "2026-11-20T03:00:00+00:00",
+            "opponent_points": 4,
+            "opponent_structured_id": "5cfee6b9-43ff-4dfa-8347-2b9de7ed51b6",
+            "points": 3,
+            "structured_id": "d599b5cc-5e06-4679-9303-4d5dad7c4cce",
+            "winner": false
+          },
+          {
+            "date": "2026-11-18T03:00:00+00:00",
+            "opponent_points": 4,
+            "opponent_structured_id": "5cfee6b9-43ff-4dfa-8347-2b9de7ed51b6",
+            "points": 3,
+            "structured_id": "d599b5cc-5e06-4679-9303-4d5dad7c4cce",
+            "winner": false
+          },
+          {
+            "date": "2026-11-16T02:00:00+00:00",
+            "opponent_points": 6,
+            "opponent_structured_id": "2d6db4a4-99f2-4547-85f3-9913404577f9",
+            "points": 3,
+            "structured_id": "d599b5cc-5e06-4679-9303-4d5dad7c4cce",
+            "winner": false
+          },
+          {
+            "date": "2026-11-14T03:00:00+00:00",
+            "opponent_points": 3,
+            "opponent_structured_id": "fcfd0b58-cc0a-448e-8f4b-6ddeab8f339f",
+            "points": 2,
+            "structured_id": "d599b5cc-5e06-4679-9303-4d5dad7c4cce",
+            "winner": false
+          }
+        ],
+        "away_team_id": "d599b5cc-5e06-4679-9303-4d5dad7c4cce",
+        "broadcasts": [
+          {
+            "name": "TNT",
+            "scope": "national"
+          },
+          {
+            "name": "HBO Max",
+            "scope": "national"
+          }
+        ],
+        "game_injuries": {
+          "d599b5cc-5e06-4679-9303-4d5dad7c4cce": [
+            {
+              "description": "Undisclosed injury",
+              "name": "Noah Hanifin",
+              "source": "statsperform",
+              "start_date": "2026-11-10",
+              "statsperform_injury_id": "407724",
+              "status": "Out",
+              "structured_id": "45ccf187-5c2b-464b-bfb3-1c295934a587"
+            },
+            {
+              "description": "Undisclosed injury",
+              "name": "Kai Uchacz",
+              "source": "statsperform",
+              "start_date": "2026-09-29",
+              "statsperform_injury_id": "404869",
+              "status": "Out",
+              "structured_id": "24e4ea62-600f-4735-a6d8-f15754a0ca30"
+            }
+          ],
+          "e8b67c82-f465-450d-aef9-c8414f2ae83a": [
+            {
+              "description": "Lower body injury - left game",
+              "name": "Filip Hallander",
+              "source": "statsperform",
+              "start_date": "2026-11-24",
+              "statsperform_injury_id": "408437",
+              "status": "Day-to-Day",
+              "structured_id": "4772f3b4-546b-4440-8843-7de67d394633"
+            },
+            {
+              "description": "Illness",
+              "name": "Zach Hyman",
+              "source": "statsperform",
+              "start_date": "2026-11-21",
+              "statsperform_injury_id": "408337",
+              "status": "Day-to-Day",
+              "structured_id": "2c3d67df-721b-4ea4-8aee-dea4a9715c82"
+            },
+            {
+              "description": "Lower-body injury",
+              "name": "Matt Savoie",
+              "source": "statsperform",
+              "start_date": "2026-10-01",
+              "statsperform_injury_id": "404929",
+              "status": "Out",
+              "structured_id": "ef090a5f-3713-42bd-84b9-a33f34f60700"
+            },
+            {
+              "description": "Undisclosed injury",
+              "name": "Alec Regula",
+              "source": "statsperform",
+              "start_date": "2026-10-01",
+              "statsperform_injury_id": "404930",
+              "status": "Out",
+              "structured_id": "82bca843-d395-4784-bc5a-37fd257388b5"
+            },
+            {
+              "description": "Knee",
+              "name": "Frederik Andersen",
+              "source": "statsperform",
+              "start_date": "2026-09-29",
+              "statsperform_injury_id": "404874",
+              "status": "Out",
+              "structured_id": "84286817-70ce-4e14-aafe-d4dd3daf4295"
+            },
+            {
+              "description": "Undisclosed injury",
+              "name": "Mattias Janmark",
+              "source": "statsperform",
+              "start_date": "2026-09-29",
+              "statsperform_injury_id": "404873",
+              "status": "Out",
+              "structured_id": "a7476982-b471-4c4c-a395-f71b3a93fde8"
+            }
+          ]
+        },
+        "home_last_games": [
+          {
+            "date": "2026-11-23T00:00:00+00:00",
+            "opponent_points": 5,
+            "opponent_structured_id": "999aeed3-b537-4775-a2f1-bfcfb9916303",
+            "points": 4,
+            "structured_id": "e8b67c82-f465-450d-aef9-c8414f2ae83a",
+            "winner": false
+          },
+          {
+            "date": "2026-11-21T18:00:00+00:00",
+            "opponent_points": 7,
+            "opponent_structured_id": "b93573ce-fdb3-4762-a28e-0f2505b1bd97",
+            "points": 4,
+            "structured_id": "e8b67c82-f465-450d-aef9-c8414f2ae83a",
+            "winner": false
+          },
+          {
+            "date": "2026-11-20T00:30:00+00:00",
+            "opponent_points": 3,
+            "opponent_structured_id": "b08e569c-3249-4fcf-bea2-a57ab5e822eb",
+            "points": 1,
+            "structured_id": "e8b67c82-f465-450d-aef9-c8414f2ae83a",
+            "winner": false
+          },
+          {
+            "date": "2026-11-18T00:00:00+00:00",
+            "opponent_points": 2,
+            "opponent_structured_id": "49b28762-c1b6-4962-a0cb-f1578510cad8",
+            "points": 5,
+            "structured_id": "e8b67c82-f465-450d-aef9-c8414f2ae83a",
+            "winner": true
+          },
+          {
+            "date": "2026-11-16T00:30:00+00:00",
+            "opponent_points": 2,
+            "opponent_structured_id": "24770a4a-6bb0-4ecc-a40b-ad77bcbe403f",
+            "points": 5,
+            "structured_id": "e8b67c82-f465-450d-aef9-c8414f2ae83a",
+            "winner": true
+          }
+        ],
+        "home_team_id": "e8b67c82-f465-450d-aef9-c8414f2ae83a",
+        "league": "NHL",
+        "main_game_event_ticker": "KXNHLGAME-26NOV24VGKEDM",
+        "player_id_mapping": {
+          "sr:player:1113427": "4772f3b4-546b-4440-8843-7de67d394633",
+          "sr:player:1117781": "ca0a6afe-ac15-4f3e-a58a-aeef197e1177",
+          "sr:player:1119299": "722634c2-b713-4b3f-86f7-e893a0ad256e",
+          "sr:player:1401451": "a3626d97-0c9f-4e1a-8f43-881b11663ea1",
+          "sr:player:1402273": "82bca843-d395-4784-bc5a-37fd257388b5",
+          "sr:player:1402321": "16690ca7-3c81-40b5-870f-52aae5adebbc",
+          "sr:player:143229": "10814396-96db-4b0b-85a3-5107f874ed10",
+          "sr:player:1591552": "f008240d-7516-4fe2-ac75-a9b53fd5d6e5",
+          "sr:player:1641688": "6ff9dcc7-6306-4d89-9036-0b6b74fcdf70",
+          "sr:player:1650151": "0f0caf48-914c-4e0b-bef6-ca58c1defd6c",
+          "sr:player:179667": "bde75612-4a55-42fc-bf99-92dd5edab0c7",
+          "sr:player:181531": "82b11829-2d20-4ce3-b15d-f5f7404e0cad",
+          "sr:player:1873806": "3b9a7b28-501e-4b4a-b940-87a4c5a4ed51",
+          "sr:player:2079245": "12a4227d-a284-4328-9401-e17a5eb0c73d",
+          "sr:player:2080397": "61c66b84-e767-4b83-b917-9c2c18b2ac13",
+          "sr:player:2114098": "99a033af-961a-49d5-a96f-2608b884b753",
+          "sr:player:214738": "9fff4456-7b7e-4741-aa86-515fe40e3a17",
+          "sr:player:2175184": "defcaaf7-bf58-42b9-8159-a4902d5b3b4e",
+          "sr:player:2264249": "ef090a5f-3713-42bd-84b9-a33f34f60700",
+          "sr:player:2265979": "0264a121-ef59-4d27-8a55-01621a649d77",
+          "sr:player:231062": "38939c8a-8a47-4648-88c1-dd92e13a4946",
+          "sr:player:266749": "a7476982-b471-4c4c-a395-f71b3a93fde8",
+          "sr:player:2776607": "d7babfae-1468-4150-bc46-f7722a2e7b60",
+          "sr:player:290417": "246c3abd-894b-43d1-886c-d741c5f86d0e",
+          "sr:player:313916": "04ac2024-a20e-47a1-bd12-ecc8358ee99b",
+          "sr:player:3177528": "08e0ef79-9c55-4795-9237-e318a6dc5874",
+          "sr:player:352072": "edce6a35-3b5f-4dc2-842d-ce611d4d2687",
+          "sr:player:364736": "09666636-6d33-494f-8013-5fa126d68315",
+          "sr:player:48117": "6026e024-811c-4313-9516-a7790e2ddb31",
+          "sr:player:50856": "84286817-70ce-4e14-aafe-d4dd3daf4295",
+          "sr:player:556700": "d0026955-5776-4d99-8213-256cdbaf71e0",
+          "sr:player:600938": "7446aa60-4851-4c27-825e-705481494d97",
+          "sr:player:606880": "a46a3f56-40c2-475c-a630-d683b23d8a52",
+          "sr:player:606890": "460fe627-0125-4b8e-a247-21fa7965838c",
+          "sr:player:834041": "6a747aeb-323d-431f-a45c-000c58ef9290",
+          "sr:player:852980": "45ccf187-5c2b-464b-bfb3-1c295934a587",
+          "sr:player:852982": "6970bb1c-987b-437d-aa5c-ca7df9b0ea6f",
+          "sr:player:852994": "74985d7b-852e-441d-ba86-28ffd8676ede",
+          "sr:player:901226": "7202cec2-bacf-407f-b211-e58c294ddfa7",
+          "sr:player:901290": "2c3d67df-721b-4ea4-8aee-dea4a9715c82",
+          "sr:player:904050": "018e127e-f39f-4a2f-9fe8-e820b766caa9",
+          "sr:player:904068": "689a8949-e070-4073-bcbb-146760cef34b",
+          "sr:player:905372": "4c2ad008-c151-4050-8241-35db11f24ccc",
+          "sr:player:905382": "09b36584-b55d-40df-94bc-21a83ba8167d",
+          "sr:player:977865": "5029c88d-c5d6-4f96-a316-9e840f1b4946",
+          "sr:player:983671": "7290548a-8894-46f2-ab77-699d8822fb63",
+          "sr:player:983727": "913c7f3c-d476-484f-9054-812559b5b2d9",
+          "sr:player:983745": "de83b015-12b4-4131-8072-7ac2d1305251",
+          "sr:player:984013": "404ce1db-44fa-4f48-ba64-109ea3082f48",
+          "sr:player:984131": "cbe4d02e-a567-4512-825b-a6cd1e0a9d12",
+          "sr:player:992333": "1a0ebbb9-02e1-4a0c-b926-c02ce837f7d1"
+        },
+        "season_type": "REG",
+        "season_year": 2026,
+        "series_to_stat_mapping": {
+          "KXNHLAST": "assists",
+          "KXNHLFIRSTGOAL": "goals",
+          "KXNHLGOAL": "goals",
+          "KXNHLPTS": "points",
+          "KXNHLSAVE": "saves"
+        },
+        "series_to_stat_name_mapping": {
+          "KXNHLAST": "assists",
+          "KXNHLFIRSTGOAL": "first goal",
+          "KXNHLGOAL": "goals",
+          "KXNHLPTS": "points",
+          "KXNHLSAVE": "saves"
+        },
+        "status": "inprogress"
+      }
+    },
+    "live": {
+      "details": {
+        "away_points": 5,
+        "home_points": 3,
+        "last_play": "",
+        "period": 3,
+        "period_remaining_time": "00:00",
+        "play_side": null,
+        "play_strength": null,
+        "provider": "statsperform",
+        "result_pending": false,
+        "status": "closed",
+        "widget_status": "finished",
+        "winner": "away"
+      },
+      "milestone_id": "f61d6917-2fae-55ca-8cc0-df58e8733144",
+      "type": "hockey_match"
+    }
+  },
+  {
+    "type": "football_game",
+    "milestone": {
+      "id": "2b113bdc-bb08-5504-88d9-54054abcdf0d",
+      "type": "football_game",
+      "title": "Kent St. at Eastern Michigan",
+      "start_date": "2026-11-25T00:00:00Z",
+      "details": {
+        "away_team_id": "be107279-93fe-4a83-b57a-3d2cb2e81737",
+        "broadcasts": [
+          {
+            "name": "ESPN+",
+            "scope": "national"
+          }
+        ],
+        "conference": "MID-AMERICAN",
+        "division": "FBS",
+        "home_team_id": "586a7e29-a8b0-4fcd-9ccb-6b12df0162fe",
+        "league": "NCAAFB",
+        "main_game_event_ticker": "KXNCAAFGAME-26NOV24KENTEMU",
+        "season": {
+          "type": "REG",
+          "week": 13,
+          "year": 2026
+        },
+        "status": "inprogress",
+        "tier": "C"
+      }
+    },
+    "live": {
+      "details": {
+        "away_points": 12,
+        "away_timeouts_remaining": null,
+        "clock": "00:00",
+        "home_points": 17,
+        "home_timeouts_remaining": null,
+        "is_under_review": false,
+        "last_play": {
+          "description": "Team rush for a loss of 3 yards to the EASTMI 11.",
+          "occurence_ts": 1795578307,
+          "occurence_ts_source": "first_seen",
+          "play_id": "statsperform:2975133:190.0"
+        },
+        "last_updated_ts": 1795578447,
+        "pending_try": false,
+        "provider": "statsperform",
+        "quarter": 4,
+        "quarter_end_stability_required": true,
+        "result_pending": false,
+        "situation": {
+          "down": null,
+          "goal_to_go": null,
+          "possession_team_id": null,
+          "side_team_id": null,
+          "yardline": null,
+          "yfd": null
+        },
+        "statsperform_play_cursor": 190,
+        "status": "closed",
+        "widget_status": "finished",
+        "winner": "586a7e29-a8b0-4fcd-9ccb-6b12df0162fe"
+      },
+      "milestone_id": "2b113bdc-bb08-5504-88d9-54054abcdf0d",
+      "type": "football_game"
+    }
+  }
+]

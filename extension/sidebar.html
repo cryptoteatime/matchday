@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Matchday</title><link rel="stylesheet" href="sidebar.css"></head>
+<body>
+  <header><div class="identity"><img src="icons/icon48.png" width="32" height="32" alt=""><div class="brand"><h1>Matchday<span class="brand-period">.</span></h1></div></div><button id="settings-toggle" aria-label="Settings" aria-expanded="false" aria-controls="settings"><img src="icons/settings.svg" width="19" height="19" alt=""></button></header>
+  <section id="settings" hidden aria-labelledby="settings-title">
+    <div class="settings-top"><div class="settings-heading"><h2 id="settings-title">Settings</h2><button id="settings-done">Done</button></div>
+    <div class="settings-tabs" role="tablist" aria-label="Settings sections">
+      <button id="settings-tab-general" data-settings-tab="general" role="tab" aria-selected="true" aria-controls="settings-panel-general" tabindex="0">General</button>
+      <button id="settings-tab-data" data-settings-tab="data" role="tab" aria-selected="false" aria-controls="settings-panel-data" tabindex="-1">Data</button>
+      <button id="settings-tab-forecasts" data-settings-tab="forecasts" role="tab" aria-selected="false" aria-controls="settings-panel-forecasts" tabindex="-1">Forecasts</button>
+      <button id="settings-tab-trading" data-settings-tab="trading" role="tab" aria-selected="false" aria-controls="settings-panel-trading" tabindex="-1">Trading</button>
+      <button id="settings-tab-history" data-settings-tab="history" role="tab" aria-selected="false" aria-controls="settings-panel-history" tabindex="-1">History</button>
+    </div></div>
+    <div id="settings-panel-general" role="tabpanel" aria-labelledby="settings-tab-general" >
+    <fieldset><legend>Hide sports</legend><div id="hidden-sports"></div></fieldset>
+    <label class="setting-row upcoming-setting"><span>Show upcoming games</span><input id="show-upcoming" type="checkbox" checked></label>
+    <label class="setting-row"><span title="Tennis includes open winner-only matches.">Games</span><select id="market-mode"><option value="expanded">With extra markets</option><option value="combos">In Combo Builder</option><option value="all">All games</option></select></label>
+    </div>
+    <div id="settings-panel-data" role="tabpanel" aria-labelledby="settings-tab-data" hidden >
+    <label class="setting-row" title="ESPN public scoreboards. No key required; coverage and availability vary."><span>Backup live scores</span><input id="live-backup" type="checkbox" checked></label>
+    <fieldset class="data-settings"><legend>Optional API keys</legend>
+      <p>Keys stay in this browser and go only to their provider.</p>
+      <label for="football-data-key">Soccer · football-data.org</label><input id="football-data-key" data-key="footballData" type="password" autocomplete="off" spellcheck="false" placeholder="Optional free API key" maxlength="256">
+      <a href="https://www.football-data.org/client/register" target="_blank" rel="noopener">Get key ↗</a>
+      <label for="api-football-key">Soccer, hockey & NFL/NCAA · API-Sports</label><input id="api-football-key" data-key="apiFootball" type="password" autocomplete="off" spellcheck="false" placeholder="Optional API-Sports key" maxlength="256">
+      <a href="https://dashboard.api-football.com/register" target="_blank" rel="noopener">Get key ↗</a>
+      <label for="cfbd-key">NCAA FB · CollegeFootballData</label><input id="cfbd-key" data-key="cfbd" type="password" autocomplete="off" spellcheck="false" placeholder="Optional free API key" maxlength="256">
+      <a href="https://collegefootballdata.com/key" target="_blank" rel="noopener">Get key ↗</a>
+      <button id="test-feeds">Check saved keys</button><div id="feed-checks" role="status"></div>
+      <p id="key-status" role="status"></p>
+    </fieldset>
+    </div>
+    <div id="settings-panel-forecasts" role="tabpanel" aria-labelledby="settings-tab-forecasts" hidden>
+      <label class="setting-row"><span>Model</span><select id="forecast-sport"><option value="fifteen">15m</option><option value="soccer">Soccer</option><option value="hockey">Hockey</option><option value="nfl">NFL</option><option value="ncaaf">NCAA Football</option><option value="tennis">Tennis</option></select></label>
+      <label class="setting-row"><span>Profile</span><select id="forecast-profile"><option value="default">Default</option><option value="cautious">Cautious</option><option value="custom">Custom</option></select></label>
+      <div id="forecast-fields"></div>
+      <div class="portfolio-actions"><button id="forecast-apply">Apply</button><button id="forecast-reset">Reset model</button></div>
+      <p class="forecast-note">Experimental · affects forecasts, highlights and exit evaluations.</p>
+      <p id="forecast-status" role="status"></p>
+    </div>
+    <div id="settings-panel-trading" role="tabpanel" aria-labelledby="settings-tab-trading" hidden >
+    <fieldset id="portfolio-settings" class="data-settings"><legend>Kalshi portfolio</legend>
+      <p id="portfolio-status" role="status">Not connected</p>
+      <p>Read-only · key stays in this browser.</p>
+      <details id="portfolio-credentials" open><summary id="portfolio-credentials-label">Connect a key</summary>
+        <label for="portfolio-key-id">API key ID</label><input id="portfolio-key-id" type="password" autocomplete="off" spellcheck="false" placeholder="Read-only key ID" maxlength="100">
+        <label for="portfolio-private-key">Private key file</label><input id="portfolio-private-key" type="file" accept=".pem,.key,.txt" autocomplete="off">
+        <div class="portfolio-actions"><button id="portfolio-connect">Connect</button></div>
+      </details><div class="portfolio-actions"><button id="portfolio-disconnect">Disconnect</button></div>
+    </fieldset>
+    <fieldset class="data-settings" id="paper-settings"><legend>Paper exits · 15m</legend>
+      <label class="setting-row"><span>Paper exits</span><input id="paper-enabled" type="checkbox" checked></label>
+      <details><summary>Simulation rules</summary>
+        <label>Minimum simulated profit ($)<input id="paper-profit" type="number" min="0" max="10000" step="0.01" value="0.01"></label>
+        <label>Confidence below (%)<input id="paper-confidence" type="number" min="50" max="99" step="1" value="80"></label>
+        <label>Drop from peak (pp)<input id="paper-drop" type="number" min="1" max="50" step="1" value="10"></label>
+        <label>Fee/slippage reserve (¢/contract)<input id="paper-reserve" type="number" min="0" max="100" step="0.1" value="2"></label>
+
+      </details>
+      <p id="paper-rule-status" role="status"></p>
+      <label class="setting-row"><span>Enable live exits · no entries</span><input id="live-exits-enabled" type="checkbox"></label>
+      <p id="live-exit-status" role="status">Live exits off · separate trading key required</p>
+      <details id="live-exit-credentials"><summary>Live exit connection</summary>
+        <p>Separate same-account key · read + write::trade permissions.</p>
+        <label for="live-exit-key-id">Exit API key ID</label><input id="live-exit-key-id" type="password" autocomplete="off" maxlength="100">
+        <label for="live-exit-key-file">Exit private-key file</label><input id="live-exit-key-file" type="file" accept=".pem,.key,.txt">
+        <button id="live-exit-connect">Connect exit key</button>
+        <p>Direct 15m holdings only · reducing IOC orders. Unknown order results pause exits. Fees and fills may vary.</p>
+      </details>
+    </fieldset>
+    </div>
+    <div id="settings-panel-history" role="tabpanel" aria-labelledby="settings-tab-history" hidden >
+    <fieldset class="data-settings prediction-settings"><legend>Prediction history</legend>
+      <p id="prediction-status" role="status">Recording locally · checking history…</p>
+      <div id="prediction-results"></div>
+      <div class="portfolio-actions"><button id="prediction-check">Check results</button><button id="prediction-export">Export history</button></div>
+      <p title="Samples about every two minutes while Brave runs. A separate local archive preserves first forecasts, fixed-stage samples and outcomes for up to 90 days, 5,000 games or 32 MB. Detailed polls are compacted. Export for a permanent copy; records removed before this archive was enabled cannot be recovered automatically.">Local archive · up to 90 days · no account or trade data.</p>
+    </fieldset>
+    <fieldset class="data-settings"><legend>15m history</legend>
+      <p id="paper-status" role="status">Paper only · live orders disabled</p><details><summary>Forecast checks</summary><div id="paper-calibration">Waiting for confirmed outcomes.</div></details>
+      <div class="portfolio-actions"><button id="paper-check">Check paper log</button><button id="paper-export">Export paper history</button></div>
+    </fieldset>
+    </div>
+  </section>
+  <div id="game-controls">
+  <div id="sports" role="group" aria-label="Filter sport"></div>
+  <div class="toolbar"><div id="views" role="group" aria-label="Game view"></div><button id="fifteen-reorder" hidden title="Apply the latest priority order and return to the top">Reorder ↑</button><label>Sort <select id="sort"><option value="ending">Ending soonest</option><option value="start">Start time</option></select></label></div>
+  </div>
+  <main id="games" aria-label="Games"></main>
+  <section id="comparison" hidden aria-label="Team comparison" aria-live="polite"><button id="compare-back">← Games</button><div id="comparison-content"></div></section>
+  <footer><div><span id="updated"></span><button id="refresh">Refresh</button></div></footer>
+  <script src="forecast-controls.js"></script><script src="fifteen.js"></script><script src="fifteen-indicators.js"></script><script src="fifteen-view.js"></script><script src="fifteen-wire.js"></script><script src="settings.js"></script><script src="sports.js"></script><script src="soccer-events.js"></script><script src="soccer-model.js"></script><script src="hockey-model.js"></script><script src="comparison.js"></script><script src="prediction-log.js"></script><script src="tennis.js"></script><script src="markets.js"></script><script src="tracking.js"></script><script src="watch-catalog.js"></script><script src="streams.js"></script><script src="paper-export.js"></script><script src="sidebar-check.js"></script><script src="sidebar.js"></script>
+</body></html>

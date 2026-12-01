@@ -1,0 +1,66 @@
+{
+  "league": "uefa.champions",
+  "events": [
+    {
+      "id": "401915374",
+      "date": "2026-11-25T20:00Z",
+      "status": {
+        "clock": 1740,
+        "displayClock": "29'",
+        "period": 1,
+        "type": {
+          "id": "25",
+          "name": "STATUS_FIRST_HALF",
+          "state": "in",
+          "completed": false,
+          "description": "First Half",
+          "detail": "29'",
+          "shortDetail": "29'"
+        }
+      },
+      "competitions": [
+        {
+          "status": {
+            "clock": 1740,
+            "displayClock": "29'",
+            "period": 1,
+            "type": {
+              "id": "25",
+              "name": "STATUS_FIRST_HALF",
+              "state": "in",
+              "completed": false,
+              "description": "First Half",
+              "detail": "29'",
+              "shortDetail": "29'"
+            }
+          },
+          "details": [],
+          "competitors": [
+            {
+              "homeAway": "home",
+              "score": "0",
+              "team": {
+                "id": "160",
+                "location": "Paris Saint-Germain",
+                "displayName": "Paris Saint-Germain",
+                "shortDisplayName": "PSG",
+                "abbreviation": "PSG"
+              }
+            },
+            {
+              "homeAway": "away",
+              "score": "1",
+              "team": {
+                "id": "104",
+                "location": "AS Roma",
+                "displayName": "AS Roma",
+                "shortDisplayName": "AS Roma",
+                "abbreviation": "ROMA"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

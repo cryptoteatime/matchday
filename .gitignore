@@ -1,0 +1,27 @@
+# Local installation and build output
+node_modules/
+dist/
+.DS_Store
+*.local.json
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.log
+
+# Personal captures, raw exports and maintenance evidence stay local.
+/*.jpg
+/*.png
+/assets/
+/reports/*
+!/reports/prediction-experiment-1.json
+!/reports/fifteen-calibration-candidate-1.json
+!/reports/sports-comparison-plan-1.json
+!/reports/verification-1.63.0.md
+
+# Demo screenshots are intentionally reviewed public assets.
+/docs/screenshots/*
+!/docs/screenshots/sports.jpg
+!/docs/screenshots/fifteen.jpg
+!/docs/screenshots/forecasts.jpg

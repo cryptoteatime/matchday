@@ -1,0 +1,45 @@
+{
+  "preferences": {
+    "hiddenSports": [
+      "basketball"
+    ],
+    "showUpcoming": true,
+    "liveBackup": true,
+    "marketMode": "expanded"
+  },
+  "forecasts": {
+    "fifteen": {
+      "temperature": 1,
+      "volatility": 1
+    },
+    "soccer": {
+      "temperature": 1,
+      "history": 1,
+      "pressure": 1,
+      "possession": 1,
+      "lineup": 1
+    },
+    "hockey": {
+      "history": 1,
+      "shots": 1,
+      "situation": 1
+    },
+    "nfl": {
+      "history": 1
+    },
+    "ncaaf": {
+      "history": 1
+    },
+    "tennis": {
+      "temperature": 1,
+      "history": 1,
+      "priorPoints": 20
+    }
+  },
+  "credentials": {
+    "sportsApiKeys": null,
+    "portfolioKey": null,
+    "liveExitKey": null
+  },
+  "liveExitsEnabled": false
+}

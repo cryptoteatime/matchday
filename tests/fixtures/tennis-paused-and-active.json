@@ -1,0 +1,1951 @@
+{
+  "at": 1795559595529,
+  "milestones": [
+    {
+      "category": "Sports",
+      "details": {
+        "first_competitor_id": "964ec88f-9a50-440c-93e3-0eb4fb5391fa",
+        "gender": "men",
+        "main_game_event_ticker": "KXATPCHALLENGERMATCH-26NOV24LADLF",
+        "round": "Round Of 32",
+        "second_competitor_id": "b59cf795-9271-4f49-9a3c-a1e14402f91d",
+        "status": "interrupted",
+        "tour": "ATP Challenger",
+        "tournament_name": "ATP Challenger Florianopolis"
+      },
+      "id": "e63b8be8-42cc-4560-bd28-9584dc18469b",
+      "last_updated_ts": "2026-11-24T18:45:21.847533Z",
+      "notification_message": "The match is about to begin.",
+      "primary_event_tickers": [
+        "KXATPCHALLENGERMATCH-26NOV24LADLF"
+      ],
+      "related_event_tickers": [
+        "KXATPCHALLENGERMATCH-26NOV24LADLF"
+      ],
+      "source_id": "sr:sport_event:77119538",
+      "source_ids": {
+        "source_2_id": "20261124757F1190",
+        "source_3_id": "sr:sport_event:77119538"
+      },
+      "start_date": "2026-11-24T16:55:00Z",
+      "title": "La Serna vs De la Fuente",
+      "type": "tennis_tournament_singles"
+    },
+    {
+      "category": "Sports",
+      "details": {
+        "first_competitor_id": "40d8d202-c952-4f70-8c20-a18df1dfc5f3",
+        "gender": "men",
+        "main_game_event_ticker": "KXATPCHALLENGERMATCH-26NOV24MARGUT",
+        "round": "Round Of 32",
+        "second_competitor_id": "7ca15c48-e642-4a07-b454-3442a6f844c3",
+        "status": "interrupted",
+        "tour": "ATP Challenger",
+        "tournament_name": "ATP Challenger Florianopolis"
+      },
+      "id": "ca58eb61-cd83-46dd-9636-2503ba029cf6",
+      "last_updated_ts": "2026-11-24T18:45:22.506826Z",
+      "notification_message": "The match is about to begin.",
+      "primary_event_tickers": [
+        "KXATPCHALLENGERMATCH-26NOV24MARGUT"
+      ],
+      "related_event_tickers": [
+        "KXATPCHALLENGERMATCH-26NOV24MARGUT"
+      ],
+      "source_id": "sr:sport_event:77119534",
+      "source_ids": {
+        "source_2_id": "20261124D8AEF44B",
+        "source_3_id": "sr:sport_event:77119534"
+      },
+      "start_date": "2026-11-24T17:45:00Z",
+      "title": "Marcondes vs Gutierrez",
+      "type": "tennis_tournament_singles"
+    },
+    {
+      "category": "Sports",
+      "details": {
+        "first_competitor_id": "ecc0846c-05db-4864-8eef-be65c04269dc",
+        "gender": "men",
+        "main_game_event_ticker": "KXATPCHALLENGERMATCH-26NOV24LEIBAR",
+        "round": "Round Of 32",
+        "second_competitor_id": "4fced4d9-70fe-4494-99c3-aa4f66c3c9ee",
+        "status": "interrupted",
+        "tour": "ATP Challenger",
+        "tournament_name": "ATP Challenger Florianopolis"
+      },
+      "id": "c3d548d8-1ec6-4600-8bb2-e99c096a0193",
+      "last_updated_ts": "2026-11-24T18:45:19.472649Z",
+      "notification_message": "The match is about to begin.",
+      "primary_event_tickers": [
+        "KXATPCHALLENGERMATCH-26NOV24LEIBAR"
+      ],
+      "related_event_tickers": [
+        "KXATPCHALLENGERMATCH-26NOV24LEIBAR"
+      ],
+      "source_id": "sr:sport_event:77119532",
+      "source_ids": {
+        "source_2_id": "20261124D451C2AB",
+        "source_3_id": "sr:sport_event:77119532"
+      },
+      "start_date": "2026-11-24T17:50:00Z",
+      "title": "Leite vs Barranco Cosano",
+      "type": "tennis_tournament_singles"
+    },
+    {
+      "category": "Sports",
+      "details": {
+        "first_competitor_id": "736698a2-29a4-4b03-8f29-81a65eb473b4",
+        "gender": "men",
+        "main_game_event_ticker": "KXATPCHALLENGERMATCH-26NOV24SARCIG",
+        "round": "Round Of 32",
+        "second_competitor_id": "58dee6b8-3aaa-42e5-90dd-5c13451babeb",
+        "status": "interrupted",
+        "tour": "ATP Challenger",
+        "tournament_name": "ATP Challenger Florianopolis"
+      },
+      "id": "907f7d3c-385b-4976-9ee1-b3d35bb2d245",
+      "last_updated_ts": "2026-11-24T18:45:20.204028Z",
+      "notification_message": "The match is about to begin.",
+      "primary_event_tickers": [
+        "KXATPCHALLENGERMATCH-26NOV24SARCIG"
+      ],
+      "related_event_tickers": [
+        "KXATPCHALLENGERMATCH-26NOV24SARCIG"
+      ],
+      "source_id": "sr:sport_event:77119536",
+      "source_ids": {
+        "source_2_id": "20261124785D6E4C",
+        "source_3_id": "sr:sport_event:77119536"
+      },
+      "start_date": "2026-11-24T18:25:00Z",
+      "title": "Saraiva Dos Santos vs Cigarran",
+      "type": "tennis_tournament_singles"
+    },
+    {
+      "category": "Sports",
+      "details": {
+        "first_competitor_id": "83d7783c-5ed6-4796-bcb8-fc1d6faf47bb",
+        "gender": "men",
+        "main_game_event_ticker": "KXATPCHALLENGERMATCH-26NOV24NEFRUB",
+        "round": "Round Of 32",
+        "second_competitor_id": "060555d3-471c-447e-a491-1f25f82f64cb",
+        "status": "live",
+        "tour": "ATP Challenger",
+        "tournament_name": "ATP Challenger San Salvador"
+      },
+      "id": "cde1cefb-9031-4544-b6fa-77277af54ead",
+      "last_updated_ts": "2026-11-24T20:55:36.165972Z",
+      "notification_message": "The match is about to begin.",
+      "primary_event_tickers": [
+        "KXATPCHALLENGERMATCH-26NOV24NEFRUB",
+        "KXATPCHALLENGERSETWINNER-26NOV24NEFRUB-1",
+        "KXATPCHALLENGERSETWINNER-26NOV24NEFRUB-2"
+      ],
+      "related_event_tickers": [
+        "KXATPCHALLENGERMATCH-26NOV24NEFRUB",
+        "KXATPCHALLENGERSETWINNER-26NOV24NEFRUB-1",
+        "KXATPCHALLENGERSETWINNER-26NOV24NEFRUB-2"
+      ],
+      "source_id": "sr:sport_event:77115470",
+      "source_ids": {
+        "source_2_id": "202611240249F5C5",
+        "source_3_id": "sr:sport_event:77115470"
+      },
+      "start_date": "2026-11-24T20:50:00Z",
+      "title": "Nefve vs Rubio Fierros",
+      "type": "tennis_tournament_singles"
+    },
+    {
+      "category": "Sports",
+      "details": {
+        "first_competitor_id": "33afc2e9-8169-48b2-9955-b38dc3c255e2",
+        "gender": "men",
+        "main_game_event_ticker": "KXATPCHALLENGERMATCH-26NOV24WILALV",
+        "round": "Round Of 32",
+        "second_competitor_id": "353bbf1c-3443-42d4-9ade-162d190bb7b0",
+        "status": "live",
+        "tour": "ATP Challenger",
+        "tournament_name": "ATP Challenger San Salvador"
+      },
+      "id": "ec35bed0-6b8d-4bf2-91eb-32b953bf55eb",
+      "last_updated_ts": "2026-11-24T22:15:42.490168Z",
+      "notification_message": "The match is about to begin.",
+      "primary_event_tickers": [
+        "KXATPCHALLENGERMATCH-26NOV24WILALV",
+        "KXATPCHALLENGERSETWINNER-26NOV24WILALV-1",
+        "KXATPCHALLENGERSETWINNER-26NOV24WILALV-2"
+      ],
+      "related_event_tickers": [
+        "KXATPCHALLENGERMATCH-26NOV24WILALV",
+        "KXATPCHALLENGERSETWINNER-26NOV24WILALV-1",
+        "KXATPCHALLENGERSETWINNER-26NOV24WILALV-2"
+      ],
+      "source_id": "sr:sport_event:77033646",
+      "source_ids": {
+        "source_2_id": "20261123402797A1",
+        "source_3_id": "sr:sport_event:77033646"
+      },
+      "start_date": "2026-11-24T22:10:00Z",
+      "title": "Willwerth vs Alves",
+      "type": "tennis_tournament_singles"
+    }
+  ],
+  "lives": [
+    {
+      "details": {
+        "advantage": "",
+        "away_overall_score": 0,
+        "competitor1_current_round_score": 40,
+        "competitor1_id": "40d8d202-c952-4f70-8c20-a18df1dfc5f3",
+        "competitor1_is_home": true,
+        "competitor1_overall_score": 1,
+        "competitor1_round_scores": [
+          {
+            "outcome": "winner",
+            "score": 6
+          },
+          {
+            "outcome": "ongoing",
+            "score": 0
+          }
+        ],
+        "competitor1_seed": 8,
+        "competitor1_statistics": {
+          "aces": 5,
+          "breakpoints_won": 1,
+          "double_faults": 1,
+          "first_serve_points_won": 17,
+          "first_serve_successful": 23,
+          "games_won": 6,
+          "max_games_in_a_row": 3,
+          "max_points_in_a_row": 5,
+          "points_won": 43,
+          "points_won_from_last_10": 7,
+          "second_serve_points_won": 7,
+          "second_serve_successful": 9,
+          "service_games_won": 5,
+          "service_points_lost": 9,
+          "service_points_won": 24,
+          "tiebreaks_won": 0,
+          "total_breakpoints": 3
+        },
+        "competitor2_current_round_score": 15,
+        "competitor2_id": "7ca15c48-e642-4a07-b454-3442a6f844c3",
+        "competitor2_overall_score": 0,
+        "competitor2_round_scores": [
+          {
+            "outcome": "loser",
+            "score": 4
+          },
+          {
+            "outcome": "ongoing",
+            "score": 0
+          }
+        ],
+        "competitor2_seed": 0,
+        "competitor2_statistics": {
+          "aces": 3,
+          "breakpoints_won": 0,
+          "double_faults": 1,
+          "first_serve_points_won": 20,
+          "first_serve_successful": 33,
+          "games_won": 4,
+          "max_games_in_a_row": 1,
+          "max_points_in_a_row": 4,
+          "points_won": 34,
+          "points_won_from_last_10": 3,
+          "second_serve_points_won": 5,
+          "second_serve_successful": 10,
+          "service_games_won": 4,
+          "service_points_lost": 19,
+          "service_points_won": 25,
+          "tiebreaks_won": 0,
+          "total_breakpoints": 2
+        },
+        "completed_rounds": 1,
+        "home_overall_score": 1,
+        "match_status": "interrupted",
+        "round_winners": [
+          "40d8d202-c952-4f70-8c20-a18df1dfc5f3"
+        ],
+        "server": "7ca15c48-e642-4a07-b454-3442a6f844c3",
+        "status": "interrupted",
+        "widget_status": "live",
+        "winner": ""
+      },
+      "milestone_id": "ca58eb61-cd83-46dd-9636-2503ba029cf6",
+      "type": "tennis_tournament_singles"
+    },
+    {
+      "details": {
+        "advantage": "",
+        "away_overall_score": 0,
+        "competitor1_current_round_score": 0,
+        "competitor1_id": "964ec88f-9a50-440c-93e3-0eb4fb5391fa",
+        "competitor1_is_home": true,
+        "competitor1_overall_score": 1,
+        "competitor1_round_scores": [
+          {
+            "outcome": "winner",
+            "score": 6
+          },
+          {
+            "outcome": "ongoing",
+            "score": 5
+          }
+        ],
+        "competitor1_seed": 4,
+        "competitor1_statistics": {
+          "aces": 2,
+          "breakpoints_won": 3,
+          "double_faults": 2,
+          "first_serve_points_won": 33,
+          "first_serve_successful": 43,
+          "games_won": 11,
+          "max_games_in_a_row": 3,
+          "max_points_in_a_row": 4,
+          "points_won": 59,
+          "points_won_from_last_10": 6,
+          "second_serve_points_won": 3,
+          "second_serve_successful": 9,
+          "service_games_won": 8,
+          "service_points_lost": 18,
+          "service_points_won": 36,
+          "tiebreaks_won": 0,
+          "total_breakpoints": 8
+        },
+        "competitor2_current_round_score": 0,
+        "competitor2_id": "b59cf795-9271-4f49-9a3c-a1e14402f91d",
+        "competitor2_overall_score": 0,
+        "competitor2_round_scores": [
+          {
+            "outcome": "loser",
+            "score": 3
+          },
+          {
+            "outcome": "ongoing",
+            "score": 4
+          }
+        ],
+        "competitor2_seed": 0,
+        "competitor2_statistics": {
+          "aces": 1,
+          "breakpoints_won": 1,
+          "double_faults": 0,
+          "first_serve_points_won": 30,
+          "first_serve_successful": 44,
+          "games_won": 7,
+          "max_games_in_a_row": 2,
+          "max_points_in_a_row": 5,
+          "points_won": 52,
+          "points_won_from_last_10": 4,
+          "second_serve_points_won": 4,
+          "second_serve_successful": 13,
+          "service_games_won": 6,
+          "service_points_lost": 23,
+          "service_points_won": 34,
+          "tiebreaks_won": 0,
+          "total_breakpoints": 2
+        },
+        "completed_rounds": 1,
+        "home_overall_score": 1,
+        "match_status": "interrupted",
+        "round_winners": [
+          "964ec88f-9a50-440c-93e3-0eb4fb5391fa"
+        ],
+        "server": "964ec88f-9a50-440c-93e3-0eb4fb5391fa",
+        "status": "interrupted",
+        "widget_status": "live",
+        "winner": ""
+      },
+      "milestone_id": "e63b8be8-42cc-4560-bd28-9584dc18469b",
+      "type": "tennis_tournament_singles"
+    },
+    {
+      "details": {
+        "advantage": "",
+        "away_overall_score": 1,
+        "competitor1_current_round_score": 15,
+        "competitor1_id": "ecc0846c-05db-4864-8eef-be65c04269dc",
+        "competitor1_is_home": true,
+        "competitor1_overall_score": 0,
+        "competitor1_round_scores": [
+          {
+            "outcome": "loser",
+            "score": 1
+          },
+          {
+            "outcome": "ongoing",
+            "score": 0
+          }
+        ],
+        "competitor1_seed": 0,
+        "competitor1_statistics": {
+          "aces": 1,
+          "breakpoints_won": 0,
+          "double_faults": 0,
+          "first_serve_points_won": 6,
+          "first_serve_successful": 12,
+          "games_won": 1,
+          "max_games_in_a_row": 1,
+          "max_points_in_a_row": 3,
+          "points_won": 17,
+          "points_won_from_last_10": 3,
+          "second_serve_points_won": 3,
+          "second_serve_successful": 8,
+          "service_games_won": 1,
+          "service_points_lost": 11,
+          "service_points_won": 9,
+          "tiebreaks_won": 0,
+          "total_breakpoints": 1
+        },
+        "competitor2_current_round_score": 15,
+        "competitor2_id": "4fced4d9-70fe-4494-99c3-aa4f66c3c9ee",
+        "competitor2_overall_score": 1,
+        "competitor2_round_scores": [
+          {
+            "outcome": "winner",
+            "score": 6
+          },
+          {
+            "outcome": "ongoing",
+            "score": 0
+          }
+        ],
+        "competitor2_seed": 0,
+        "competitor2_statistics": {
+          "aces": 2,
+          "breakpoints_won": 2,
+          "double_faults": 3,
+          "first_serve_points_won": 15,
+          "first_serve_successful": 18,
+          "games_won": 6,
+          "max_games_in_a_row": 5,
+          "max_points_in_a_row": 5,
+          "points_won": 28,
+          "points_won_from_last_10": 7,
+          "second_serve_points_won": 2,
+          "second_serve_successful": 4,
+          "service_games_won": 4,
+          "service_points_lost": 8,
+          "service_points_won": 17,
+          "tiebreaks_won": 0,
+          "total_breakpoints": 2
+        },
+        "completed_rounds": 1,
+        "home_overall_score": 0,
+        "match_status": "interrupted",
+        "round_winners": [
+          "4fced4d9-70fe-4494-99c3-aa4f66c3c9ee"
+        ],
+        "server": "ecc0846c-05db-4864-8eef-be65c04269dc",
+        "status": "interrupted",
+        "widget_status": "live",
+        "winner": ""
+      },
+      "milestone_id": "c3d548d8-1ec6-4600-8bb2-e99c096a0193",
+      "type": "tennis_tournament_singles"
+    },
+    {
+      "details": {
+        "advantage": "",
+        "away_overall_score": 0,
+        "competitor1_current_round_score": 40,
+        "competitor1_id": "83d7783c-5ed6-4796-bcb8-fc1d6faf47bb",
+        "competitor1_is_home": true,
+        "competitor1_overall_score": 1,
+        "competitor1_round_scores": [
+          {
+            "outcome": "winner",
+            "score": 6
+          },
+          {
+            "outcome": "ongoing",
+            "score": 5
+          }
+        ],
+        "competitor1_seed": 0,
+        "competitor1_statistics": {
+          "aces": 5,
+          "breakpoints_won": 3,
+          "double_faults": 7,
+          "first_serve_points_won": 26,
+          "first_serve_successful": 31,
+          "games_won": 11,
+          "max_games_in_a_row": 4,
+          "max_points_in_a_row": 5,
+          "points_won": 74,
+          "points_won_from_last_10": 5,
+          "second_serve_points_won": 13,
+          "second_serve_successful": 21,
+          "service_games_won": 8,
+          "service_points_lost": 20,
+          "service_points_won": 39,
+          "tiebreaks_won": 0,
+          "total_breakpoints": 14
+        },
+        "competitor2_current_round_score": 40,
+        "competitor2_id": "060555d3-471c-447e-a491-1f25f82f64cb",
+        "competitor2_overall_score": 0,
+        "competitor2_round_scores": [
+          {
+            "outcome": "loser",
+            "score": 4
+          },
+          {
+            "outcome": "ongoing",
+            "score": 3
+          }
+        ],
+        "competitor2_seed": 0,
+        "competitor2_statistics": {
+          "aces": 4,
+          "breakpoints_won": 1,
+          "double_faults": 6,
+          "first_serve_points_won": 29,
+          "first_serve_successful": 45,
+          "games_won": 7,
+          "max_games_in_a_row": 2,
+          "max_points_in_a_row": 5,
+          "points_won": 63,
+          "points_won_from_last_10": 5,
+          "second_serve_points_won": 14,
+          "second_serve_successful": 27,
+          "service_games_won": 6,
+          "service_points_lost": 35,
+          "service_points_won": 43,
+          "tiebreaks_won": 0,
+          "total_breakpoints": 3
+        },
+        "completed_rounds": 1,
+        "home_overall_score": 1,
+        "match_status": "2nd_set",
+        "round_winners": [
+          "83d7783c-5ed6-4796-bcb8-fc1d6faf47bb"
+        ],
+        "server": "060555d3-471c-447e-a491-1f25f82f64cb",
+        "status": "live",
+        "widget_status": "live",
+        "winner": ""
+      },
+      "milestone_id": "cde1cefb-9031-4544-b6fa-77277af54ead",
+      "type": "tennis_tournament_singles"
+    },
+    {
+      "details": {
+        "advantage": "",
+        "away_overall_score": 0,
+        "competitor1_current_round_score": 40,
+        "competitor1_id": "736698a2-29a4-4b03-8f29-81a65eb473b4",
+        "competitor1_is_home": true,
+        "competitor1_overall_score": 0,
+        "competitor1_round_scores": [
+          {
+            "outcome": "ongoing",
+            "score": 0
+          }
+        ],
+        "competitor1_seed": 0,
+        "competitor1_statistics": {
+          "aces": 1,
+          "breakpoints_won": 0,
+          "double_faults": 0,
+          "first_serve_points_won": 1,
+          "first_serve_successful": 1,
+          "games_won": 0,
+          "max_games_in_a_row": 0,
+          "max_points_in_a_row": 3,
+          "points_won": 4,
+          "points_won_from_last_10": 4,
+          "second_serve_points_won": 2,
+          "second_serve_successful": 2,
+          "service_games_won": 0,
+          "service_points_lost": 0,
+          "service_points_won": 3,
+          "tiebreaks_won": 0,
+          "total_breakpoints": 0
+        },
+        "competitor2_current_round_score": 0,
+        "competitor2_id": "58dee6b8-3aaa-42e5-90dd-5c13451babeb",
+        "competitor2_overall_score": 0,
+        "competitor2_round_scores": [
+          {
+            "outcome": "ongoing",
+            "score": 1
+          }
+        ],
+        "competitor2_seed": 0,
+        "competitor2_statistics": {
+          "aces": 0,
+          "breakpoints_won": 0,
+          "double_faults": 0,
+          "first_serve_points_won": 0,
+          "first_serve_successful": 1,
+          "games_won": 1,
+          "max_games_in_a_row": 1,
+          "max_points_in_a_row": 2,
+          "points_won": 4,
+          "points_won_from_last_10": 4,
+          "second_serve_points_won": 4,
+          "second_serve_successful": 4,
+          "service_games_won": 1,
+          "service_points_lost": 1,
+          "service_points_won": 4,
+          "tiebreaks_won": 0,
+          "total_breakpoints": 0
+        },
+        "completed_rounds": 0,
+        "home_overall_score": 0,
+        "match_status": "interrupted",
+        "round_winners": [],
+        "server": "736698a2-29a4-4b03-8f29-81a65eb473b4",
+        "status": "interrupted",
+        "widget_status": "live",
+        "winner": ""
+      },
+      "milestone_id": "907f7d3c-385b-4976-9ee1-b3d35bb2d245",
+      "type": "tennis_tournament_singles"
+    },
+    {
+      "details": {
+        "advantage": "",
+        "away_overall_score": 0,
+        "competitor1_current_round_score": 0,
+        "competitor1_id": "33afc2e9-8169-48b2-9955-b38dc3c255e2",
+        "competitor1_is_home": true,
+        "competitor1_overall_score": 0,
+        "competitor1_round_scores": [
+          {
+            "outcome": "ongoing",
+            "score": 2
+          }
+        ],
+        "competitor1_seed": 0,
+        "competitor1_statistics": {
+          "aces": 0,
+          "breakpoints_won": 0,
+          "double_faults": 1,
+          "first_serve_points_won": 5,
+          "first_serve_successful": 9,
+          "games_won": 2,
+          "max_games_in_a_row": 1,
+          "max_points_in_a_row": 3,
+          "points_won": 11,
+          "points_won_from_last_10": 5,
+          "second_serve_points_won": 5,
+          "second_serve_successful": 7,
+          "service_games_won": 2,
+          "service_points_lost": 7,
+          "service_points_won": 10,
+          "tiebreaks_won": 0,
+          "total_breakpoints": 0
+        },
+        "competitor2_current_round_score": 0,
+        "competitor2_id": "353bbf1c-3443-42d4-9ade-162d190bb7b0",
+        "competitor2_overall_score": 0,
+        "competitor2_round_scores": [
+          {
+            "outcome": "ongoing",
+            "score": 3
+          }
+        ],
+        "competitor2_seed": 4,
+        "competitor2_statistics": {
+          "aces": 0,
+          "breakpoints_won": 1,
+          "double_faults": 0,
+          "first_serve_points_won": 5,
+          "first_serve_successful": 6,
+          "games_won": 3,
+          "max_games_in_a_row": 2,
+          "max_points_in_a_row": 7,
+          "points_won": 15,
+          "points_won_from_last_10": 5,
+          "second_serve_points_won": 3,
+          "second_serve_successful": 3,
+          "service_games_won": 2,
+          "service_points_lost": 1,
+          "service_points_won": 8,
+          "tiebreaks_won": 0,
+          "total_breakpoints": 1
+        },
+        "completed_rounds": 0,
+        "home_overall_score": 0,
+        "match_status": "1st_set",
+        "round_winners": [],
+        "server": "353bbf1c-3443-42d4-9ade-162d190bb7b0",
+        "status": "live",
+        "widget_status": "live",
+        "winner": ""
+      },
+      "milestone_id": "ec35bed0-6b8d-4bf2-91eb-32b953bf55eb",
+      "type": "tennis_tournament_singles"
+    }
+  ],
+  "events": [
+    {
+      "category": "Sports",
+      "collateral_return_type": "MECNET",
+      "event_ticker": "KXATPCHALLENGERSETWINNER-26NOV24WILALV-2",
+      "exchange_index": 3,
+      "last_updated_ts": "2026-11-24T22:05:39.023363Z",
+      "markets": [
+        {
+          "can_close_early": true,
+          "close_time": "2026-12-08T20:55:00Z",
+          "created_time": "2026-11-24T19:50:56.81094Z",
+          "custom_strike": {
+            "tennis_competitor": "33afc2e9-8169-48b2-9955-b38dc3c255e2"
+          },
+          "early_close_condition": "This market will close and expire after the event occurs.",
+          "event_ticker": "KXATPCHALLENGERSETWINNER-26NOV24WILALV-2",
+          "exchange_index": 3,
+          "expected_expiration_time": "2026-11-24T23:55:00Z",
+          "expiration_value": "",
+          "last_price_dollars": "0.0000",
+          "latest_expiration_time": "2026-12-08T20:55:00Z",
+          "market_type": "binary",
+          "no_ask_dollars": "0.5500",
+          "no_bid_dollars": "0.5100",
+          "no_sub_title": "Benjamin Willwerth",
+          "notional_value_dollars": "1.0000",
+          "occurrence_datetime": "2026-11-24T23:55:00Z",
+          "open_interest_fp": "0.00",
+          "open_time": "2026-11-24T20:00:00Z",
+          "previous_price_dollars": "0.0000",
+          "previous_yes_ask_dollars": "0.0000",
+          "previous_yes_bid_dollars": "0.0000",
+          "price_level_structure": "linear_cent",
+          "price_ranges": [
+            {
+              "end": "1.0000",
+              "start": "0.0000",
+              "step": "0.0100"
+            }
+          ],
+          "result": "",
+          "rules_primary": "If Benjamin Willwerth wins Set 2 in the Benjamin Willwerth vs Mateus Alves professional tennis match in the 2026 ATP Challenger San Salvador Round Of 32, then the market resolves to Yes.",
+          "rules_secondary": "The following market refers to the Benjamin Willwerth vs Mateus Alves professional tennis match in the 2026 ATP Challenger San Salvador Round Of 32. If the match does not occur (signaled by a ball being played) due to a player injury, walkover, forfeiture, or any other cancellation (all before the match starts), the market will resolve to a fair price in accordance with the rules. If this match is postponed or delayed, the market will remain open and close after the rescheduled match has finished (within two weeks). If a retirement occurs, all markets that can be unconditionally settled based on play already completed will resolve accordingly. Any markets that cannot be unconditionally settled will resolve to Fair Market Price, as determined at the sole discretion of the Exchange.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+          "settlement_bounds_type": "default",
+          "settlement_timer_seconds": 90,
+          "status": "active",
+          "strike_type": "structured",
+          "ticker": "KXATPCHALLENGERSETWINNER-26NOV24WILALV-2-WIL",
+          "title": "Benjamin Willwerth wins Set 2",
+          "updated_time": "2026-11-24T22:05:39.0294Z",
+          "volume_24h_fp": "0.00",
+          "volume_fp": "0.00",
+          "yes_ask_dollars": "0.4900",
+          "yes_ask_size_fp": "69.00",
+          "yes_bid_dollars": "0.4500",
+          "yes_bid_size_fp": "67.00",
+          "yes_sub_title": "Benjamin Willwerth"
+        },
+        {
+          "can_close_early": true,
+          "close_time": "2026-12-08T20:55:00Z",
+          "created_time": "2026-11-24T19:50:56.81094Z",
+          "custom_strike": {
+            "tennis_competitor": "353bbf1c-3443-42d4-9ade-162d190bb7b0"
+          },
+          "early_close_condition": "This market will close and expire after the event occurs.",
+          "event_ticker": "KXATPCHALLENGERSETWINNER-26NOV24WILALV-2",
+          "exchange_index": 3,
+          "expected_expiration_time": "2026-11-24T23:55:00Z",
+          "expiration_value": "",
+          "last_price_dollars": "0.5400",
+          "latest_expiration_time": "2026-12-08T20:55:00Z",
+          "market_type": "binary",
+          "no_ask_dollars": "0.4900",
+          "no_bid_dollars": "0.4500",
+          "no_sub_title": "Mateus Alves",
+          "notional_value_dollars": "1.0000",
+          "occurrence_datetime": "2026-11-24T23:55:00Z",
+          "open_interest_fp": "23.12",
+          "open_time": "2026-11-24T20:00:00Z",
+          "previous_price_dollars": "0.0000",
+          "previous_yes_ask_dollars": "0.0000",
+          "previous_yes_bid_dollars": "0.0000",
+          "price_level_structure": "linear_cent",
+          "price_ranges": [
+            {
+              "end": "1.0000",
+              "start": "0.0000",
+              "step": "0.0100"
+            }
+          ],
+          "result": "",
+          "rules_primary": "If Mateus Alves wins Set 2 in the Benjamin Willwerth vs Mateus Alves professional tennis match in the 2026 ATP Challenger San Salvador Round Of 32, then the market resolves to Yes.",
+          "rules_secondary": "The following market refers to the Benjamin Willwerth vs Mateus Alves professional tennis match in the 2026 ATP Challenger San Salvador Round Of 32. If the match does not occur (signaled by a ball being played) due to a player injury, walkover, forfeiture, or any other cancellation (all before the match starts), the market will resolve to a fair price in accordance with the rules. If this match is postponed or delayed, the market will remain open and close after the rescheduled match has finished (within two weeks). If a retirement occurs, all markets that can be unconditionally settled based on play already completed will resolve accordingly. Any markets that cannot be unconditionally settled will resolve to Fair Market Price, as determined at the sole discretion of the Exchange.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+          "settlement_bounds_type": "default",
+          "settlement_timer_seconds": 90,
+          "status": "active",
+          "strike_type": "structured",
+          "ticker": "KXATPCHALLENGERSETWINNER-26NOV24WILALV-2-ALV",
+          "title": "Mateus Alves wins Set 2",
+          "updated_time": "2026-11-24T22:05:39.0294Z",
+          "volume_24h_fp": "23.12",
+          "volume_fp": "23.12",
+          "yes_ask_dollars": "0.5500",
+          "yes_ask_size_fp": "82.00",
+          "yes_bid_dollars": "0.5100",
+          "yes_bid_size_fp": "86.00",
+          "yes_sub_title": "Mateus Alves"
+        }
+      ],
+      "mutually_exclusive": true,
+      "product_metadata": {
+        "competition": "ATP Challenger",
+        "competition_scope": "Set 2 Winner"
+      },
+      "series_ticker": "KXATPCHALLENGERSETWINNER",
+      "settlement_sources": [
+        {
+          "name": "ATP",
+          "url": "https://www.atptour.com/"
+        }
+      ],
+      "strike_period": "",
+      "sub_title": "Benjamin Willwerth vs Mateus Alves Set 2 (Nov 24)",
+      "title": "Benjamin Willwerth vs Mateus Alves: Set 2 Winner"
+    },
+    {
+      "category": "Sports",
+      "collateral_return_type": "MECNET",
+      "event_ticker": "KXATPCHALLENGERSETWINNER-26NOV24WILALV-1",
+      "exchange_index": 3,
+      "last_updated_ts": "2026-11-24T22:05:39.034503Z",
+      "markets": [
+        {
+          "can_close_early": true,
+          "close_time": "2026-12-08T20:55:00Z",
+          "created_time": "2026-11-24T19:50:56.461241Z",
+          "custom_strike": {
+            "tennis_competitor": "33afc2e9-8169-48b2-9955-b38dc3c255e2"
+          },
+          "early_close_condition": "This market will close and expire after the event occurs.",
+          "event_ticker": "KXATPCHALLENGERSETWINNER-26NOV24WILALV-1",
+          "exchange_index": 3,
+          "expected_expiration_time": "2026-11-24T23:55:00Z",
+          "expiration_value": "",
+          "last_price_dollars": "0.3200",
+          "latest_expiration_time": "2026-12-08T20:55:00Z",
+          "market_type": "binary",
+          "no_ask_dollars": "0.8200",
+          "no_bid_dollars": "0.7900",
+          "no_sub_title": "Benjamin Willwerth",
+          "notional_value_dollars": "1.0000",
+          "occurrence_datetime": "2026-11-24T23:55:00Z",
+          "open_interest_fp": "2874.78",
+          "open_time": "2026-11-24T20:00:00Z",
+          "previous_price_dollars": "0.0000",
+          "previous_yes_ask_dollars": "0.0000",
+          "previous_yes_bid_dollars": "0.0000",
+          "price_level_structure": "linear_cent",
+          "price_ranges": [
+            {
+              "end": "1.0000",
+              "start": "0.0000",
+              "step": "0.0100"
+            }
+          ],
+          "result": "",
+          "rules_primary": "If Benjamin Willwerth wins Set 1 in the Benjamin Willwerth vs Mateus Alves professional tennis match in the 2026 ATP Challenger San Salvador Round Of 32, then the market resolves to Yes.",
+          "rules_secondary": "The following market refers to the Benjamin Willwerth vs Mateus Alves professional tennis match in the 2026 ATP Challenger San Salvador Round Of 32. If the match does not occur (signaled by a ball being played) due to a player injury, walkover, forfeiture, or any other cancellation (all before the match starts), the market will resolve to a fair price in accordance with the rules. If this match is postponed or delayed, the market will remain open and close after the rescheduled match has finished (within two weeks). If a retirement occurs, all markets that can be unconditionally settled based on play already completed will resolve accordingly. Any markets that cannot be unconditionally settled will resolve to Fair Market Price, as determined at the sole discretion of the Exchange.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+          "settlement_bounds_type": "default",
+          "settlement_timer_seconds": 90,
+          "status": "active",
+          "strike_type": "structured",
+          "ticker": "KXATPCHALLENGERSETWINNER-26NOV24WILALV-1-WIL",
+          "title": "Benjamin Willwerth wins Set 1",
+          "updated_time": "2026-11-24T22:05:39.040857Z",
+          "volume_24h_fp": "2874.78",
+          "volume_fp": "2874.78",
+          "yes_ask_dollars": "0.2100",
+          "yes_ask_size_fp": "105.95",
+          "yes_bid_dollars": "0.1800",
+          "yes_bid_size_fp": "90.00",
+          "yes_sub_title": "Benjamin Willwerth"
+        },
+        {
+          "can_close_early": true,
+          "close_time": "2026-12-08T20:55:00Z",
+          "created_time": "2026-11-24T19:50:56.461241Z",
+          "custom_strike": {
+            "tennis_competitor": "353bbf1c-3443-42d4-9ade-162d190bb7b0"
+          },
+          "early_close_condition": "This market will close and expire after the event occurs.",
+          "event_ticker": "KXATPCHALLENGERSETWINNER-26NOV24WILALV-1",
+          "exchange_index": 3,
+          "expected_expiration_time": "2026-11-24T23:55:00Z",
+          "expiration_value": "",
+          "last_price_dollars": "0.7800",
+          "latest_expiration_time": "2026-12-08T20:55:00Z",
+          "market_type": "binary",
+          "no_ask_dollars": "0.2100",
+          "no_bid_dollars": "0.1800",
+          "no_sub_title": "Mateus Alves",
+          "notional_value_dollars": "1.0000",
+          "occurrence_datetime": "2026-11-24T23:55:00Z",
+          "open_interest_fp": "310.76",
+          "open_time": "2026-11-24T20:00:00Z",
+          "previous_price_dollars": "0.0000",
+          "previous_yes_ask_dollars": "0.0000",
+          "previous_yes_bid_dollars": "0.0000",
+          "price_level_structure": "linear_cent",
+          "price_ranges": [
+            {
+              "end": "1.0000",
+              "start": "0.0000",
+              "step": "0.0100"
+            }
+          ],
+          "result": "",
+          "rules_primary": "If Mateus Alves wins Set 1 in the Benjamin Willwerth vs Mateus Alves professional tennis match in the 2026 ATP Challenger San Salvador Round Of 32, then the market resolves to Yes.",
+          "rules_secondary": "The following market refers to the Benjamin Willwerth vs Mateus Alves professional tennis match in the 2026 ATP Challenger San Salvador Round Of 32. If the match does not occur (signaled by a ball being played) due to a player injury, walkover, forfeiture, or any other cancellation (all before the match starts), the market will resolve to a fair price in accordance with the rules. If this match is postponed or delayed, the market will remain open and close after the rescheduled match has finished (within two weeks). If a retirement occurs, all markets that can be unconditionally settled based on play already completed will resolve accordingly. Any markets that cannot be unconditionally settled will resolve to Fair Market Price, as determined at the sole discretion of the Exchange.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+          "settlement_bounds_type": "default",
+          "settlement_timer_seconds": 90,
+          "status": "active",
+          "strike_type": "structured",
+          "ticker": "KXATPCHALLENGERSETWINNER-26NOV24WILALV-1-ALV",
+          "title": "Mateus Alves wins Set 1",
+          "updated_time": "2026-11-24T22:05:39.040857Z",
+          "volume_24h_fp": "391.29",
+          "volume_fp": "391.29",
+          "yes_ask_dollars": "0.8200",
+          "yes_ask_size_fp": "131.00",
+          "yes_bid_dollars": "0.7900",
+          "yes_bid_size_fp": "125.00",
+          "yes_sub_title": "Mateus Alves"
+        }
+      ],
+      "mutually_exclusive": true,
+      "product_metadata": {
+        "competition": "ATP Challenger",
+        "competition_scope": "Set 1 Winner"
+      },
+      "series_ticker": "KXATPCHALLENGERSETWINNER",
+      "settlement_sources": [
+        {
+          "name": "ATP",
+          "url": "https://www.atptour.com/"
+        }
+      ],
+      "strike_period": "",
+      "sub_title": "Benjamin Willwerth vs Mateus Alves Set 1 (Nov 24)",
+      "title": "Benjamin Willwerth vs Mateus Alves: Set 1 Winner"
+    },
+    {
+      "category": "Sports",
+      "collateral_return_type": "MECNET",
+      "event_ticker": "KXATPCHALLENGERSETWINNER-26NOV24NEFRUB-2",
+      "exchange_index": 3,
+      "last_updated_ts": "2026-11-24T20:31:03.002244Z",
+      "markets": [
+        {
+          "can_close_early": true,
+          "close_time": "2026-12-08T20:15:00Z",
+          "created_time": "2026-11-24T20:01:30.995683Z",
+          "custom_strike": {
+            "tennis_competitor": "83d7783c-5ed6-4796-bcb8-fc1d6faf47bb"
+          },
+          "early_close_condition": "This market will close and expire after the event occurs.",
+          "event_ticker": "KXATPCHALLENGERSETWINNER-26NOV24NEFRUB-2",
+          "exchange_index": 3,
+          "expected_expiration_time": "2026-11-24T23:15:00Z",
+          "expiration_value": "",
+          "last_price_dollars": "0.9100",
+          "latest_expiration_time": "2026-12-08T20:15:00Z",
+          "market_type": "binary",
+          "no_ask_dollars": "0.0800",
+          "no_bid_dollars": "0.0500",
+          "no_sub_title": "Axel Nefve",
+          "notional_value_dollars": "1.0000",
+          "occurrence_datetime": "2026-11-24T23:15:00Z",
+          "open_interest_fp": "371.27",
+          "open_time": "2026-11-24T20:11:00Z",
+          "previous_price_dollars": "0.0000",
+          "previous_yes_ask_dollars": "0.0000",
+          "previous_yes_bid_dollars": "0.0000",
+          "price_level_structure": "linear_cent",
+          "price_ranges": [
+            {
+              "end": "1.0000",
+              "start": "0.0000",
+              "step": "0.0100"
+            }
+          ],
+          "result": "",
+          "rules_primary": "If Axel Nefve wins Set 2 in the Axel Nefve vs Alan Fernando Rubio Fierros professional tennis match in the 2026 ATP Challenger San Salvador Round Of 32, then the market resolves to Yes.",
+          "rules_secondary": "The following market refers to the Axel Nefve vs Alan Fernando Rubio Fierros professional tennis match in the 2026 ATP Challenger San Salvador Round Of 32. If the match does not occur (signaled by a ball being played) due to a player injury, walkover, forfeiture, or any other cancellation (all before the match starts), the market will resolve to a fair price in accordance with the rules. If this match is postponed or delayed, the market will remain open and close after the rescheduled match has finished (within two weeks). If a retirement occurs, all markets that can be unconditionally settled based on play already completed will resolve accordingly. Any markets that cannot be unconditionally settled will resolve to Fair Market Price, as determined at the sole discretion of the Exchange.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+          "settlement_bounds_type": "default",
+          "settlement_timer_seconds": 90,
+          "status": "active",
+          "strike_type": "structured",
+          "ticker": "KXATPCHALLENGERSETWINNER-26NOV24NEFRUB-2-NEF",
+          "title": "Axel Nefve wins Set 2",
+          "updated_time": "2026-11-24T20:31:03.015719Z",
+          "volume_24h_fp": "395.81",
+          "volume_fp": "509.11",
+          "yes_ask_dollars": "0.9500",
+          "yes_ask_size_fp": "970.00",
+          "yes_bid_dollars": "0.9200",
+          "yes_bid_size_fp": "841.00",
+          "yes_sub_title": "Axel Nefve"
+        },
+        {
+          "can_close_early": true,
+          "close_time": "2026-12-08T20:15:00Z",
+          "created_time": "2026-11-24T20:01:30.995683Z",
+          "custom_strike": {
+            "tennis_competitor": "060555d3-471c-447e-a491-1f25f82f64cb"
+          },
+          "early_close_condition": "This market will close and expire after the event occurs.",
+          "event_ticker": "KXATPCHALLENGERSETWINNER-26NOV24NEFRUB-2",
+          "exchange_index": 3,
+          "expected_expiration_time": "2026-11-24T23:15:00Z",
+          "expiration_value": "",
+          "last_price_dollars": "0.2700",
+          "latest_expiration_time": "2026-12-08T20:15:00Z",
+          "market_type": "binary",
+          "no_ask_dollars": "0.9400",
+          "no_bid_dollars": "0.9300",
+          "no_sub_title": "Alan Fernando Rubio Fierros",
+          "notional_value_dollars": "1.0000",
+          "occurrence_datetime": "2026-11-24T23:15:00Z",
+          "open_interest_fp": "2093.63",
+          "open_time": "2026-11-24T20:11:00Z",
+          "previous_price_dollars": "0.0000",
+          "previous_yes_ask_dollars": "0.0000",
+          "previous_yes_bid_dollars": "0.0000",
+          "price_level_structure": "linear_cent",
+          "price_ranges": [
+            {
+              "end": "1.0000",
+              "start": "0.0000",
+              "step": "0.0100"
+            }
+          ],
+          "result": "",
+          "rules_primary": "If Alan Fernando Rubio Fierros wins Set 2 in the Axel Nefve vs Alan Fernando Rubio Fierros professional tennis match in the 2026 ATP Challenger San Salvador Round Of 32, then the market resolves to Yes.",
+          "rules_secondary": "The following market refers to the Axel Nefve vs Alan Fernando Rubio Fierros professional tennis match in the 2026 ATP Challenger San Salvador Round Of 32. If the match does not occur (signaled by a ball being played) due to a player injury, walkover, forfeiture, or any other cancellation (all before the match starts), the market will resolve to a fair price in accordance with the rules. If this match is postponed or delayed, the market will remain open and close after the rescheduled match has finished (within two weeks). If a retirement occurs, all markets that can be unconditionally settled based on play already completed will resolve accordingly. Any markets that cannot be unconditionally settled will resolve to Fair Market Price, as determined at the sole discretion of the Exchange.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+          "settlement_bounds_type": "default",
+          "settlement_timer_seconds": 90,
+          "status": "active",
+          "strike_type": "structured",
+          "ticker": "KXATPCHALLENGERSETWINNER-26NOV24NEFRUB-2-RUB",
+          "title": "Alan Fernando Rubio Fierros wins Set 2",
+          "updated_time": "2026-11-24T20:31:03.015719Z",
+          "volume_24h_fp": "3937.71",
+          "volume_fp": "3937.71",
+          "yes_ask_dollars": "0.0700",
+          "yes_ask_size_fp": "102.00",
+          "yes_bid_dollars": "0.0600",
+          "yes_bid_size_fp": "224.00",
+          "yes_sub_title": "Alan Fernando Rubio Fierros"
+        }
+      ],
+      "mutually_exclusive": true,
+      "product_metadata": {
+        "competition": "ATP Challenger",
+        "competition_scope": "Set 2 Winner"
+      },
+      "series_ticker": "KXATPCHALLENGERSETWINNER",
+      "settlement_sources": [
+        {
+          "name": "ATP",
+          "url": "https://www.atptour.com/"
+        }
+      ],
+      "strike_period": "",
+      "sub_title": "Axel Nefve vs Alan Fernando Rubio Fierros Set 2 (Nov 24)",
+      "title": "Axel Nefve vs Alan Fernando Rubio Fierros: Set 2 Winner"
+    },
+    {
+      "category": "Sports",
+      "collateral_return_type": "MECNET",
+      "event_ticker": "KXATPCHALLENGERSETWINNER-26NOV24NEFRUB-1",
+      "exchange_index": 3,
+      "last_updated_ts": "2026-11-24T20:31:02.997811Z",
+      "markets": [
+        {
+          "can_close_early": true,
+          "close_time": "2026-11-24T22:00:19Z",
+          "created_time": "2026-11-24T20:01:30.610545Z",
+          "custom_strike": {
+            "tennis_competitor": "83d7783c-5ed6-4796-bcb8-fc1d6faf47bb"
+          },
+          "early_close_condition": "This market will close and expire after the event occurs.",
+          "event_ticker": "KXATPCHALLENGERSETWINNER-26NOV24NEFRUB-1",
+          "exchange_index": 3,
+          "expected_expiration_time": "2026-11-24T23:15:00Z",
+          "expiration_value": "Axel Nefve",
+          "last_price_dollars": "0.9900",
+          "latest_expiration_time": "2026-12-08T20:15:00Z",
+          "market_type": "binary",
+          "no_ask_dollars": "1.0000",
+          "no_bid_dollars": "0.0000",
+          "no_sub_title": "Axel Nefve",
+          "notional_value_dollars": "1.0000",
+          "occurrence_datetime": "2026-11-24T23:15:00Z",
+          "open_interest_fp": "509.97",
+          "open_time": "2026-11-24T20:11:00Z",
+          "previous_price_dollars": "0.0000",
+          "previous_yes_ask_dollars": "0.0000",
+          "previous_yes_bid_dollars": "0.0000",
+          "price_level_structure": "linear_cent",
+          "price_ranges": [
+            {
+              "end": "1.0000",
+              "start": "0.0000",
+              "step": "0.0100"
+            }
+          ],
+          "result": "yes",
+          "rules_primary": "If Axel Nefve wins Set 1 in the Axel Nefve vs Alan Fernando Rubio Fierros professional tennis match in the 2026 ATP Challenger San Salvador Round Of 32, then the market resolves to Yes.",
+          "rules_secondary": "The following market refers to the Axel Nefve vs Alan Fernando Rubio Fierros professional tennis match in the 2026 ATP Challenger San Salvador Round Of 32. If the match does not occur (signaled by a ball being played) due to a player injury, walkover, forfeiture, or any other cancellation (all before the match starts), the market will resolve to a fair price in accordance with the rules. If this match is postponed or delayed, the market will remain open and close after the rescheduled match has finished (within two weeks). If a retirement occurs, all markets that can be unconditionally settled based on play already completed will resolve accordingly. Any markets that cannot be unconditionally settled will resolve to Fair Market Price, as determined at the sole discretion of the Exchange.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+          "settlement_bounds_type": "default",
+          "settlement_timer_seconds": 90,
+          "settlement_ts": "2026-11-24T22:02:49.192508Z",
+          "settlement_value_dollars": "1.0000",
+          "status": "finalized",
+          "strike_type": "structured",
+          "ticker": "KXATPCHALLENGERSETWINNER-26NOV24NEFRUB-1-NEF",
+          "title": "Axel Nefve wins Set 1",
+          "updated_time": "2026-11-24T22:02:49.627329Z",
+          "volume_24h_fp": "528.57",
+          "volume_fp": "528.57",
+          "yes_ask_dollars": "1.0000",
+          "yes_ask_size_fp": "0.00",
+          "yes_bid_dollars": "0.0000",
+          "yes_bid_size_fp": "0.00",
+          "yes_sub_title": "Axel Nefve"
+        },
+        {
+          "can_close_early": true,
+          "close_time": "2026-11-24T22:00:19Z",
+          "created_time": "2026-11-24T20:01:30.610545Z",
+          "custom_strike": {
+            "tennis_competitor": "060555d3-471c-447e-a491-1f25f82f64cb"
+          },
+          "early_close_condition": "This market will close and expire after the event occurs.",
+          "event_ticker": "KXATPCHALLENGERSETWINNER-26NOV24NEFRUB-1",
+          "exchange_index": 3,
+          "expected_expiration_time": "2026-11-24T23:15:00Z",
+          "expiration_value": "Axel Nefve",
+          "last_price_dollars": "0.0200",
+          "latest_expiration_time": "2026-12-08T20:15:00Z",
+          "market_type": "binary",
+          "no_ask_dollars": "1.0000",
+          "no_bid_dollars": "0.0000",
+          "no_sub_title": "Alan Fernando Rubio Fierros",
+          "notional_value_dollars": "1.0000",
+          "occurrence_datetime": "2026-11-24T23:15:00Z",
+          "open_interest_fp": "1364.61",
+          "open_time": "2026-11-24T20:11:00Z",
+          "previous_price_dollars": "0.0000",
+          "previous_yes_ask_dollars": "0.0000",
+          "previous_yes_bid_dollars": "0.0000",
+          "price_level_structure": "linear_cent",
+          "price_ranges": [
+            {
+              "end": "1.0000",
+              "start": "0.0000",
+              "step": "0.0100"
+            }
+          ],
+          "result": "no",
+          "rules_primary": "If Alan Fernando Rubio Fierros wins Set 1 in the Axel Nefve vs Alan Fernando Rubio Fierros professional tennis match in the 2026 ATP Challenger San Salvador Round Of 32, then the market resolves to Yes.",
+          "rules_secondary": "The following market refers to the Axel Nefve vs Alan Fernando Rubio Fierros professional tennis match in the 2026 ATP Challenger San Salvador Round Of 32. If the match does not occur (signaled by a ball being played) due to a player injury, walkover, forfeiture, or any other cancellation (all before the match starts), the market will resolve to a fair price in accordance with the rules. If this match is postponed or delayed, the market will remain open and close after the rescheduled match has finished (within two weeks). If a retirement occurs, all markets that can be unconditionally settled based on play already completed will resolve accordingly. Any markets that cannot be unconditionally settled will resolve to Fair Market Price, as determined at the sole discretion of the Exchange.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+          "settlement_bounds_type": "default",
+          "settlement_timer_seconds": 90,
+          "settlement_ts": "2026-11-24T22:02:49.192508Z",
+          "settlement_value_dollars": "0.0000",
+          "status": "finalized",
+          "strike_type": "structured",
+          "ticker": "KXATPCHALLENGERSETWINNER-26NOV24NEFRUB-1-RUB",
+          "title": "Alan Fernando Rubio Fierros wins Set 1",
+          "updated_time": "2026-11-24T22:02:49.627329Z",
+          "volume_24h_fp": "1983.25",
+          "volume_fp": "1983.25",
+          "yes_ask_dollars": "1.0000",
+          "yes_ask_size_fp": "0.00",
+          "yes_bid_dollars": "0.0000",
+          "yes_bid_size_fp": "0.00",
+          "yes_sub_title": "Alan Fernando Rubio Fierros"
+        }
+      ],
+      "mutually_exclusive": true,
+      "product_metadata": {
+        "competition": "ATP Challenger",
+        "competition_scope": "Set 1 Winner"
+      },
+      "series_ticker": "KXATPCHALLENGERSETWINNER",
+      "settlement_sources": [
+        {
+          "name": "ATP",
+          "url": "https://www.atptour.com/"
+        }
+      ],
+      "strike_period": "",
+      "sub_title": "Axel Nefve vs Alan Fernando Rubio Fierros Set 1 (Nov 24)",
+      "title": "Axel Nefve vs Alan Fernando Rubio Fierros: Set 1 Winner"
+    },
+    {
+      "category": "Sports",
+      "collateral_return_type": "MECNET",
+      "event_ticker": "KXATPCHALLENGERMATCH-26NOV24WILALV",
+      "exchange_index": 3,
+      "last_updated_ts": "2026-11-24T22:11:47.59446Z",
+      "markets": [
+        {
+          "can_close_early": true,
+          "close_time": "2026-12-08T19:30:00Z",
+          "created_time": "2026-11-24T07:31:14.410616Z",
+          "custom_strike": {
+            "tennis_competitor": "33afc2e9-8169-48b2-9955-b38dc3c255e2"
+          },
+          "early_close_condition": "This market will close and expire after a winner is declared.",
+          "event_ticker": "KXATPCHALLENGERMATCH-26NOV24WILALV",
+          "exchange_index": 3,
+          "expected_expiration_time": "2026-11-24T22:30:00Z",
+          "expiration_value": "",
+          "last_price_dollars": "0.3500",
+          "latest_expiration_time": "2026-12-08T19:30:00Z",
+          "market_type": "binary",
+          "no_ask_dollars": "0.6600",
+          "no_bid_dollars": "0.6500",
+          "no_sub_title": "Benjamin Willwerth",
+          "notional_value_dollars": "1.0000",
+          "occurrence_datetime": "2026-11-24T22:30:00Z",
+          "open_interest_fp": "62824.73",
+          "open_time": "2026-11-24T07:40:00Z",
+          "previous_price_dollars": "0.0000",
+          "previous_yes_ask_dollars": "0.0000",
+          "previous_yes_bid_dollars": "0.0000",
+          "price_level_structure": "linear_cent",
+          "price_ranges": [
+            {
+              "end": "1.0000",
+              "start": "0.0000",
+              "step": "0.0100"
+            }
+          ],
+          "result": "",
+          "rules_primary": "If Benjamin Willwerth wins the Willwerth vs Alves professional tennis match in the 2026 ATP Challenger San Salvador Round Of 32 after a ball has been played, then the market resolves to Yes.",
+          "rules_secondary": "The following market refers to the Willwerth vs Alves professional tennis match in the 2026 ATP Challenger San Salvador Round Of 32 after a ball has been played. If the match does not occur (signaled by a ball being played) due to a player injury, walkover, forfeiture, or any other cancellation (all before the match starts), the market will resolve to a fair price in accordance with the rules. If this match is postponed or delayed, the market will remain open and close after the rescheduled match has finished (within two weeks).\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+          "settlement_bounds_type": "default",
+          "settlement_timer_seconds": 60,
+          "status": "active",
+          "strike_type": "structured",
+          "ticker": "KXATPCHALLENGERMATCH-26NOV24WILALV-WIL",
+          "title": "Benjamin Willwerth wins",
+          "updated_time": "2026-11-24T22:05:39.036088Z",
+          "volume_24h_fp": "69194.02",
+          "volume_fp": "72503.66",
+          "yes_ask_dollars": "0.3500",
+          "yes_ask_size_fp": "7772.22",
+          "yes_bid_dollars": "0.3400",
+          "yes_bid_size_fp": "25617.83",
+          "yes_sub_title": "Benjamin Willwerth"
+        },
+        {
+          "can_close_early": true,
+          "close_time": "2026-12-08T19:30:00Z",
+          "created_time": "2026-11-24T07:31:14.410616Z",
+          "custom_strike": {
+            "tennis_competitor": "353bbf1c-3443-42d4-9ade-162d190bb7b0"
+          },
+          "early_close_condition": "This market will close and expire after a winner is declared.",
+          "event_ticker": "KXATPCHALLENGERMATCH-26NOV24WILALV",
+          "exchange_index": 3,
+          "expected_expiration_time": "2026-11-24T22:30:00Z",
+          "expiration_value": "",
+          "last_price_dollars": "0.6600",
+          "latest_expiration_time": "2026-12-08T19:30:00Z",
+          "market_type": "binary",
+          "no_ask_dollars": "0.3500",
+          "no_bid_dollars": "0.3400",
+          "no_sub_title": "Mateus Alves",
+          "notional_value_dollars": "1.0000",
+          "occurrence_datetime": "2026-11-24T22:30:00Z",
+          "open_interest_fp": "58340.92",
+          "open_time": "2026-11-24T07:40:00Z",
+          "previous_price_dollars": "0.0000",
+          "previous_yes_ask_dollars": "0.0000",
+          "previous_yes_bid_dollars": "0.0000",
+          "price_level_structure": "linear_cent",
+          "price_ranges": [
+            {
+              "end": "1.0000",
+              "start": "0.0000",
+              "step": "0.0100"
+            }
+          ],
+          "result": "",
+          "rules_primary": "If Mateus Alves wins the Willwerth vs Alves professional tennis match in the 2026 ATP Challenger San Salvador Round Of 32 after a ball has been played, then the market resolves to Yes.",
+          "rules_secondary": "The following market refers to the Willwerth vs Alves professional tennis match in the 2026 ATP Challenger San Salvador Round Of 32 after a ball has been played. If the match does not occur (signaled by a ball being played) due to a player injury, walkover, forfeiture, or any other cancellation (all before the match starts), the market will resolve to a fair price in accordance with the rules. If this match is postponed or delayed, the market will remain open and close after the rescheduled match has finished (within two weeks).\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+          "settlement_bounds_type": "default",
+          "settlement_timer_seconds": 60,
+          "status": "active",
+          "strike_type": "structured",
+          "ticker": "KXATPCHALLENGERMATCH-26NOV24WILALV-ALV",
+          "title": "Mateus Alves wins",
+          "updated_time": "2026-11-24T22:05:39.036088Z",
+          "volume_24h_fp": "71122.22",
+          "volume_fp": "74281.46",
+          "yes_ask_dollars": "0.6600",
+          "yes_ask_size_fp": "28971.05",
+          "yes_bid_dollars": "0.6500",
+          "yes_bid_size_fp": "8440.88",
+          "yes_sub_title": "Mateus Alves"
+        }
+      ],
+      "mutually_exclusive": true,
+      "product_metadata": {
+        "competition": "ATP Challenger",
+        "competition_scope": "Game"
+      },
+      "series_ticker": "KXATPCHALLENGERMATCH",
+      "settlement_sources": [
+        {
+          "name": "ATP",
+          "url": "https://www.atptour.com/"
+        }
+      ],
+      "strike_period": "",
+      "sub_title": "Willwerth vs Alves (Nov 24)",
+      "title": "Willwerth vs Alves"
+    },
+    {
+      "category": "Sports",
+      "collateral_return_type": "MECNET",
+      "event_ticker": "KXATPCHALLENGERMATCH-26NOV24NEFRUB",
+      "exchange_index": 3,
+      "last_updated_ts": "2026-11-24T21:02:20.357313Z",
+      "markets": [
+        {
+          "can_close_early": true,
+          "close_time": "2026-12-08T18:20:00Z",
+          "created_time": "2026-11-24T06:21:04.086974Z",
+          "custom_strike": {
+            "tennis_competitor": "83d7783c-5ed6-4796-bcb8-fc1d6faf47bb"
+          },
+          "early_close_condition": "This market will close and expire after a winner is declared.",
+          "event_ticker": "KXATPCHALLENGERMATCH-26NOV24NEFRUB",
+          "exchange_index": 3,
+          "expected_expiration_time": "2026-11-24T21:20:00Z",
+          "expiration_value": "",
+          "last_price_dollars": "0.9500",
+          "latest_expiration_time": "2026-12-08T18:20:00Z",
+          "market_type": "binary",
+          "no_ask_dollars": "0.0500",
+          "no_bid_dollars": "0.0400",
+          "no_sub_title": "Axel Nefve",
+          "notional_value_dollars": "1.0000",
+          "occurrence_datetime": "2026-11-24T21:20:00Z",
+          "open_interest_fp": "271378.29",
+          "open_time": "2026-11-24T06:30:00Z",
+          "previous_price_dollars": "0.0000",
+          "previous_yes_ask_dollars": "0.0000",
+          "previous_yes_bid_dollars": "0.0000",
+          "price_level_structure": "linear_cent",
+          "price_ranges": [
+            {
+              "end": "1.0000",
+              "start": "0.0000",
+              "step": "0.0100"
+            }
+          ],
+          "result": "",
+          "rules_primary": "If Axel Nefve wins the Nefve vs Rubio Fierros professional tennis match in the 2026 ATP Challenger San Salvador Round Of 32 after a ball has been played, then the market resolves to Yes.",
+          "rules_secondary": "The following market refers to the Nefve vs Rubio Fierros professional tennis match in the 2026 ATP Challenger San Salvador Round Of 32 after a ball has been played. If the match does not occur (signaled by a ball being played) due to a player injury, walkover, forfeiture, or any other cancellation (all before the match starts), the market will resolve to a fair price in accordance with the rules. If this match is postponed or delayed, the market will remain open and close after the rescheduled match has finished (within two weeks).\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+          "settlement_bounds_type": "default",
+          "settlement_timer_seconds": 60,
+          "status": "active",
+          "strike_type": "structured",
+          "ticker": "KXATPCHALLENGERMATCH-26NOV24NEFRUB-NEF",
+          "title": "Axel Nefve wins",
+          "updated_time": "2026-11-24T20:31:03.002265Z",
+          "volume_24h_fp": "494130.91",
+          "volume_fp": "557382.00",
+          "yes_ask_dollars": "0.9600",
+          "yes_ask_size_fp": "67535.58",
+          "yes_bid_dollars": "0.9500",
+          "yes_bid_size_fp": "62360.62",
+          "yes_sub_title": "Axel Nefve"
+        },
+        {
+          "can_close_early": true,
+          "close_time": "2026-12-08T18:20:00Z",
+          "created_time": "2026-11-24T06:21:04.086974Z",
+          "custom_strike": {
+            "tennis_competitor": "060555d3-471c-447e-a491-1f25f82f64cb"
+          },
+          "early_close_condition": "This market will close and expire after a winner is declared.",
+          "event_ticker": "KXATPCHALLENGERMATCH-26NOV24NEFRUB",
+          "exchange_index": 3,
+          "expected_expiration_time": "2026-11-24T21:20:00Z",
+          "expiration_value": "",
+          "last_price_dollars": "0.0500",
+          "latest_expiration_time": "2026-12-08T18:20:00Z",
+          "market_type": "binary",
+          "no_ask_dollars": "0.9600",
+          "no_bid_dollars": "0.9500",
+          "no_sub_title": "Alan Fernando Rubio Fierros",
+          "notional_value_dollars": "1.0000",
+          "occurrence_datetime": "2026-11-24T21:20:00Z",
+          "open_interest_fp": "271526.55",
+          "open_time": "2026-11-24T06:30:00Z",
+          "previous_price_dollars": "0.0000",
+          "previous_yes_ask_dollars": "0.0000",
+          "previous_yes_bid_dollars": "0.0000",
+          "price_level_structure": "linear_cent",
+          "price_ranges": [
+            {
+              "end": "1.0000",
+              "start": "0.0000",
+              "step": "0.0100"
+            }
+          ],
+          "result": "",
+          "rules_primary": "If Alan Fernando Rubio Fierros wins the Nefve vs Rubio Fierros professional tennis match in the 2026 ATP Challenger San Salvador Round Of 32 after a ball has been played, then the market resolves to Yes.",
+          "rules_secondary": "The following market refers to the Nefve vs Rubio Fierros professional tennis match in the 2026 ATP Challenger San Salvador Round Of 32 after a ball has been played. If the match does not occur (signaled by a ball being played) due to a player injury, walkover, forfeiture, or any other cancellation (all before the match starts), the market will resolve to a fair price in accordance with the rules. If this match is postponed or delayed, the market will remain open and close after the rescheduled match has finished (within two weeks).\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+          "settlement_bounds_type": "default",
+          "settlement_timer_seconds": 60,
+          "status": "active",
+          "strike_type": "structured",
+          "ticker": "KXATPCHALLENGERMATCH-26NOV24NEFRUB-RUB",
+          "title": "Alan Fernando Rubio Fierros wins",
+          "updated_time": "2026-11-24T20:31:03.002265Z",
+          "volume_24h_fp": "486110.31",
+          "volume_fp": "527042.62",
+          "yes_ask_dollars": "0.0500",
+          "yes_ask_size_fp": "84082.55",
+          "yes_bid_dollars": "0.0400",
+          "yes_bid_size_fp": "51657.94",
+          "yes_sub_title": "Alan Fernando Rubio Fierros"
+        }
+      ],
+      "mutually_exclusive": true,
+      "product_metadata": {
+        "competition": "ATP Challenger",
+        "competition_scope": "Game"
+      },
+      "series_ticker": "KXATPCHALLENGERMATCH",
+      "settlement_sources": [
+        {
+          "name": "ATP",
+          "url": "https://www.atptour.com/"
+        }
+      ],
+      "strike_period": "",
+      "sub_title": "Nefve vs Rubio Fierros (Nov 24)",
+      "title": "Nefve vs Rubio Fierros"
+    },
+    {
+      "category": "Sports",
+      "collateral_return_type": "MECNET",
+      "event_ticker": "KXATPCHALLENGERMATCH-26NOV24MARGUT",
+      "exchange_index": 3,
+      "last_updated_ts": "2026-11-24T18:51:59.418157Z",
+      "markets": [
+        {
+          "can_close_early": true,
+          "close_time": "2026-12-08T15:40:00Z",
+          "created_time": "2026-11-24T03:40:54.633384Z",
+          "custom_strike": {
+            "tennis_competitor": "40d8d202-c952-4f70-8c20-a18df1dfc5f3"
+          },
+          "early_close_condition": "This market will close and expire after a winner is declared.",
+          "event_ticker": "KXATPCHALLENGERMATCH-26NOV24MARGUT",
+          "exchange_index": 3,
+          "expected_expiration_time": "2026-11-24T18:40:00Z",
+          "expiration_value": "",
+          "last_price_dollars": "0.9500",
+          "latest_expiration_time": "2026-12-08T15:40:00Z",
+          "market_type": "binary",
+          "no_ask_dollars": "0.0600",
+          "no_bid_dollars": "0.0500",
+          "no_sub_title": "Igor Marcondes",
+          "notional_value_dollars": "1.0000",
+          "occurrence_datetime": "2026-11-24T18:40:00Z",
+          "open_interest_fp": "102993.10",
+          "open_time": "2026-11-24T03:50:00Z",
+          "previous_price_dollars": "0.0000",
+          "previous_yes_ask_dollars": "0.0000",
+          "previous_yes_bid_dollars": "0.0000",
+          "price_level_structure": "linear_cent",
+          "price_ranges": [
+            {
+              "end": "1.0000",
+              "start": "0.0000",
+              "step": "0.0100"
+            }
+          ],
+          "result": "",
+          "rules_primary": "If Igor Marcondes wins the Marcondes vs Gutierrez professional tennis match in the 2026 ATP Challenger Florianopolis Round Of 32 after a ball has been played, then the market resolves to Yes.",
+          "rules_secondary": "The following market refers to the Marcondes vs Gutierrez professional tennis match in the 2026 ATP Challenger Florianopolis Round Of 32 after a ball has been played. If the match does not occur (signaled by a ball being played) due to a player injury, walkover, forfeiture, or any other cancellation (all before the match starts), the market will resolve to a fair price in accordance with the rules. If this match is postponed or delayed, the market will remain open and close after the rescheduled match has finished (within two weeks).\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+          "settlement_bounds_type": "default",
+          "settlement_timer_seconds": 60,
+          "status": "active",
+          "strike_type": "structured",
+          "ticker": "KXATPCHALLENGERMATCH-26NOV24MARGUT-MAR",
+          "title": "Igor Marcondes wins",
+          "updated_time": "2026-11-24T17:50:34.046357Z",
+          "volume_24h_fp": "141395.68",
+          "volume_fp": "141605.47",
+          "yes_ask_dollars": "0.9500",
+          "yes_ask_size_fp": "3938.54",
+          "yes_bid_dollars": "0.9400",
+          "yes_bid_size_fp": "257.92",
+          "yes_sub_title": "Igor Marcondes"
+        },
+        {
+          "can_close_early": true,
+          "close_time": "2026-12-08T15:40:00Z",
+          "created_time": "2026-11-24T03:40:54.633384Z",
+          "custom_strike": {
+            "tennis_competitor": "7ca15c48-e642-4a07-b454-3442a6f844c3"
+          },
+          "early_close_condition": "This market will close and expire after a winner is declared.",
+          "event_ticker": "KXATPCHALLENGERMATCH-26NOV24MARGUT",
+          "exchange_index": 3,
+          "expected_expiration_time": "2026-11-24T18:40:00Z",
+          "expiration_value": "",
+          "last_price_dollars": "0.0500",
+          "latest_expiration_time": "2026-12-08T15:40:00Z",
+          "market_type": "binary",
+          "no_ask_dollars": "0.9500",
+          "no_bid_dollars": "0.9400",
+          "no_sub_title": "Oscar Jose Gutierrez",
+          "notional_value_dollars": "1.0000",
+          "occurrence_datetime": "2026-11-24T18:40:00Z",
+          "open_interest_fp": "156411.91",
+          "open_time": "2026-11-24T03:50:00Z",
+          "previous_price_dollars": "0.0000",
+          "previous_yes_ask_dollars": "0.0000",
+          "previous_yes_bid_dollars": "0.0000",
+          "price_level_structure": "linear_cent",
+          "price_ranges": [
+            {
+              "end": "1.0000",
+              "start": "0.0000",
+              "step": "0.0100"
+            }
+          ],
+          "result": "",
+          "rules_primary": "If Oscar Jose Gutierrez wins the Marcondes vs Gutierrez professional tennis match in the 2026 ATP Challenger Florianopolis Round Of 32 after a ball has been played, then the market resolves to Yes.",
+          "rules_secondary": "The following market refers to the Marcondes vs Gutierrez professional tennis match in the 2026 ATP Challenger Florianopolis Round Of 32 after a ball has been played. If the match does not occur (signaled by a ball being played) due to a player injury, walkover, forfeiture, or any other cancellation (all before the match starts), the market will resolve to a fair price in accordance with the rules. If this match is postponed or delayed, the market will remain open and close after the rescheduled match has finished (within two weeks).\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+          "settlement_bounds_type": "default",
+          "settlement_timer_seconds": 60,
+          "status": "active",
+          "strike_type": "structured",
+          "ticker": "KXATPCHALLENGERMATCH-26NOV24MARGUT-GUT",
+          "title": "Oscar Jose Gutierrez wins",
+          "updated_time": "2026-11-24T17:50:34.046357Z",
+          "volume_24h_fp": "213886.15",
+          "volume_fp": "213887.37",
+          "yes_ask_dollars": "0.0600",
+          "yes_ask_size_fp": "360.64",
+          "yes_bid_dollars": "0.0500",
+          "yes_bid_size_fp": "4201.12",
+          "yes_sub_title": "Oscar Jose Gutierrez"
+        }
+      ],
+      "mutually_exclusive": true,
+      "product_metadata": {
+        "competition": "ATP Challenger",
+        "competition_scope": "Game"
+      },
+      "series_ticker": "KXATPCHALLENGERMATCH",
+      "settlement_sources": [
+        {
+          "name": "ATP",
+          "url": "https://www.atptour.com/"
+        }
+      ],
+      "strike_period": "",
+      "sub_title": "Marcondes vs Gutierrez (Nov 24)",
+      "title": "Marcondes vs Gutierrez"
+    },
+    {
+      "category": "Sports",
+      "collateral_return_type": "MECNET",
+      "event_ticker": "KXATPCHALLENGERMATCH-26NOV24LADLF",
+      "exchange_index": 3,
+      "last_updated_ts": "2026-11-24T18:51:57.197832Z",
+      "markets": [
+        {
+          "can_close_early": true,
+          "close_time": "2026-12-08T15:40:00Z",
+          "created_time": "2026-11-24T03:40:55.106539Z",
+          "custom_strike": {
+            "tennis_competitor": "964ec88f-9a50-440c-93e3-0eb4fb5391fa"
+          },
+          "early_close_condition": "This market will close and expire after a winner is declared.",
+          "event_ticker": "KXATPCHALLENGERMATCH-26NOV24LADLF",
+          "exchange_index": 3,
+          "expected_expiration_time": "2026-11-24T18:40:00Z",
+          "expiration_value": "",
+          "last_price_dollars": "0.9700",
+          "latest_expiration_time": "2026-12-08T15:40:00Z",
+          "market_type": "binary",
+          "no_ask_dollars": "0.0400",
+          "no_bid_dollars": "0.0300",
+          "no_sub_title": "Juan Manuel La Serna",
+          "notional_value_dollars": "1.0000",
+          "occurrence_datetime": "2026-11-24T18:40:00Z",
+          "open_interest_fp": "124339.33",
+          "open_time": "2026-11-24T03:50:00Z",
+          "previous_price_dollars": "0.0000",
+          "previous_yes_ask_dollars": "0.0000",
+          "previous_yes_bid_dollars": "0.0000",
+          "price_level_structure": "linear_cent",
+          "price_ranges": [
+            {
+              "end": "1.0000",
+              "start": "0.0000",
+              "step": "0.0100"
+            }
+          ],
+          "result": "",
+          "rules_primary": "If Juan Manuel La Serna wins the La Serna vs De la Fuente professional tennis match in the 2026 ATP Challenger Florianopolis Round Of 32 after a ball has been played, then the market resolves to Yes.",
+          "rules_secondary": "The following market refers to the La Serna vs De la Fuente professional tennis match in the 2026 ATP Challenger Florianopolis Round Of 32 after a ball has been played. If the match does not occur (signaled by a ball being played) due to a player injury, walkover, forfeiture, or any other cancellation (all before the match starts), the market will resolve to a fair price in accordance with the rules. If this match is postponed or delayed, the market will remain open and close after the rescheduled match has finished (within two weeks).\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+          "settlement_bounds_type": "default",
+          "settlement_timer_seconds": 60,
+          "status": "active",
+          "strike_type": "structured",
+          "ticker": "KXATPCHALLENGERMATCH-26NOV24LADLF-LA",
+          "title": "Juan Manuel La Serna wins",
+          "updated_time": "2026-11-24T16:51:00.731975Z",
+          "volume_24h_fp": "371150.54",
+          "volume_fp": "371171.16",
+          "yes_ask_dollars": "0.9700",
+          "yes_ask_size_fp": "1070.80",
+          "yes_bid_dollars": "0.9600",
+          "yes_bid_size_fp": "6052.42",
+          "yes_sub_title": "Juan Manuel La Serna"
+        },
+        {
+          "can_close_early": true,
+          "close_time": "2026-12-08T15:40:00Z",
+          "created_time": "2026-11-24T03:40:55.106539Z",
+          "custom_strike": {
+            "tennis_competitor": "b59cf795-9271-4f49-9a3c-a1e14402f91d"
+          },
+          "early_close_condition": "This market will close and expire after a winner is declared.",
+          "event_ticker": "KXATPCHALLENGERMATCH-26NOV24LADLF",
+          "exchange_index": 3,
+          "expected_expiration_time": "2026-11-24T18:40:00Z",
+          "expiration_value": "",
+          "last_price_dollars": "0.0300",
+          "latest_expiration_time": "2026-12-08T15:40:00Z",
+          "market_type": "binary",
+          "no_ask_dollars": "0.9700",
+          "no_bid_dollars": "0.9600",
+          "no_sub_title": "Santiago De la Fuente",
+          "notional_value_dollars": "1.0000",
+          "occurrence_datetime": "2026-11-24T18:40:00Z",
+          "open_interest_fp": "222855.78",
+          "open_time": "2026-11-24T03:50:00Z",
+          "previous_price_dollars": "0.0000",
+          "previous_yes_ask_dollars": "0.0000",
+          "previous_yes_bid_dollars": "0.0000",
+          "price_level_structure": "linear_cent",
+          "price_ranges": [
+            {
+              "end": "1.0000",
+              "start": "0.0000",
+              "step": "0.0100"
+            }
+          ],
+          "result": "",
+          "rules_primary": "If Santiago De la Fuente wins the La Serna vs De la Fuente professional tennis match in the 2026 ATP Challenger Florianopolis Round Of 32 after a ball has been played, then the market resolves to Yes.",
+          "rules_secondary": "The following market refers to the La Serna vs De la Fuente professional tennis match in the 2026 ATP Challenger Florianopolis Round Of 32 after a ball has been played. If the match does not occur (signaled by a ball being played) due to a player injury, walkover, forfeiture, or any other cancellation (all before the match starts), the market will resolve to a fair price in accordance with the rules. If this match is postponed or delayed, the market will remain open and close after the rescheduled match has finished (within two weeks).\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+          "settlement_bounds_type": "default",
+          "settlement_timer_seconds": 60,
+          "status": "active",
+          "strike_type": "structured",
+          "ticker": "KXATPCHALLENGERMATCH-26NOV24LADLF-DLF",
+          "title": "Santiago De la Fuente wins",
+          "updated_time": "2026-11-24T16:51:00.731975Z",
+          "volume_24h_fp": "582519.01",
+          "volume_fp": "582676.06",
+          "yes_ask_dollars": "0.0400",
+          "yes_ask_size_fp": "8436.51",
+          "yes_bid_dollars": "0.0300",
+          "yes_bid_size_fp": "963.82",
+          "yes_sub_title": "Santiago De la Fuente"
+        }
+      ],
+      "mutually_exclusive": true,
+      "product_metadata": {
+        "competition": "ATP Challenger",
+        "competition_scope": "Game"
+      },
+      "series_ticker": "KXATPCHALLENGERMATCH",
+      "settlement_sources": [
+        {
+          "name": "ATP",
+          "url": "https://www.atptour.com/"
+        }
+      ],
+      "strike_period": "",
+      "sub_title": "La Serna vs De la Fuente (Nov 24)",
+      "title": "La Serna vs De la Fuente"
+    },
+    {
+      "category": "Sports",
+      "collateral_return_type": "MECNET",
+      "event_ticker": "KXATPCHALLENGERMATCH-26NOV24SARCIG",
+      "exchange_index": 3,
+      "last_updated_ts": "2026-11-24T18:52:04.267517Z",
+      "markets": [
+        {
+          "can_close_early": true,
+          "close_time": "2026-12-08T15:20:00Z",
+          "created_time": "2026-11-24T03:31:22.357773Z",
+          "custom_strike": {
+            "tennis_competitor": "736698a2-29a4-4b03-8f29-81a65eb473b4"
+          },
+          "early_close_condition": "This market will close and expire after a winner is declared.",
+          "event_ticker": "KXATPCHALLENGERMATCH-26NOV24SARCIG",
+          "exchange_index": 3,
+          "expected_expiration_time": "2026-11-24T18:20:00Z",
+          "expiration_value": "",
+          "last_price_dollars": "0.5400",
+          "latest_expiration_time": "2026-12-08T15:20:00Z",
+          "market_type": "binary",
+          "no_ask_dollars": "0.4600",
+          "no_bid_dollars": "0.4400",
+          "no_sub_title": "Paulo Andre Saraiva Dos Santos",
+          "notional_value_dollars": "1.0000",
+          "occurrence_datetime": "2026-11-24T18:20:00Z",
+          "open_interest_fp": "12582.97",
+          "open_time": "2026-11-24T03:41:00Z",
+          "previous_price_dollars": "0.0000",
+          "previous_yes_ask_dollars": "0.0000",
+          "previous_yes_bid_dollars": "0.0000",
+          "price_level_structure": "linear_cent",
+          "price_ranges": [
+            {
+              "end": "1.0000",
+              "start": "0.0000",
+              "step": "0.0100"
+            }
+          ],
+          "result": "",
+          "rules_primary": "If Paulo Andre Saraiva Dos Santos wins the Saraiva Dos Santos vs Cigarran professional tennis match in the 2026 ATP Challenger Florianopolis Round Of 32 after a ball has been played, then the market resolves to Yes.",
+          "rules_secondary": "The following market refers to the Saraiva Dos Santos vs Cigarran professional tennis match in the 2026 ATP Challenger Florianopolis Round Of 32 after a ball has been played. If the match does not occur (signaled by a ball being played) due to a player injury, walkover, forfeiture, or any other cancellation (all before the match starts), the market will resolve to a fair price in accordance with the rules. If this match is postponed or delayed, the market will remain open and close after the rescheduled match has finished (within two weeks).\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+          "settlement_bounds_type": "default",
+          "settlement_timer_seconds": 60,
+          "status": "active",
+          "strike_type": "structured",
+          "ticker": "KXATPCHALLENGERMATCH-26NOV24SARCIG-SAR",
+          "title": "Paulo Andre Saraiva Dos Santos wins",
+          "updated_time": "2026-11-24T18:10:56.023342Z",
+          "volume_24h_fp": "25932.89",
+          "volume_fp": "25975.27",
+          "yes_ask_dollars": "0.5600",
+          "yes_ask_size_fp": "2.00",
+          "yes_bid_dollars": "0.5400",
+          "yes_bid_size_fp": "648.11",
+          "yes_sub_title": "Paulo Andre Saraiva Dos Santos"
+        },
+        {
+          "can_close_early": true,
+          "close_time": "2026-12-08T15:20:00Z",
+          "created_time": "2026-11-24T03:31:22.357773Z",
+          "custom_strike": {
+            "tennis_competitor": "58dee6b8-3aaa-42e5-90dd-5c13451babeb"
+          },
+          "early_close_condition": "This market will close and expire after a winner is declared.",
+          "event_ticker": "KXATPCHALLENGERMATCH-26NOV24SARCIG",
+          "exchange_index": 3,
+          "expected_expiration_time": "2026-11-24T18:20:00Z",
+          "expiration_value": "",
+          "last_price_dollars": "0.4500",
+          "latest_expiration_time": "2026-12-08T15:20:00Z",
+          "market_type": "binary",
+          "no_ask_dollars": "0.5600",
+          "no_bid_dollars": "0.5400",
+          "no_sub_title": "Thiago Cigarran",
+          "notional_value_dollars": "1.0000",
+          "occurrence_datetime": "2026-11-24T18:20:00Z",
+          "open_interest_fp": "5191.34",
+          "open_time": "2026-11-24T03:41:00Z",
+          "previous_price_dollars": "0.0000",
+          "previous_yes_ask_dollars": "0.0000",
+          "previous_yes_bid_dollars": "0.0000",
+          "price_level_structure": "linear_cent",
+          "price_ranges": [
+            {
+              "end": "1.0000",
+              "start": "0.0000",
+              "step": "0.0100"
+            }
+          ],
+          "result": "",
+          "rules_primary": "If Thiago Cigarran wins the Saraiva Dos Santos vs Cigarran professional tennis match in the 2026 ATP Challenger Florianopolis Round Of 32 after a ball has been played, then the market resolves to Yes.",
+          "rules_secondary": "The following market refers to the Saraiva Dos Santos vs Cigarran professional tennis match in the 2026 ATP Challenger Florianopolis Round Of 32 after a ball has been played. If the match does not occur (signaled by a ball being played) due to a player injury, walkover, forfeiture, or any other cancellation (all before the match starts), the market will resolve to a fair price in accordance with the rules. If this match is postponed or delayed, the market will remain open and close after the rescheduled match has finished (within two weeks).\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+          "settlement_bounds_type": "default",
+          "settlement_timer_seconds": 60,
+          "status": "active",
+          "strike_type": "structured",
+          "ticker": "KXATPCHALLENGERMATCH-26NOV24SARCIG-CIG",
+          "title": "Thiago Cigarran wins",
+          "updated_time": "2026-11-24T18:10:56.023342Z",
+          "volume_24h_fp": "15539.77",
+          "volume_fp": "15553.06",
+          "yes_ask_dollars": "0.4600",
+          "yes_ask_size_fp": "388.06",
+          "yes_bid_dollars": "0.4400",
+          "yes_bid_size_fp": "142.00",
+          "yes_sub_title": "Thiago Cigarran"
+        }
+      ],
+      "mutually_exclusive": true,
+      "product_metadata": {
+        "competition": "ATP Challenger",
+        "competition_scope": "Game"
+      },
+      "series_ticker": "KXATPCHALLENGERMATCH",
+      "settlement_sources": [
+        {
+          "name": "ATP",
+          "url": "https://www.atptour.com/"
+        }
+      ],
+      "strike_period": "",
+      "sub_title": "Saraiva Dos Santos vs Cigarran (Nov 24)",
+      "title": "Saraiva Dos Santos vs Cigarran"
+    },
+    {
+      "category": "Sports",
+      "collateral_return_type": "MECNET",
+      "event_ticker": "KXATPCHALLENGERMATCH-26NOV24LEIBAR",
+      "exchange_index": 3,
+      "last_updated_ts": "2026-11-24T18:52:01.171447Z",
+      "markets": [
+        {
+          "can_close_early": true,
+          "close_time": "2026-12-08T15:20:00Z",
+          "created_time": "2026-11-24T03:31:21.870594Z",
+          "custom_strike": {
+            "tennis_competitor": "ecc0846c-05db-4864-8eef-be65c04269dc"
+          },
+          "early_close_condition": "This market will close and expire after a winner is declared.",
+          "event_ticker": "KXATPCHALLENGERMATCH-26NOV24LEIBAR",
+          "exchange_index": 3,
+          "expected_expiration_time": "2026-11-24T18:20:00Z",
+          "expiration_value": "",
+          "last_price_dollars": "0.0300",
+          "latest_expiration_time": "2026-12-08T15:20:00Z",
+          "market_type": "binary",
+          "no_ask_dollars": "0.9800",
+          "no_bid_dollars": "0.9700",
+          "no_sub_title": "Wilson Leite",
+          "notional_value_dollars": "1.0000",
+          "occurrence_datetime": "2026-11-24T18:20:00Z",
+          "open_interest_fp": "32074.02",
+          "open_time": "2026-11-24T03:41:00Z",
+          "previous_price_dollars": "0.0000",
+          "previous_yes_ask_dollars": "0.0000",
+          "previous_yes_bid_dollars": "0.0000",
+          "price_level_structure": "linear_cent",
+          "price_ranges": [
+            {
+              "end": "1.0000",
+              "start": "0.0000",
+              "step": "0.0100"
+            }
+          ],
+          "result": "",
+          "rules_primary": "If Wilson Leite wins the Leite vs Barranco Cosano professional tennis match in the 2026 ATP Challenger Florianopolis Round Of 32 after a ball has been played, then the market resolves to Yes.",
+          "rules_secondary": "The following market refers to the Leite vs Barranco Cosano professional tennis match in the 2026 ATP Challenger Florianopolis Round Of 32 after a ball has been played. If the match does not occur (signaled by a ball being played) due to a player injury, walkover, forfeiture, or any other cancellation (all before the match starts), the market will resolve to a fair price in accordance with the rules. If this match is postponed or delayed, the market will remain open and close after the rescheduled match has finished (within two weeks).\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+          "settlement_bounds_type": "default",
+          "settlement_timer_seconds": 60,
+          "status": "active",
+          "strike_type": "structured",
+          "ticker": "KXATPCHALLENGERMATCH-26NOV24LEIBAR-LEI",
+          "title": "Wilson Leite wins",
+          "updated_time": "2026-11-24T17:50:30.625797Z",
+          "volume_24h_fp": "57926.01",
+          "volume_fp": "57926.01",
+          "yes_ask_dollars": "0.0300",
+          "yes_ask_size_fp": "272.00",
+          "yes_bid_dollars": "0.0200",
+          "yes_bid_size_fp": "1761.00",
+          "yes_sub_title": "Wilson Leite"
+        },
+        {
+          "can_close_early": true,
+          "close_time": "2026-12-08T15:20:00Z",
+          "created_time": "2026-11-24T03:31:21.870594Z",
+          "custom_strike": {
+            "tennis_competitor": "4fced4d9-70fe-4494-99c3-aa4f66c3c9ee"
+          },
+          "early_close_condition": "This market will close and expire after a winner is declared.",
+          "event_ticker": "KXATPCHALLENGERMATCH-26NOV24LEIBAR",
+          "exchange_index": 3,
+          "expected_expiration_time": "2026-11-24T18:20:00Z",
+          "expiration_value": "",
+          "last_price_dollars": "0.9600",
+          "latest_expiration_time": "2026-12-08T15:20:00Z",
+          "market_type": "binary",
+          "no_ask_dollars": "0.0400",
+          "no_bid_dollars": "0.0200",
+          "no_sub_title": "Javier Barranco Cosano",
+          "notional_value_dollars": "1.0000",
+          "occurrence_datetime": "2026-11-24T18:20:00Z",
+          "open_interest_fp": "12070.57",
+          "open_time": "2026-11-24T03:41:00Z",
+          "previous_price_dollars": "0.0000",
+          "previous_yes_ask_dollars": "0.0000",
+          "previous_yes_bid_dollars": "0.0000",
+          "price_level_structure": "linear_cent",
+          "price_ranges": [
+            {
+              "end": "1.0000",
+              "start": "0.0000",
+              "step": "0.0100"
+            }
+          ],
+          "result": "",
+          "rules_primary": "If Javier Barranco Cosano wins the Leite vs Barranco Cosano professional tennis match in the 2026 ATP Challenger Florianopolis Round Of 32 after a ball has been played, then the market resolves to Yes.",
+          "rules_secondary": "The following market refers to the Leite vs Barranco Cosano professional tennis match in the 2026 ATP Challenger Florianopolis Round Of 32 after a ball has been played. If the match does not occur (signaled by a ball being played) due to a player injury, walkover, forfeiture, or any other cancellation (all before the match starts), the market will resolve to a fair price in accordance with the rules. If this match is postponed or delayed, the market will remain open and close after the rescheduled match has finished (within two weeks).\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+          "settlement_bounds_type": "default",
+          "settlement_timer_seconds": 60,
+          "status": "active",
+          "strike_type": "structured",
+          "ticker": "KXATPCHALLENGERMATCH-26NOV24LEIBAR-BAR",
+          "title": "Javier Barranco Cosano wins",
+          "updated_time": "2026-11-24T17:50:30.625797Z",
+          "volume_24h_fp": "15121.45",
+          "volume_fp": "15121.45",
+          "yes_ask_dollars": "0.9800",
+          "yes_ask_size_fp": "724.00",
+          "yes_bid_dollars": "0.9600",
+          "yes_bid_size_fp": "11.00",
+          "yes_sub_title": "Javier Barranco Cosano"
+        }
+      ],
+      "mutually_exclusive": true,
+      "product_metadata": {
+        "competition": "ATP Challenger",
+        "competition_scope": "Game"
+      },
+      "series_ticker": "KXATPCHALLENGERMATCH",
+      "settlement_sources": [
+        {
+          "name": "ATP",
+          "url": "https://www.atptour.com/"
+        }
+      ],
+      "strike_period": "",
+      "sub_title": "Leite vs Barranco Cosano (Nov 24)",
+      "title": "Leite vs Barranco Cosano"
+    }
+  ]
+}

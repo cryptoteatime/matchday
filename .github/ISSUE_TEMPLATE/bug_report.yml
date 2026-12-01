@@ -1,0 +1,22 @@
+name: Bug report
+description: Report a reproducible Matchday issue without private data.
+body:
+  - type: markdown
+    attributes:
+      value: Do not attach API keys, private keys, positions or raw history. Use invented examples and cropped screenshots.
+  - type: input
+    id: version
+    attributes:
+      label: Extension and browser versions
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps, expected behavior and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitized evidence and affected sport/market type
