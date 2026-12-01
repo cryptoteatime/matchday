@@ -24,3 +24,9 @@ Soccer/hockey Min / goal and zero-goal display, football pts/min, pregame retent
 ## Unobserved live cases
 
 The updated code has **not** been activated/observed in the user's installed Brave sidebar during this release preparation. Real live score transitions, provider fallback/quota behavior and streaming/availability cycles were not newly observed. Synthetic preview screenshots and passing tests must not be presented as proof of those live cases. The prior pending actual-sidebar background-check verification remains pending.
+
+## Publication
+
+Public repository: https://github.com/cryptoteatime/matchday. Initial clean GitHub CI passed tests, package, public audit and artifact upload: https://github.com/cryptoteatime/matchday/actions/runs/46714673652. The installable release is https://github.com/cryptoteatime/matchday/releases/tag/v1.63.0. MIT detection, public visibility, main branch and private vulnerability reporting were verified. Commit identity uses the owner's GitHub noreply address.
+
+The initial CI emitted a deprecated action-runtime warning. Only the CI action pins were subsequently updated to the current official Node 24 actions; production extension bytes and the released ZIP are unchanged. That workflow change receives its own fresh GitHub run.
