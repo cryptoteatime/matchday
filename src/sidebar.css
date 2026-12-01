@@ -311,3 +311,15 @@ article.fifteen-card.supported.model-gap { border-color:#b5a2ff; box-shadow:inse
 #fifteen-search { display:block; width:100%; min-width:0; height:29px; padding:4px 9px; border:1px solid #303039; border-radius:6px; background:#121216; color:#ededf0; font:inherit; font-size:12px; }
 #fifteen-search::placeholder { color:#85838f; }
 #fifteen-search:focus-visible { outline:1px solid var(--cyan); outline-offset:1px; }
+
+.fifteen-chart .range-premium { fill:#ff75bb; opacity:.055; }
+.fifteen-chart .range-discount { fill:#56e7ff; opacity:.055; }
+.fifteen-chart .range-equilibrium { stroke:#c1bacf; stroke-width:.6; stroke-dasharray:1 3; opacity:.5; }
+.fifteen-chart .range-label { font-size:5.5px; opacity:.7; pointer-events:none; }
+.fifteen-chart .range-label.premium { fill:#e9a0c2; }
+.fifteen-chart .range-label.discount { fill:#87cdd6; }
+.fifteen-chart .range-label.equilibrium { fill:#c1bacf; }
+.fifteen-chart .range-touch { fill:#111116; stroke-width:.8; }
+.fifteen-chart .range-touch.premium { stroke:#ff75bb; }
+.fifteen-chart .range-touch.discount { stroke:#56e7ff; }
+.fifteen-chart .range-touch.equilibrium { stroke:#c1bacf; }

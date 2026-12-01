@@ -17,7 +17,7 @@ Hide basketball, follow games in a native side panel, and inspect sports and 15-
 - **Portfolio awareness:** optional read-only holdings connection, including supported combo legs. Green entered live games lead; entered upcoming games stay chronological. A page visit never establishes ownership.
 - **Compact match context:** available shots, possession, cards, corners, substitutions, lineups, scorer-off alerts and partial team/player comparisons. Coverage varies.
 - **Forecasts:** scoring pace, projected totals and soccer/tennis winner estimates where fresh evidence permits. Soccer/hockey display **Min / goal**; football displays **pts/min**.
-- **15m tracking:** underlying asset charts, strike, EMA 9/21, asset-based probabilities, favorites and confirmed opportunity screens. Unavailable contracts can disappear and return without losing history.
+- **15m tracking:** underlying asset charts, strike, EMA 9/21, premium/discount range context, asset-based probabilities, favorites and confirmed opportunity screens. Unavailable contracts can disappear and return without losing history.
 - **Stable updates:** shared feeds, streaming where supported, incremental DOM updates, preserved scroll/focus and persistent caches, quotas and cooldowns.
 - **Local research:** restart-safe archives, fixed-stage forecasts, outcome matching, exports and separate prospective comparisons. No automatic promotion of experimental weights.
 - **Stream shortcuts:** named provider button and alternatives menu, with matched listings distinguished from schedule directories.

@@ -22,6 +22,20 @@
     return new Set((data?.rows||[]).filter(r=>!r.hidden&&r.market?.available!==false&&r.ready&&r.market?.open<=now&&r.market.close>now&&!MatchdayFifteen.isCoinRace(r.market)&&MatchdayFifteen.assess(r.market,r.chart,now).some(a=>a.side===r.trackedSide&&a.supported&&a.highlight==='ready'&&(r.blueReady||r.market.close-now<=120000))).map(r=>r.market.id)).size;
   }
   const ema=MatchdayFifteenIndicators.ema;
+  // Display-only range of the plotted observations, never a model input.
+  function rangeLevels(points,gaps=[]){
+    let low=Infinity,high=-Infinity,lowAt,highAt,firstAt,last;
+    const samples=[];
+    for(const p of points){if(!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)||last&&p[0]<=last[0])continue;samples.push(p);firstAt??=p[0];if(p[1]<=low){low=p[1];lowAt=p[0];}if(p[1]>=high){high=p[1];highAt=p[0];}last=p;}
+    if(samples.length<2||!(high>low)||!Number.isFinite(high-low))return null;
+    const equilibrium=low+(high-low)/2,crossings=[],ranges=gaps.filter(g=>Array.isArray(g)&&g.length===2&&g.every(Number.isFinite)&&g[1]>g[0]).slice().sort((a,b)=>a[0]-b[0]);let gap=0,previous;
+    for(const p of samples){
+      if(previous){while(gap<ranges.length&&ranges[gap][1]<=previous[0])gap++;const missing=ranges[gap]?.[0]<p[0]&&ranges[gap]?.[1]>previous[0];
+        if(!missing&&((previous[1]<equilibrium&&p[1]>=equilibrium)||(previous[1]>equilibrium&&p[1]<=equilibrium))){const at=previous[0]+(p[0]-previous[0])*(equilibrium-previous[1])/(p[1]-previous[1]);crossings.push({at,from:previous[0],to:p[0]});if(crossings.length>3)crossings.shift();}}
+      previous=p;
+    }
+    return {low,high,equilibrium,lowAt,highAt,firstAt,lastAt:last[0],zone:last[1]>equilibrium?'Premium':last[1]<equilibrium?'Discount':'Equilibrium',crossings};
+  }
   function graph(m,c,now){
     if(c?.event!==m.event)return '<div class="fifteen-chart-empty">Chart unavailable</div>';
     const from=now-3600000,input=(c?.historyPoints||c?.points||[]).filter(p=>p[0]>=from&&p[0]<=now&&p.every(Number.isFinite));
@@ -32,9 +46,17 @@
     const x=t=>8+304*Math.max(0,Math.min(1,(t-from)/3600000)),y=v=>68-56*(v-lo)/(hi-lo);let path='';
     points.forEach((p,i)=>{path+=(i===0||gaps.some(g=>g[0]>=points[i-1][0]&&g[1]<=p[0])?'M':'L')+x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)+' ';});
     const overlays=averages.map((line,index)=>{const curve=MatchdayFifteen.displayHistory(points.map(p=>[p[0],line.get(p[0])]).filter(p=>Number.isFinite(p[1])),80,gaps).historyPoints;let d='';curve.forEach((p,i)=>{d+=(i===0||gaps.some(g=>g[0]>=curve[i-1][0]&&g[1]<=p[0])?'M':'L')+x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)+' ';});return `<path class="ema-${index===0?'fast':'slow'}" d="${d}"/>`;}).join('');
+    const range=rangeLevels(input,gaps),when=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'});
+    let zones='<g class="range-zones"></g>',marks='<g class="range-marks"></g>';
+    if(range){
+      const top=y(range.high),middle=y(range.equilibrium),bottom=y(range.low),left=x(range.firstAt),right=x(range.lastAt),width=Math.max(0,right-left),height=bottom-top;
+      const basis=`Available observations in the displayed hour: high ${price(range.high,m.digits)}, low ${price(range.low,m.digits)}, equilibrium ${price(range.equilibrium,m.digits)}. Upper half is premium; lower half is discount. ${range.zone} now. Levels move as this rolling range changes; they are not confirmed swing structure or trade signals.`;
+      zones=`<g class="range-zones"><title>${escape(basis)}</title><rect class="range-premium" x="${left.toFixed(1)}" y="${top.toFixed(1)}" width="${width.toFixed(1)}" height="${(middle-top).toFixed(1)}"/><rect class="range-discount" x="${left.toFixed(1)}" y="${middle.toFixed(1)}" width="${width.toFixed(1)}" height="${(bottom-middle).toFixed(1)}"/><line class="range-equilibrium" x1="${left.toFixed(1)}" x2="${right.toFixed(1)}" y1="${middle.toFixed(1)}" y2="${middle.toFixed(1)}"/>${height>=24?`<text class="range-label premium" x="${(right-2).toFixed(1)}" y="${((top+middle)/2+2).toFixed(1)}" text-anchor="end">Premium</text><text class="range-label discount" x="${(right-2).toFixed(1)}" y="${((middle+bottom)/2+2).toFixed(1)}" text-anchor="end">Discount</text>`:''}<text class="range-label equilibrium" x="${(right-2).toFixed(1)}" y="${(middle-2).toFixed(1)}" text-anchor="end">EQ</text></g>`;
+      marks=`<g class="range-marks"><circle class="range-touch premium" cx="${x(range.highAt).toFixed(1)}" cy="${top.toFixed(1)}" r="1.7"><title>Observed range high · ${escape(when(range.highAt))}</title></circle><circle class="range-touch discount" cx="${x(range.lowAt).toFixed(1)}" cy="${bottom.toFixed(1)}" r="1.7"><title>Observed range low · ${escape(when(range.lowAt))}</title></circle>${range.crossings.map(t=>`<circle class="range-touch equilibrium" cx="${x(t.at).toFixed(1)}" cy="${middle.toFixed(1)}" r="1.4"><title>Crossed the current range midpoint between ${escape(when(t.from))} and ${escape(when(t.to))}. This midpoint moves with the range.</title></circle>`).join('')}</g>`;
+    }
     const strike=Number.isFinite(m.strike)?`<line x1="8" x2="312" y1="${y(m.strike).toFixed(1)}" y2="${y(m.strike).toFixed(1)}" class="strike-line"/>`:'';
     const start=m.open>=from&&m.open<=now?`<line class="round-start-line" x1="${x(m.open).toFixed(1)}" x2="${x(m.open).toFixed(1)}" y1="10" y2="70"><title>Current round start</title></line>`:'';
-    return `<svg class="fifteen-chart" viewBox="0 0 320 80" role="img" aria-label="${escape(m.title)} underlying asset price chart with EMA 9, EMA 21 and strike ${escape(price(m.strike,m.digits))}"><title>Past hour · ${escape(c?.source||'Kalshi asset chart')} · ${(c?.method||m.method)==='average60'?'trailing 60-second average':'underlying price'} · EMA 9/21 one-minute periods, time-adjusted from available history; seeded at each segment start · dashed horizontal line is the strike · vertical line is the current round start · gaps are missing data</title>${strike}${start}<path d="${path}"/>${overlays}<circle cx="${x(points.at(-1)[0]).toFixed(1)}" cy="${y(points.at(-1)[1]).toFixed(1)}" r="2.4"/><text class="ema-fast" x="8" y="8">EMA 9</text><text class="ema-slow" x="51" y="8">EMA 21</text><text x="8" y="79">−1h</text><text x="160" y="79" text-anchor="middle">−30m</text><text x="312" y="79" text-anchor="end">Now</text></svg>`;
+    return `<svg class="fifteen-chart" viewBox="0 0 320 80" role="img" aria-label="${escape(m.title)} underlying asset price chart with EMA 9, EMA 21, premium/discount range and strike ${escape(price(m.strike,m.digits))}"><title>Past hour · ${escape(c?.source||'Kalshi asset chart')} · ${(c?.method||m.method)==='average60'?'trailing 60-second average':'underlying price'} · EMA 9/21 one-minute periods, time-adjusted from available history; seeded at each segment start · dashed horizontal line is the strike · vertical line is the current round start · gaps are missing data</title>${zones}${strike}${start}<path d="${path}"/>${overlays}<circle cx="${x(points.at(-1)[0]).toFixed(1)}" cy="${y(points.at(-1)[1]).toFixed(1)}" r="2.4"/>${marks}<text class="ema-fast" x="8" y="8">EMA 9</text><text class="ema-slow" x="51" y="8">EMA 21</text><text x="8" y="79">−1h</text><text x="160" y="79" text-anchor="middle">−30m</text><text x="312" y="79" text-anchor="end">Now</text></svg>`;
   }
   const searchKey=value=>String(value||'').slice(0,160).normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
   function markup(data,now=Date.now(),busy=false,error='',options={}){
@@ -126,5 +148,5 @@
     const inspect=(now=Date.now())=>[...records.values()].filter(r=>r.market.open<=now&&r.market.close>now).map(r=>({id:r.market.id,asset:r.market.asset,hidden:!!r.hidden,available:r.market.available}));
     return {prepare,snapshot,restore,inspect};
   }
-  globalThis.MatchdayFifteenView=Object.freeze({markup,graph,ema,countdown,createState,readyCount,searchKey,SNAPSHOT_BYTES});
+  globalThis.MatchdayFifteenView=Object.freeze({markup,graph,ema,countdown,createState,readyCount,searchKey,rangeLevels,SNAPSHOT_BYTES});
 })();

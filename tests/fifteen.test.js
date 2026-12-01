@@ -510,3 +510,17 @@ test('the reported 90 percent model at a 97 cent same-side ask never qualifies o
  assert.equal(count(v.markup(board,at,false,'',{query:'gas',view:'favorites',assetFavorites:['KXBTC15M']})),0);assert.equal(count(v.markup(board,at,false,'',{query:'brent',view:'entered',portfolioReady:true,holdingsAt:at,enteredEvents:['KXBRENT15M-R']})),1);assert.equal(count(v.markup(board,at,false,'',{query:'brent',view:'combos',combosAt:at,comboEvents:[]})),0);
  assert.equal(JSON.stringify(board),before);assert.equal(v.readyCount(board,at),v.readyCount(JSON.parse(before),at));
 });
+
+test('display range uses price observations, marks bounded midpoint crossings and never bridges feed gaps',()=>{
+ const {MatchdayFifteenView:v}=setup(),rows=[[0,90],[15000,110],[30000,95],[45000,105],[60000,100]],before=JSON.stringify(rows),r=v.rangeLevels(rows);
+ assert.equal(r.low,90);assert.equal(r.high,110);assert.equal(r.equilibrium,100);assert.equal(r.lowAt,0);assert.equal(r.highAt,15000);assert.equal(r.zone,'Equilibrium');assert.equal(r.crossings.length,3);assert.equal(r.crossings.at(-1).at,60000);
+ assert.equal(v.rangeLevels([...rows,[75000,101]]).zone,'Premium');assert.equal(v.rangeLevels([...rows,[75000,99]]).zone,'Discount');
+ const g=v.rangeLevels(rows,[[15000,30000]]);assert.equal(g.crossings.some(c=>c.from===15000&&c.to===30000),false);assert.equal(v.rangeLevels(rows,[[0,60000]]).crossings.length,0);
+ assert.equal(v.rangeLevels([[0,1],[60000,1]]),null);assert.equal(v.rangeLevels([[0,1]]),null);assert.equal(v.rangeLevels([[0,1],[0,99],[NaN,5],[60000,2]]).high,2);assert.equal(JSON.stringify(rows),before);
+});
+test('premium discount overlay preserves price and EMA geometry, charts without a forecast, and original research snapshots',()=>{
+ const {MatchdayFifteen:f,MatchdayFifteenView:v}=setup(),m=f.market(native(),at),history=Array.from({length:3601},(_,i)=>[at-(3600-i)*1000,100+Math.sin(i/100)]),c={event:m.event,method:'close',receivedAt:at,points:history.slice(-1801),historyPoints:history,historyGaps:[]},before=JSON.stringify(c),model=JSON.stringify(f.estimate(m,c,at));
+ const html=v.graph(m,c,at);for(const name of ['range-premium','range-discount','range-equilibrium','range-touch','range-marks'])assert.match(html,new RegExp(name));assert.match(html,/Premium/);assert.match(html,/Discount/);assert.match(html,/>EQ</);assert.match(html,/not confirmed swing structure/);assert.ok((html.match(/class="range-touch/g)||[]).length<=5);assert.equal((html.match(/<path /g)||[]).length,3);assert.match(html,/viewBox="0 0 320 80"/);assert.doesNotMatch(html,/NaN|Infinity|undefined/);
+ assert.equal(v.graph(m,{...c,historyPoints:[...history,[at+1000,99999]]},at),html,'future observations cannot alter range, paths or labels');assert.equal(v.graph({...m,strike:null},c,at).includes('range-premium'),true,'display context does not require a forecastable strike');assert.doesNotMatch(v.graph(m,{...c,event:'foreign'},at),/range-premium/);
+ const state=v.createState();state.prepare({rows:[{market:m,chart:c}]},at);const snapshot=JSON.stringify(state.snapshot(at));assert.doesNotMatch(snapshot,/range-premium|range-touch|equilibrium|crossings/);assert.equal(JSON.stringify(c),before);assert.equal(JSON.stringify(f.estimate(m,c,at)),model);
+});

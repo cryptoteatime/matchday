@@ -18,7 +18,7 @@
   runtime:{id:'matchday-demo',onMessage:{addListener(){}},sendMessage:async message=>{
    if(message.type==='matchday:scores')return {ok:true,games:games(),fetchedAt:Date.now()};
    if(['matchday:fifteen','matchday:fifteen-quotes'].includes(message.type))return {ok:true,...board()};
-   if(message.type==='matchday:updates')return {ok:true,current:'1.66.0',available:false,checkedAt:Date.now()};
+   if(message.type==='matchday:updates')return {ok:true,current:'1.67.0',available:false,checkedAt:Date.now()};
    if(message.type==='matchday:prediction-report')return {ok:true,data:{games:0,snapshots:0,verified:0,metrics:[]}};
    return {ok:false};
   }},tabs:{create:async()=>{},update:async()=>{}}
