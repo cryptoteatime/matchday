@@ -17,14 +17,14 @@ Hide basketball, follow games in a native side panel, and inspect sports and 15-
 - **Portfolio awareness:** optional read-only holdings connection, including supported combo legs. Green entered live games lead; entered upcoming games stay chronological. A page visit never establishes ownership.
 - **Compact match context:** available shots, possession, cards, corners, substitutions, lineups, scorer-off alerts and partial team/player comparisons. Coverage varies.
 - **Forecasts:** scoring pace, projected totals and soccer/tennis winner estimates where fresh evidence permits. Soccer/hockey display **Min / goal**; football displays **pts/min**.
-- **15m tracking:** underlying asset charts, strike, EMA 9/21, premium/discount range context, optional RSI, 15m/30m/1h chart zoom, asset-based probabilities, favorites and confirmed opportunity screens. Unavailable contracts can disappear and return without losing history.
+- **15m tracking:** underlying asset charts, strike, EMA 9/21, premium/discount range context, Stoch RSI, 15m/30m/1h chart zoom, asset-based probabilities, favorites and confirmed opportunity screens. Unavailable contracts can disappear and return without losing history.
 - **Stable updates:** shared feeds, streaming where supported, incremental DOM updates, preserved scroll/focus and persistent caches, quotas and cooldowns.
 - **Local research:** restart-safe archives, fixed-stage forecasts, outcome matching, exports and separate prospective comparisons. No automatic promotion of experimental weights.
 - **Stream shortcuts:** named provider button and alternatives menu, with matched listings distinguished from schedule directories.
 
 This is a visual filter, not an account restriction or hard block. Mobile apps remain accessible. New Kalshi layouts and provider changes can require parser updates.
 
-The 15m view has a local asset search that works within All, Favorites, Entered and Combos. Names and symbols filter instantly; Escape clears the search. Each chart has a compact RSI toggle and −/+ timeframe controls; choices are remembered per asset. RSI uses Wilder smoothing over 14 one-minute closes from available observations, with a provisional current minute and a new warm-up after gaps. Premium, EQ and Discount use the selected visible range and sit outside the price plot. These display tools do not change model probabilities.
+The 15m view has a local asset search that works within All, Favorites, Entered and Combos. Names and symbols filter instantly; Escape clears the search. Each chart shows a compact Stoch RSI strip with a blue %K value and blue/pink %K/%D lines. −/+ timeframe choices are remembered per asset. Stoch RSI uses 14/14/3/3 on one-minute closes from available observations, with a provisional current minute and a new warm-up after gaps; insufficient or flat RSI ranges show —. Premium, EQ and Discount use the selected visible range and sit outside the price plot. These display tools do not change model probabilities.
 
 ## Install
 

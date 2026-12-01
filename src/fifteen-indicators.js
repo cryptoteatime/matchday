@@ -52,5 +52,25 @@
     const input=[...new Map([...history,...recent].filter(valid).map(p=>[p[0],p])).values()].sort((a,b)=>a[0]-b[0]),gaps=c.historyGaps||MatchdayFifteen.displayHistory(input).historyGaps,rows=rsi(input,14,gaps);
     rsiCache.set(history,{recent,gaps:c.historyGaps,through,rows});return rows;
   }
-  globalThis.MatchdayFifteenIndicators=Object.freeze({ema,series,rsi,rsiSeries});
+  function stochRsi(rows,length=14,smoothK=3,smoothD=3){
+    if(![length,smoothK,smoothD].every(n=>Number.isInteger(n)&&n>0)||length<2)return [];
+    const range=[],ks=[],ds=[],result=[];let previous;
+    for(const p of rows){
+      if(!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)||p[1]<0||p[1]>100||previous!==undefined&&p[0]<=previous)continue;
+      if(previous===undefined||Math.floor(p[0]/60000)-Math.floor(previous/60000)!==1){range.length=0;ks.length=0;ds.length=0;}
+      previous=p[0];range.push(p[1]);if(range.length>length)range.shift();if(range.length<length)continue;
+      const low=Math.min(...range),high=Math.max(...range);
+      if(high===low){ks.length=0;ds.length=0;continue;}
+      ks.push(100*(p[1]-low)/(high-low));if(ks.length>smoothK)ks.shift();if(ks.length<smoothK)continue;
+      const k=ks.reduce((a,b)=>a+b,0)/smoothK;ds.push(k);if(ds.length>smoothD)ds.shift();
+      result.push([p[0],k,ds.length===smoothD?ds.reduce((a,b)=>a+b,0)/smoothD:null]);
+    }
+    return result;
+  }
+  const stochCache=new WeakMap();
+  function stochSeries(c,now){
+    const source=rsiSeries(c,now);let result=stochCache.get(source);
+    if(!result){result=stochRsi(source);stochCache.set(source,result);}return result;
+  }
+  globalThis.MatchdayFifteenIndicators=Object.freeze({ema,series,rsi,rsiSeries,stochRsi,stochSeries});
 })();

@@ -327,11 +327,14 @@ article.fifteen-card.supported.model-gap { border-color:#b5a2ff; box-shadow:inse
 .fifteen-chart-tools { display:flex; align-items:center; justify-content:space-between; margin:-1px 0 5px; font:10px ui-monospace,monospace; color:#92909d; }
 .fifteen-chart-tools>div { display:flex; align-items:center; gap:4px; }
 .fifteen-chart-tools button { min-width:21px; padding:1px 4px; font:inherit; line-height:17px; border-radius:3px; color:#a3a0b1; }
-.fifteen-chart-tools button[aria-pressed=true] { color:var(--cyan); background:#1b2830; }
 .fifteen-chart-tools button:disabled { opacity:.3; cursor:default; }
 .fifteen-chart-tools button:focus-visible { outline:1px solid var(--cyan); }
-.fifteen-chart-tools span { min-width:24px; text-align:center; }
+.fifteen-chart-tools>div>span { min-width:24px; text-align:center; }
 .fifteen-rsi { display:block; width:100%; height:34px; margin:0 0 5px; }
 .fifteen-rsi line { stroke:#686374; stroke-width:.6; stroke-dasharray:2 3; opacity:.6; }
 .fifteen-rsi path { fill:none; stroke:#bca0ed; stroke-width:1; vector-effect:non-scaling-stroke; }
 .fifteen-rsi text { fill:#92909d; font:7px ui-monospace,monospace; }
+
+.stoch-value { color:#68bdff; font-weight:500; font-variant-numeric:tabular-nums; display:inline-block; min-width:2ch; }
+.fifteen-rsi path.stoch-k { stroke:#68bdff; }
+.fifteen-rsi path.stoch-d { stroke:var(--pink); opacity:.8; }

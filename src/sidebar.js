@@ -666,9 +666,9 @@
     if(button.id==='fifteen-reorder'){fifteenForceOrder=true;$('games').scrollTop=0;render();}
     else if(button.dataset.chartAction){
       const key=button.dataset.chartKey,action=button.dataset.chartAction;
-      if(!/^KX[A-Z0-9]+15M(?::[A-Z0-9]{2,10})?$/.test(key||'')||!['rsi','in','out'].includes(action))return;
-      const previous=fifteenChartViews,current=previous[key]||{minutes:60,rsi:false},windows=[15,30,60],index=windows.indexOf(current.minutes);
-      const next={...current,...(action==='rsi'?{rsi:!current.rsi}:{minutes:windows[Math.max(0,Math.min(2,index+(action==='in'?-1:1)))]})};
+      if(!/^KX[A-Z0-9]+15M(?::[A-Z0-9]{2,10})?$/.test(key||'')||!['in','out'].includes(action))return;
+      const previous=fifteenChartViews,current=previous[key]||{minutes:60},windows=[15,30,60],index=windows.indexOf(current.minutes);
+      const next={minutes:windows[Math.max(0,Math.min(2,index+(action==='in'?-1:1)))]};
       const updated=MatchdayFifteenView.chartViews({schema:1,assets:{...previous,[key]:next}});fifteenChartViews=updated;render();
       // Serialize only this small display preference, never models or API settings.
       chartSave=chartSave.catch(()=>{}).then(()=>chrome.storage.local.set({matchdayChartViews:{schema:1,assets:updated}}));

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Matchday \u2014 Kalshi Focus",
-  "version": "1.68.0",
+  "version": "1.69.0",
   "minimum_chrome_version": "120",
   "description": "Hide basketball on Kalshi. A simple sidebar for Soccer, NFL, NCAA Football, Hockey and Tennis scores, favorites and upcoming games.",
   "permissions": [

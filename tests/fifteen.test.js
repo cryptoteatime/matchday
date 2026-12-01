@@ -158,7 +158,7 @@ test('watch state retains charts and estimates through gaps without giving uncon
  const a=make('A',100),z=make('Z',102);let board=state.prepare({rows:[a,z],checkedAt:time},time),html=v.markup(board,time);
  assert.ok(html.indexOf('data-fifteen-card="'+z.market.id)<html.indexOf('data-fifteen-card="'+a.market.id));
  board=state.prepare({rows:[a,{market:{...z.market,quoteAt:time+20000},chart:null}],checkedAt:time+20000},time+20000);html=v.markup(board,time+20000);
- assert.match(html,/Updating · last estimate/);assert.match(html,/last-estimate/);assert.doesNotMatch(html,/fifteen-card supported/);assert.equal(board.rows[1].chart.receivedAt,time);assert.equal(board.rows[1].lastModel.at,time);assert.equal((html.match(/<svg /g)||[]).length,2);
+ assert.match(html,/Updating · last estimate/);assert.match(html,/last-estimate/);assert.doesNotMatch(html,/fifteen-card supported/);assert.equal(board.rows[1].chart.receivedAt,time);assert.equal(board.rows[1].lastModel.at,time);assert.equal((html.match(/<svg class="fifteen-chart"/g)||[]).length,2);
  assert.ok(html.indexOf('data-fifteen-card="'+a.market.id)<html.indexOf('data-fifteen-card="'+z.market.id));
  const snapshot=JSON.parse(JSON.stringify(state.snapshot(time+20000))),reopened=v.createState(),restored=reopened.restore(snapshot,time+21000);
  assert.equal(restored.checkedAt,time+20000);assert.equal(restored.rows[1].chart.receivedAt,time);assert.equal(restored.rows[1].tracked,true);assert.match(v.markup(restored,time+21000),/Updating · last estimate/);assert.doesNotMatch(v.markup(restored,time+21000),/fifteen-card supported/);
@@ -339,7 +339,7 @@ test('Brent and natural gas use cached series settlement evidence when rule text
   }};};
   const options={now:()=>clock,storage:{get:async()=>structuredClone(store),set:async d=>Object.assign(store,structuredClone(d))},fetch};let feed=f.create(options),board=await feed.read();assert.equal(board.rows.length,2);
   for(const row of board.rows){assert.ok(row.chart.points.length);assert.equal(f.estimate(row.market,row.chart,clock).ok,verified);assert.equal(row.market.method,verified?'close':null);}
-  assert.equal((v.markup(board,clock).match(/<svg /g)||[]).length,2);assert.equal(calls.filter(u=>u.includes('/series/')).length,2);
+  assert.equal((v.markup(board,clock).match(/<svg class="fifteen-chart"/g)||[]).length,2);assert.equal(calls.filter(u=>u.includes('/series/')).length,2);
   feed=f.create(options);await feed.read();assert.equal(calls.length,5);clock+=6000;board=await feed.read();assert.equal(calls.length,8);assert.equal(calls.filter(u=>u.includes('/series/')).length,2);
  }
 });
@@ -534,11 +534,20 @@ test('Wilder RSI uses one-minute closes, known seed/smoothing and fresh warm-up 
  const dense=long.flatMap(([t,v])=>[[t+1000,v+100],[t+59000,v]]);assert.deepEqual(JSON.parse(JSON.stringify(i.rsi(dense))),JSON.parse(JSON.stringify(i.rsi(long.map(([t,v])=>[t+59000,v])))));
  assert.equal(i.rsi([[0,1],[0,99],[NaN,3],...long.slice(1)]).at(-1)[1],i.rsi([[0,1],...long.slice(1)]).at(-1)[1]);assert.equal(i.rsi(long,0).length,0);assert.equal(JSON.stringify(rows),before);
 });
-test('optional RSI and zoom use cached observations, keep gaps and move range labels outside the plotted area',()=>{
+test('always-open Stoch RSI and zoom use cached observations, keep gaps and move range labels outside the plotted area',()=>{
  const {MatchdayFifteen:f,MatchdayFifteenView:v,MatchdayFifteenIndicators:i}=setup(),m=f.market(native(),at),history=Array.from({length:3601},(_,n)=>[at-(3600-n)*1000,100+Math.sin(n/100)]),c={event:m.event,method:'close',receivedAt:at,historyPoints:history,points:history.slice(-1801),historyGaps:[]},before=JSON.stringify(c),model=JSON.stringify(f.estimate(m,c,at)),board={rows:[{market:m,chart:c}]},key=f.favoriteKey(m);
- const plain=v.markup(board,at),selected=v.markup(board,at,false,'',{chartViews:{[key]:{rsi:true,minutes:15}}});assert.doesNotMatch(plain,/<svg class="fifteen-rsi"/);assert.match(plain,/fifteen-rsi-wrap" hidden/);assert.match(selected,/<svg class="fifteen-rsi"/);assert.match(selected,/Past 15 minutes/);assert.match(selected,/−15m/);assert.match(selected,/current minute provisional/);assert.match(selected,/preserveAspectRatio="none"/);assert.match(v.graph(m,c,at,{minutes:30}),/−30m/);
+ const plain=v.markup(board,at),selected=v.markup(board,at,false,'',{chartViews:{[key]:{rsi:true,minutes:15}}});assert.match(plain,/<svg class="fifteen-rsi"/);assert.doesNotMatch(plain,/data-chart-action="rsi"|fifteen-rsi-wrap" hidden/);assert.match(plain,/stoch-value">\d+/);assert.match(selected,/<svg class="fifteen-rsi"/);assert.match(selected,/Past 15 minutes/);assert.match(selected,/−15m/);assert.match(selected,/current minute provisional/);assert.match(selected,/preserveAspectRatio="none"/);assert.match(v.graph(m,c,at,{minutes:30}),/−30m/);
  for(const minutes of [15,30,60]){const html=v.graph(m,c,at,{minutes});for(const path of html.matchAll(/<path[^>]* d="([^"]*)"/g))for(const xy of path[1].matchAll(/[ML]([\d.]+) ([\d.]+)/g))assert.ok(+xy[1]>=8&&+xy[1]<=284);for(const label of html.matchAll(/class="range-label [^"]*" x="([\d.]+)"/g))assert.ok(+label[1]>284);}
  const cached=i.rsiSeries(c,at);assert.equal(i.rsiSeries({...c,receivedAt:at+1},at),cached);const future={...c,historyPoints:[...history,[at+1000,99999]]};assert.deepEqual(JSON.parse(JSON.stringify(i.rsiSeries(future,at))),JSON.parse(JSON.stringify(cached)));
- assert.match(v.markup({rows:[{market:m,chart:{...c,event:'foreign'}}]},at,false,'',{chartViews:{[key]:{rsi:true}}}),/RSI unavailable/);assert.equal(JSON.stringify(c),before);assert.equal(JSON.stringify(f.estimate(m,c,at)),model);
- const prefs=v.chartViews({schema:1,assets:{[key]:{minutes:2,rsi:'true',secret:'discard'},bad:{minutes:15,rsi:true}}});assert.deepEqual(JSON.parse(JSON.stringify(prefs)),{[key]:{minutes:60,rsi:false}});assert.equal(v.chartWindow(120),60);
+ assert.match(v.markup({rows:[{market:m,chart:{...c,event:'foreign'}}]},at,false,'',{chartViews:{[key]:{rsi:true}}}),/Stoch RSI —/);assert.equal(JSON.stringify(c),before);assert.equal(JSON.stringify(f.estimate(m,c,at)),model);
+ const prefs=v.chartViews({schema:1,assets:{[key]:{minutes:2,rsi:'true',secret:'discard'},bad:{minutes:15,rsi:true}}});assert.deepEqual(JSON.parse(JSON.stringify(prefs)),{[key]:{minutes:60}});assert.equal(v.chartWindow(120),60);
+});
+
+
+test('Stoch RSI has known range/K/D values, resets smoothing at gaps and leaves flat ranges unavailable',()=>{
+ const {MatchdayFifteenIndicators:i}=setup(),minute=60000,source=[10,20,30,20,25].map((v,n)=>[n*minute,v]),copy=JSON.stringify(source),out=i.stochRsi(source,3,2,2);
+ assert.deepEqual(JSON.parse(JSON.stringify(out)),[[3*minute,50,null],[4*minute,25,37.5]]);assert.equal(JSON.stringify(source),copy);
+ assert.equal(i.stochRsi(Array.from({length:40},(_,n)=>[n*minute,50])).length,0);assert.equal(i.stochRsi(source,0).length,0);
+ const interrupted=[...source,...source.map(([t,v])=>[t+20*minute,v])];assert.deepEqual(JSON.parse(JSON.stringify(i.stochRsi(interrupted,3,2,2).slice(-2))),[[23*minute,50,null],[24*minute,25,37.5]]);
+ assert.deepEqual(JSON.parse(JSON.stringify(i.stochRsi([...source,[4*minute,99],[NaN,1],[5*minute,101]],3,2,2))),JSON.parse(JSON.stringify(out)));
 });
