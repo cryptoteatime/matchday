@@ -24,6 +24,8 @@ Hide basketball, follow games in a native side panel, and inspect sports and 15-
 
 This is a visual filter, not an account restriction or hard block. Mobile apps remain accessible. New Kalshi layouts and provider changes can require parser updates.
 
+The 15m view has a local asset search that works within All, Favorites, Entered and Combos. Names and symbols filter instantly; Escape clears the search.
+
 ## Install
 
 Requires **Chrome or Brave 120+** with Chromium's side panel API. Safari and Firefox are not supported. There is no Chrome Web Store listing at this release.

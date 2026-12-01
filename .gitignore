@@ -32,3 +32,5 @@ dist/
 /extension/
 /.private/
 !/reports/verification-1.65.0.md
+
+!/reports/verification-1.66.0.md

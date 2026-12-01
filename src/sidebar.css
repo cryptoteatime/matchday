@@ -306,3 +306,8 @@ article.fifteen-card.supported.model-gap { border-color:#b5a2ff; box-shadow:inse
 
 .prediction-sport h3 { margin:10px 0 2px; font-size:14px; font-weight:600; }
 .prediction-sport .prediction-metric span { color:#aaa7b6; }
+
+#fifteen-search-row { padding:0 18px 10px; }
+#fifteen-search { display:block; width:100%; min-width:0; height:29px; padding:4px 9px; border:1px solid #303039; border-radius:6px; background:#121216; color:#ededf0; font:inherit; font-size:12px; }
+#fifteen-search::placeholder { color:#85838f; }
+#fifteen-search:focus-visible { outline:1px solid var(--cyan); outline-offset:1px; }

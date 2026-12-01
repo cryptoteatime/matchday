@@ -36,12 +36,15 @@
     const start=m.open>=from&&m.open<=now?`<line class="round-start-line" x1="${x(m.open).toFixed(1)}" x2="${x(m.open).toFixed(1)}" y1="10" y2="70"><title>Current round start</title></line>`:'';
     return `<svg class="fifteen-chart" viewBox="0 0 320 80" role="img" aria-label="${escape(m.title)} underlying asset price chart with EMA 9, EMA 21 and strike ${escape(price(m.strike,m.digits))}"><title>Past hour · ${escape(c?.source||'Kalshi asset chart')} · ${(c?.method||m.method)==='average60'?'trailing 60-second average':'underlying price'} · EMA 9/21 one-minute periods, time-adjusted from available history; seeded at each segment start · dashed horizontal line is the strike · vertical line is the current round start · gaps are missing data</title>${strike}${start}<path d="${path}"/>${overlays}<circle cx="${x(points.at(-1)[0]).toFixed(1)}" cy="${y(points.at(-1)[1]).toFixed(1)}" r="2.4"/><text class="ema-fast" x="8" y="8">EMA 9</text><text class="ema-slow" x="51" y="8">EMA 21</text><text x="8" y="79">−1h</text><text x="160" y="79" text-anchor="middle">−30m</text><text x="312" y="79" text-anchor="end">Now</text></svg>`;
   }
+  const searchKey=value=>String(value||'').slice(0,160).normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
   function markup(data,now=Date.now(),busy=false,error='',options={}){
+    const query=searchKey(options.query),terms=query.split(/\s+/).filter(Boolean);
     const cards=[],favorites=new Set(options.favorites||[]),assets=new Set(options.assetFavorites||[]),held=new Set(options.portfolioReady&&now>=(options.holdingsAt||0)&&now-(options.holdingsAt||0)<=65000?options.enteredEvents||[]:[]),combos=new Set(now>=(options.combosAt||0)&&now-(options.combosAt||0)<=120000?options.comboEvents||[]:[]);
     const direction=(m,side)=>['greater','greater_or_equal'].includes(m.comparison)?(side==='yes'?'Up':'Down'):['less','less_or_equal'].includes(m.comparison)?(side==='yes'?'Down':'Up'):side.toUpperCase();
     const cents=n=>Number.isFinite(n)&&n>0?Number((n*100).toFixed(1))+'¢':'—';
     for(const {market:m,chart:c,lastModel:rowLastModel,tracked:wasTracked,trackedSide,ready,blueReady,blueTrack,retained,sortConfidence,hidden} of data?.rows||[]){
       if(hidden||m.available===false||MatchdayFifteen.isCoinRace(m))continue;
+      if(terms.length){const text=searchKey([m.asset,m.title].join(' '));if(!terms.every(term=>text.includes(term)))continue;}
       const key=MatchdayFifteen.favoriteKey(m),saved=favorites.has(m.id)||assets.has(key),entered=held.has(m.event);
       if(options.view==='favorites'&&!saved||options.view==='entered'&&!entered||options.view==='combos'&&!combos.has(m.event))continue;
       const assessments=MatchdayFifteen.assess(m,c,now).map(a=>({...a,shownProbability:a.probability??(rowLastModel?(a.side==='yes'?rowLastModel.yes:1-rowLastModel.yes):null)})).sort((a,b)=>Number(b.supported)-Number(a.supported)||(b.shownProbability??b.ask??-1)-(a.shownProbability??a.ask??-1));
@@ -58,7 +61,7 @@
     cards.sort((a,b)=>Number(b.entered)-Number(a.entered)||b.priority-a.priority||Number(b.saved)-Number(a.saved)||(!a.entered&&!a.priority?b.confidence-a.confidence:0)||a.close-b.close||a.title.localeCompare(b.title)||a.id.localeCompare(b.id));
     const filterNotice=options.view==='entered'&&!options.configured?'Connect portfolio in Settings to see entered markets.':options.view==='entered'&&(!options.portfolioReady||now-(options.holdingsAt||0)>65000)?'Waiting for a fresh holdings check.':options.view==='combos'&&now-(options.combosAt||0)>120000?'Checking Combo Builder availability.':options.view==='favorites'?'No active 15m favorites.':options.view==='entered'?'No entered 15m markets in this round.':options.view==='combos'?'No confirmed Combo Builder markets in this round.':'No active 15m markets right now.';
     const next=data?.nextClose>now?`Next close in ${countdown(data.nextClose-now)}.`:'Checking the next round…';
-    return `${data?.partial?'<p data-fifteen-part="partial" class="error">Some markets could not be scanned.</p>':''}${cards.map(c=>c.html).join('')||`<p data-fifteen-part="empty" class="empty">${busy&&!data?'Checking 15-minute markets…':`${filterNotice}<br><span>${next}</span>`}</p>`}`;
+    return `${data?.partial?'<p data-fifteen-part="partial" class="error">Some markets could not be scanned.</p>':''}${cards.map(c=>c.html).join('')||`<p data-fifteen-part="empty" class="empty">${query?'No matching assets.':busy&&!data?'Checking 15-minute markets…':`${filterNotice}<br><span>${next}</span>`}</p>`}`;
   }
   function createState(){
     const records=new Map(),tracked=new Set();let checkedAt=0;
@@ -123,5 +126,5 @@
     const inspect=(now=Date.now())=>[...records.values()].filter(r=>r.market.open<=now&&r.market.close>now).map(r=>({id:r.market.id,asset:r.market.asset,hidden:!!r.hidden,available:r.market.available}));
     return {prepare,snapshot,restore,inspect};
   }
-  globalThis.MatchdayFifteenView=Object.freeze({markup,graph,ema,countdown,createState,readyCount,SNAPSHOT_BYTES});
+  globalThis.MatchdayFifteenView=Object.freeze({markup,graph,ema,countdown,createState,readyCount,searchKey,SNAPSHOT_BYTES});
 })();

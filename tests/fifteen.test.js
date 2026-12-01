@@ -498,3 +498,15 @@ test('the reported 90 percent model at a 97 cent same-side ask never qualifies o
   confidence=.90;board=state.prepare({rows:[row(time+2000,.97)]},time+2000);assert.equal(v.readyCount(board,time+2000),0);assert.equal(board.rows[0].blueTrack,null);assert.doesNotMatch(v.markup(board,time+2000),/class="fifteen-card[^"]*(?:supported|blue-tracking)/);
  }
 });
+
+ test('asset search matches symbols and names with normalized multiword terms, respects views and never mutates the board',()=>{
+ const {MatchdayFifteen:f,MatchdayFifteenView:v}=setup(),base=f.market(native(),at),c=f.chart(base,data(base),at);
+ const rows=[['BTC','Bitcoin'],['BRENT','Brent Crude Oil'],['NATGAS','Natural Gas'],['EURUSD','EUR/USD']].map(([asset,title])=>({market:{...base,id:'KX'+asset+'15M-R-00',event:'KX'+asset+'15M-R',series:'KX'+asset+'15M',asset,title},chart:c}));
+ const board={rows,checkedAt:at},before=JSON.stringify(board),count=html=>(html.match(/data-fifteen-card=/g)||[]).length;
+ for(const query of [' bTc ','BITCOIN']){const html=v.markup(board,at,false,'',{query});assert.equal(count(html),1);assert.match(html,/Open Bitcoin/);}
+ for(const query of ['crude brent','BRÉNT—CRUDE'])assert.equal(count(v.markup(board,at,false,'',{query})),1);
+ assert.equal(count(v.markup(board,at,false,'',{query:'eur / usd'})),1);assert.equal(count(v.markup(board,at,false,'',{query:'gas'})),1);assert.equal(count(v.markup(board,at,false,'',{query:'///'})),4);
+ assert.match(v.markup(board,at,false,'',{query:'no-such-asset'}),/No matching assets/);assert.doesNotMatch(v.markup(board,at,false,'',{query:'<img src=x onerror=alert(1)>'}),/<img src=x/);
+ assert.equal(count(v.markup(board,at,false,'',{query:'gas',view:'favorites',assetFavorites:['KXBTC15M']})),0);assert.equal(count(v.markup(board,at,false,'',{query:'brent',view:'entered',portfolioReady:true,holdingsAt:at,enteredEvents:['KXBRENT15M-R']})),1);assert.equal(count(v.markup(board,at,false,'',{query:'brent',view:'combos',combosAt:at,comboEvents:[]})),0);
+ assert.equal(JSON.stringify(board),before);assert.equal(v.readyCount(board,at),v.readyCount(JSON.parse(before),at));
+});
