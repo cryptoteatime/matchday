@@ -8,7 +8,7 @@
   let tracking=MatchdayTracking.normalize();
   let favorites = [], preferences = normalize(), sport = 'all', view = 'games', settingsOpen = false, settingsTab = 'general';
   let games = [], busy = false, fetchedAt = 0, error = '', staleTimer;
-  let fifteenData=null,fifteenBusy=false,fifteenError='',fifteenAttempt=0,fifteenTimer,fifteenMode=false,fifteenMeta={},fifteenFavorites=[],fifteenFavoriteMigration=false,fifteenPaintAt=0;
+  let fifteenData=null,fifteenBusy=false,fifteenError='',fifteenAttempt=0,fifteenTimer,fifteenMode=false,fifteenMeta={},fifteenFavorites=[],fifteenFavoriteMigration=false,fifteenPaintAt=0,fifteenChartViews={},chartSave=Promise.resolve();
   let fifteenReadingOrder=null,fifteenOrderScope='',fifteenPointerCard=null,fifteenForceOrder=false,fifteenWasScrolled=false;
   const fifteenState=globalThis.MatchdayFifteenView?.createState?.();
   globalThis.MatchdaySidebarCheck?.attach({runtime:chrome.runtime,document,state:()=>({forecasts:!document.hidden&&settingsOpen&&settingsTab==='forecasts',active:!document.hidden&&fifteenMode&&!settingsOpen&&!comparison&&view==='games'&&!MatchdayFifteenView.searchKey($('fifteen-search').value),ready:!!fifteenData&&!fifteenError&&Date.now()>=fifteenData.checkedAt&&Date.now()-fifteenData.checkedAt<=30000,rows:fifteenState?.inspect?.()||[]})});
@@ -573,7 +573,7 @@
     $('fifteen-search-row').hidden=!fifteenMode;
     if(fifteenMode){
       fifteenPaintAt=Date.now();
-      paintFifteen(MatchdayFifteenView.markup(prepareFifteen(),Date.now(),fifteenBusy,fifteenError,{...fifteenMeta,view,favorites,assetFavorites:fifteenFavorites,query:$('fifteen-search').value}));
+      paintFifteen(MatchdayFifteenView.markup(prepareFifteen(),Date.now(),fifteenBusy,fifteenError,{...fifteenMeta,view,favorites,assetFavorites:fifteenFavorites,query:$('fifteen-search').value,chartViews:fifteenChartViews}));
       $('updated').title=fifteenError||(fifteenData?.streaming?'Kalshi WebSocket quotes · live crypto averages · cached commodity feed':'');
       $('updated').textContent=fifteenError?(/save favorites/.test(fifteenError)?'Favorites not saved':/rate-limited/.test(fifteenError)?'Price feed limited':/scan limit/.test(fifteenError)?'Price scan paused':'Prices delayed'):fifteenData?.checkedAt?`Checked ${new Date(fifteenData.checkedAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'})}`:'';
       $('refresh').disabled=fifteenBusy;$('refresh').textContent='Refresh';
@@ -664,6 +664,16 @@
     const button = event.target.closest('button');
     if(!button) return;
     if(button.id==='fifteen-reorder'){fifteenForceOrder=true;$('games').scrollTop=0;render();}
+    else if(button.dataset.chartAction){
+      const key=button.dataset.chartKey,action=button.dataset.chartAction;
+      if(!/^KX[A-Z0-9]+15M(?::[A-Z0-9]{2,10})?$/.test(key||'')||!['rsi','in','out'].includes(action))return;
+      const previous=fifteenChartViews,current=previous[key]||{minutes:60,rsi:false},windows=[15,30,60],index=windows.indexOf(current.minutes);
+      const next={...current,...(action==='rsi'?{rsi:!current.rsi}:{minutes:windows[Math.max(0,Math.min(2,index+(action==='in'?-1:1)))]})};
+      const updated=MatchdayFifteenView.chartViews({schema:1,assets:{...previous,[key]:next}});fifteenChartViews=updated;render();
+      // Serialize only this small display preference, never models or API settings.
+      chartSave=chartSave.catch(()=>{}).then(()=>chrome.storage.local.set({matchdayChartViews:{schema:1,assets:updated}}));
+      try{await chartSave;}catch{if(fifteenChartViews===updated){fifteenChartViews=previous;fifteenError='Couldn’t save chart view.';render();}}
+    }
     else if(button.dataset.streamAuto){selectedStreams.delete(button.dataset.streamAuto);closeStreams();render();}
     else if(button.id==='update-check'){await checkUpdates(true);}
     else if(button.id==='paper-check'){paperReport();}
@@ -730,9 +740,10 @@
   $('fifteen-search').addEventListener('input',scheduleRender);
   $('fifteen-search').addEventListener('keydown',event=>{if(event.key==='Escape'&&event.target.value){event.preventDefault();event.stopPropagation();event.target.value='';render();}});
   $('sort').addEventListener('change',render);
-  chrome.storage.local.get(['matchdayFavorites','matchdayPreferences','matchdayTracking','matchdayDataKeys','matchdayPortfolioStatus','matchdayFifteenFavorites','matchdayFifteenView','matchdaySettingsTab']).then(async values=>{
+  chrome.storage.local.get(['matchdayFavorites','matchdayPreferences','matchdayTracking','matchdayDataKeys','matchdayPortfolioStatus','matchdayFifteenFavorites','matchdayChartViews','matchdayFifteenView','matchdaySettingsTab']).then(async values=>{
     await globalThis.MatchdayForecastControls?.ready;
     favorites=Array.isArray(values.matchdayFavorites)?values.matchdayFavorites.filter(x=>typeof x==='string'):[];
+    fifteenChartViews=globalThis.MatchdayFifteenView?.chartViews(values.matchdayChartViews)||{};
     fifteenFavoriteMigration=values.matchdayFifteenFavorites?.schema===1;
     fifteenFavorites=fifteenFavoriteMigration&&Array.isArray(values.matchdayFifteenFavorites.keys)?values.matchdayFifteenFavorites.keys.filter(k=>/^KX[A-Z0-9]+15M(?::[A-Z0-9]{2,10})?$/.test(k)):[];
     const restored=fifteenState?.restore(values.matchdayFifteenView);if(restored?.rows.length)fifteenData=restored;

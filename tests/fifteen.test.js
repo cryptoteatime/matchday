@@ -470,7 +470,7 @@ test('one-hour graphs show pre-round momentum, preserve peaks and gaps, and reta
  const {MatchdayFifteen:f,MatchdayFifteenView:v}=setup(),m=f.market(native(),at),history=Array.from({length:3601},(_,i)=>[at-(3600-i)*1000,102+.1*Math.sin(i/25)]).filter(p=>p[0]<at-1800000||p[0]>at-1780000);
  history[500][1]=110;history[501][1]=95;const chart=f.chart(m,data(m,history),at);
  assert.ok(chart.historyPoints.some(p=>p[1]===110));assert.ok(chart.historyPoints.some(p=>p[1]===95));assert.ok(chart.historyGaps.some(g=>g[1]-g[0]>5000));assert.ok(chart.historyPoints.length<=240);
- const html=v.graph(m,chart,at),path=html.match(/<path d="([^"]*)"/)[1];assert.match(html,/Past hour/);assert.match(html,/−1h/);assert.match(html,/round-start-line/);assert.ok((path.match(/M/g)||[]).length>=2);assert.match(html,/cx="312.0"/);
+ const html=v.graph(m,chart,at),path=html.match(/<path d="([^"]*)"/)[1];assert.match(html,/Past hour/);assert.match(html,/−1h/);assert.match(html,/round-start-line/);assert.ok((path.match(/M/g)||[]).length>=2);assert.match(html,/cx="284.0"/);
  const state=v.createState();state.prepare({rows:[{market:m,chart}]},at);const saved=JSON.parse(JSON.stringify(state.snapshot(at))),restored=v.createState().restore(saved,at+1000);assert.ok(saved.rows[0].chart.historyPoints.length<=80);assert.ok(saved.rows[0].chart.historyPoints[0][0]<m.open);assert.match(v.markup(restored,at+1000),/Past hour/);assert.equal(saved.rows[0].chart.receivedAt,at);
  assert.match(v.graph(m,{...chart,event:'WRONG'},at),/Chart unavailable/);
 });
@@ -523,4 +523,22 @@ test('premium discount overlay preserves price and EMA geometry, charts without 
  const html=v.graph(m,c,at);for(const name of ['range-premium','range-discount','range-equilibrium','range-touch','range-marks'])assert.match(html,new RegExp(name));assert.match(html,/Premium/);assert.match(html,/Discount/);assert.match(html,/>EQ</);assert.match(html,/not confirmed swing structure/);assert.ok((html.match(/class="range-touch/g)||[]).length<=5);assert.equal((html.match(/<path /g)||[]).length,3);assert.match(html,/viewBox="0 0 320 80"/);assert.doesNotMatch(html,/NaN|Infinity|undefined/);
  assert.equal(v.graph(m,{...c,historyPoints:[...history,[at+1000,99999]]},at),html,'future observations cannot alter range, paths or labels');assert.equal(v.graph({...m,strike:null},c,at).includes('range-premium'),true,'display context does not require a forecastable strike');assert.doesNotMatch(v.graph(m,{...c,event:'foreign'},at),/range-premium/);
  const state=v.createState();state.prepare({rows:[{market:m,chart:c}]},at);const snapshot=JSON.stringify(state.snapshot(at));assert.doesNotMatch(snapshot,/range-premium|range-touch|equilibrium|crossings/);assert.equal(JSON.stringify(c),before);assert.equal(JSON.stringify(f.estimate(m,c,at)),model);
+});
+
+test('Wilder RSI uses one-minute closes, known seed/smoothing and fresh warm-up after gaps',()=>{
+ const {MatchdayFifteenIndicators:i}=setup(),minute=60000,rows=Array.from({length:15},(_,n)=>[n*minute,100+n%2]),before=JSON.stringify(rows);
+ assert.equal(i.rsi(rows.slice(0,14)).length,0);assert.equal(i.rsi(rows)[0][1],50);
+ assert.ok(Math.abs(i.rsi([...rows,[15*minute,102]]).at(-1)[1]-100*8.5/15)<1e-10);
+ for(const [change,value] of [[1,100],[-1,0],[0,50]])assert.equal(i.rsi(Array.from({length:20},(_,n)=>[n*minute,100+n*change])).at(-1)[1],value);
+ const long=Array.from({length:31},(_,n)=>[n*minute,100+n%2]);assert.equal(i.rsi(long,14,[[5*minute,6*minute]])[0][0],20*minute);assert.equal(i.rsi(long.filter(p=>p[0]!==5*minute))[0][0],20*minute);
+ const dense=long.flatMap(([t,v])=>[[t+1000,v+100],[t+59000,v]]);assert.deepEqual(JSON.parse(JSON.stringify(i.rsi(dense))),JSON.parse(JSON.stringify(i.rsi(long.map(([t,v])=>[t+59000,v])))));
+ assert.equal(i.rsi([[0,1],[0,99],[NaN,3],...long.slice(1)]).at(-1)[1],i.rsi([[0,1],...long.slice(1)]).at(-1)[1]);assert.equal(i.rsi(long,0).length,0);assert.equal(JSON.stringify(rows),before);
+});
+test('optional RSI and zoom use cached observations, keep gaps and move range labels outside the plotted area',()=>{
+ const {MatchdayFifteen:f,MatchdayFifteenView:v,MatchdayFifteenIndicators:i}=setup(),m=f.market(native(),at),history=Array.from({length:3601},(_,n)=>[at-(3600-n)*1000,100+Math.sin(n/100)]),c={event:m.event,method:'close',receivedAt:at,historyPoints:history,points:history.slice(-1801),historyGaps:[]},before=JSON.stringify(c),model=JSON.stringify(f.estimate(m,c,at)),board={rows:[{market:m,chart:c}]},key=f.favoriteKey(m);
+ const plain=v.markup(board,at),selected=v.markup(board,at,false,'',{chartViews:{[key]:{rsi:true,minutes:15}}});assert.doesNotMatch(plain,/<svg class="fifteen-rsi"/);assert.match(plain,/fifteen-rsi-wrap" hidden/);assert.match(selected,/<svg class="fifteen-rsi"/);assert.match(selected,/Past 15 minutes/);assert.match(selected,/−15m/);assert.match(selected,/current minute provisional/);assert.match(selected,/preserveAspectRatio="none"/);assert.match(v.graph(m,c,at,{minutes:30}),/−30m/);
+ for(const minutes of [15,30,60]){const html=v.graph(m,c,at,{minutes});for(const path of html.matchAll(/<path[^>]* d="([^"]*)"/g))for(const xy of path[1].matchAll(/[ML]([\d.]+) ([\d.]+)/g))assert.ok(+xy[1]>=8&&+xy[1]<=284);for(const label of html.matchAll(/class="range-label [^"]*" x="([\d.]+)"/g))assert.ok(+label[1]>284);}
+ const cached=i.rsiSeries(c,at);assert.equal(i.rsiSeries({...c,receivedAt:at+1},at),cached);const future={...c,historyPoints:[...history,[at+1000,99999]]};assert.deepEqual(JSON.parse(JSON.stringify(i.rsiSeries(future,at))),JSON.parse(JSON.stringify(cached)));
+ assert.match(v.markup({rows:[{market:m,chart:{...c,event:'foreign'}}]},at,false,'',{chartViews:{[key]:{rsi:true}}}),/RSI unavailable/);assert.equal(JSON.stringify(c),before);assert.equal(JSON.stringify(f.estimate(m,c,at)),model);
+ const prefs=v.chartViews({schema:1,assets:{[key]:{minutes:2,rsi:'true',secret:'discard'},bad:{minutes:15,rsi:true}}});assert.deepEqual(JSON.parse(JSON.stringify(prefs)),{[key]:{minutes:60,rsi:false}});assert.equal(v.chartWindow(120),60);
 });

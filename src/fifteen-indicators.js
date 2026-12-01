@@ -24,5 +24,33 @@
     const since=gaps.reduce((t,g)=>g[1]<=through?Math.max(t,g[1]):t,input[0]?.[0]??through),result={lines,sourceAt:through,previousAt,since,gaps};
     emaCache.set(history,{history,recent,gaps:c.historyGaps,through,result});return result;
   }
-  globalThis.MatchdayFifteenIndicators=Object.freeze({ema,series});
+  // Display-only Wilder RSI from one-minute closes; gaps restart the warm-up.
+  function rsi(points,period=14,gaps=[]){
+    if(!Number.isInteger(period)||period<2)return [];
+    const minutes=[];let previous;
+    for(const p of points){
+      if(!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)||previous!==undefined&&p[0]<=previous)continue;
+      const bucket=Math.floor(p[0]/60000),last=minutes.at(-1);if(last?.bucket===bucket)last.point=p;else minutes.push({bucket,point:p});previous=p[0];
+    }
+    const ranges=gaps.filter(g=>g?.length===2&&g.every(Number.isFinite)&&g[1]>g[0]).slice().sort((a,b)=>a[0]-b[0]),rows=[];let gain=0,loss=0,count=0,index=0,last;
+    for(const m of minutes){
+      while(index<ranges.length&&ranges[index][1]<=last?.point[0])index++;
+      if(!last||m.bucket-last.bucket!==1||ranges[index]?.[0]<m.point[0]&&ranges[index]?.[1]>last.point[0]){gain=0;loss=0;count=0;last=m;continue;}
+      const delta=m.point[1]-last.point[1],up=Math.max(0,delta),down=Math.max(0,-delta);
+      if(count<period){gain+=up;loss+=down;if(++count===period){gain/=period;loss/=period;}}
+      else{gain=(gain*(period-1)+up)/period;loss=(loss*(period-1)+down)/period;}
+      if(count>=period)rows.push([m.point[0],loss===0?(gain===0?50:100):100-100/(1+gain/loss)]);
+      last=m;
+    }
+    return rows;
+  }
+  const rsiCache=new WeakMap();
+  function rsiSeries(c,now){
+    const history=c.historyPoints||c.points||[],recent=c.points||[],valid=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[0]<=now;
+    const through=Math.max(history.findLast(valid)?.[0]??-Infinity,recent.findLast(valid)?.[0]??-Infinity),cached=rsiCache.get(history);
+    if(cached&&cached.recent===recent&&cached.gaps===c.historyGaps&&cached.through===through)return cached.rows;
+    const input=[...new Map([...history,...recent].filter(valid).map(p=>[p[0],p])).values()].sort((a,b)=>a[0]-b[0]),gaps=c.historyGaps||MatchdayFifteen.displayHistory(input).historyGaps,rows=rsi(input,14,gaps);
+    rsiCache.set(history,{recent,gaps:c.historyGaps,through,rows});return rows;
+  }
+  globalThis.MatchdayFifteenIndicators=Object.freeze({ema,series,rsi,rsiSeries});
 })();
