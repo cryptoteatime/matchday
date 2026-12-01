@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
-const read=n=>readFileSync(new URL('../extension/'+n,import.meta.url),'utf8'),plain=x=>JSON.parse(JSON.stringify(x));
+const read=n=>readFileSync(new URL('../src/'+n,import.meta.url),'utf8'),plain=x=>JSON.parse(JSON.stringify(x));
 const at=Date.parse('2026-12-01T15:00Z');
 function setup(controls=true){const c=vm.createContext({});for(const name of [...(controls?['forecast-controls.js']:[]),'sports.js','soccer-events.js','soccer-model.js','hockey-model.js','tennis.js','fifteen.js','fifteen-indicators.js','fifteen-view.js','prediction-log.js'])vm.runInContext(read(name),c);return c;}
 const sport=(name,patch={})=>({id:name,sport:name,title:'Home vs Away',start:new Date(at-3600000).toISOString(),live:true,total:2,homeScore:1,awayScore:1,remaining:1800,elapsedMinutes:60,receivedAt:at,scoringPrior:{home:2,away:1},...patch});

@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
-const read=n=>readFileSync(new URL('../extension/'+n,import.meta.url),'utf8');
+const read=n=>readFileSync(new URL('../src/'+n,import.meta.url),'utf8');
 function worker({discoveryFailure,comboGate,configured=false,startOffset=-3600000,status='live'}={}){
  let now=Date.parse('2026-11-25T22:00Z'),listener,points=7;const calls=[],messages=[],store={matchdayPreferences:{marketMode:'expanded',liveBackup:false},matchdayTracking:{entered:configured?[]:['audit-game']}},m={id:'audit-game',type:'football_game',title:'GB Packers at LA Rams',start_date:new Date(now+startOffset).toISOString(),details:{league:'NFL',main_game_event_ticker:'KXNFLGAME-AUDIT'},related_event_tickers:['KXNFLTOTAL-AUDIT']};
  const Clock=class extends Date{static now(){return now;}};

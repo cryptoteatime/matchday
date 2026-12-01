@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
-const ctx=vm.createContext({});for(const n of ['fifteen-research.js','research-math.js'])vm.runInContext(fs.readFileSync(new URL('../extension/'+n,import.meta.url),'utf8'),ctx);
+const ctx=vm.createContext({});for(const n of ['fifteen-research.js','research-math.js'])vm.runInContext(fs.readFileSync(new URL('../src/'+n,import.meta.url),'utf8'),ctx);
 const plan=JSON.parse(JSON.stringify(ctx.MatchdayFifteenResearch.SHADOW)),planKey=ctx.MatchdayFifteenResearch.SHADOW_PLAN,mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
 const brier=(p,y)=>(p-y)**2,loss=(p,y)=>-Math.log(y?p:1-p);
 function interval(rows,delta){

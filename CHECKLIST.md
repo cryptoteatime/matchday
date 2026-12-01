@@ -29,7 +29,7 @@ Use after every logical edit. Check affected rows against the mapped tests; befo
 - [ ] **Streams:** named provider button plus compact alternatives dropdown. Prefer matched Kalshi, Polymarket, Tim Streams, LiveTV, then other matched providers, including ATP where applicable. Support aliases and upcoming listings; unmatched directories are not labeled confirmed game streams. Google is a last fallback.
 - [ ] **15m motion research:** recorder-only momentum, strike crossings, range position and settlement-method/raw-average evidence. Record shared EMA 9/21 values, one-minute slopes, strike distances, physical/settlement-side alignment and continuous warm-up evidence; a gap or insufficient warm-up cannot qualify an observation. Preserve original timestamps, immutable first forecasts/anchors and bounded restart-safe snapshots. No added requests/timers/sidebar copy or model/highlight/order changes. Evaluate only prospectively recorded features at fixed stages with confirmed outcomes, confidence/method strata and independent settlement-window coverage; never reconstruct missing EMA proof for old forecasts or automatically promote a filter.
 - [ ] **History/export:** pull-driven chunked export preserves complete records and redaction without oversized runtime messages or new provider requests. Preserve separate IndexedDB archives, first forecasts, fixed-stage anchors, pending outcome retries, model versions and atomic writes. Confirm outcomes from authoritative results. Distinguish model ranges from calibrated confidence; do not fit weights to a small sample.
-- [ ] **Read-only scope:** no order endpoint, trading-key form, execution callback, live-exit messages or paper-exit simulation. Preserve portfolio tracking and all legacy forecast/archive evidence; do not delete credentials or reset user settings to remove a feature.
+- [ ] **Public read-only scope:** no order endpoint, trading-key form, execution callback, live-exit messages or paper-exit simulation. Preserve portfolio tracking and all legacy forecast/archive evidence; do not delete credentials or reset user settings to remove a feature.
 - [ ] **Efficiency/privacy:** coalesce requests; fetch only missing/expired resources. Preserve original source timestamps, caches, quotas and cooldowns across restarts. Do not reset storage to activate updates. Skip empty interim scans and unchanged cache writes. Full-sized sidebar snapshots must fit the byte budget without silently skipping the entire restart cache. Keep credentials and raw prediction exports out of releases and logs.
 
 ## Verification map
@@ -61,3 +61,14 @@ Use after every logical edit. Check affected rows against the mapped tests; befo
 - [x] Synthetic production-renderer preview: all six forms have help-linked fields; keyboard focus reveals help without changing values; General update check and read-only Portfolio observed, with no overflow at 360px. Updated synthetic screenshots reviewed.
 - [x] Actual background diagnostic reached installed 1.63.0 SIDE_PANEL with native-view identity, one accepted reply, zero rejected/failed replies. Current 15m view was empty and consistent. Temporary check tab closed; no working website navigation or settings writes.
 - [ ] Actual installed 1.64.0 Forecasts/tooltips/update notice require activation. Native access remained environment-blocked; fixtures and preview are not installed-panel evidence. See the versioned report.
+
+
+## 1.65.0 history grouping and edition separation
+
+- [x] Hockey appears once in History, with separate Pace only and Stats + pace model results. Rendered sidebar regression preserves both errors/counts and model identities. No forecast or archive changes.
+- [x] Public source and personal installation are separate; package only reviewed `src/`. Verify private execution modules, local config and exports are excluded from Git/index/ZIP.
+- [x] Preserve installed directory/extension ID and browser storage. Private live exits require a deliberate user enable; no maintenance orders or key/weight changes.
+- [ ] Full tests, packaging/audit and actual installed behavior: record observed and unobserved cases in verification report.
+
+- [x] Final local public package: 507 tests passed; public ZIP/index audit passed, 65 source-matched files. Eleven model/renderer/archive sources unchanged. Personal mocked suite: 110 passed; dormant legacy live state remains gated off. Actual installed UI activation remains unobserved; no public release yet.
+- [x] Clean public indexed-source checkout without either personal directory: locked dependency install, 507 tests through packaging and public ZIP/index audit passed. New release remains local pending installed UI verification.

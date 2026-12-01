@@ -7,7 +7,7 @@ const at=Date.parse('2026-11-25T10:00Z');
 function row(id='one',patch={}){return {game:{id,sport:'tennis',league:'ITF'},snapshots:[{at,modelVersion:'test-1',origin:'background',forecast:{kind:'winner',scope:'completed-match',format:'three',first:.8},inputs:{board:{sets:[0,0]},servicePointSample:0}}],outcome:{state:'verified',scope:'completed-match',winner:0,at:at+3600000},...patch};}
 const data=records=>({schema:1,records});
 test('hockey stat forecasts replay exactly against their prior model and receive a separate first-per-model cohort',()=>{
- const c=vm.createContext({});for(const f of ['sports','hockey-model','prediction-log'])vm.runInContext(fs.readFileSync(new URL(`../extension/${f}.js`,import.meta.url),'utf8'),c);
+ const c=vm.createContext({});for(const f of ['sports','hockey-model','prediction-log'])vm.runInContext(fs.readFileSync(new URL(`../src/${f}.js`,import.meta.url),'utf8'),c);
  const game={id:'h',sport:'hockey',title:'Away at Home',start:new Date(at-1800000).toISOString(),live:true,receivedAt:at,total:2,homeScore:1,awayScore:1,remaining:1800,scoringPrior:{home:3,away:3},hockeyLive:{ok:true,at,source:'NHL',live:true,remaining:1800,homeScore:1,awayScore:1,shots:{home:25,away:15},state:null}};
  const observed=JSON.parse(JSON.stringify(c.MatchdayPredictionLog.capture(game,at))).snapshot;const r={game:{id:'h',sport:'hockey'},snapshots:[{...observed,at:at-1000,modelVersion:'pace-1',forecast:{kind:'total',scope:'regulation',total:observed.forecast.baselineTotal}},observed],outcome:{state:'verified',scope:'regulation',total:5,winner:'home',at:at+3600000}};
  const a=analyze([data([r])]);assert.equal(a.counts.replayMismatches,0);assert.ok(a.firstPerModel.some(r=>r.group==='hockey | hockey-1'));const pair=a.comparisons.find(r=>r.group==='hockey | hockey-1').paired.withoutHockey;assert.equal(pair.live.matches,1);assert.equal(pair.baseline.totals.mae,Math.abs(observed.forecast.baselineTotal-5));
@@ -54,7 +54,7 @@ test('no weight candidate is selected without enough complete forward games, eve
  const report=analyze([data(Array.from({length:12},(_,i)=>row('match-'+i)))],{cutoff:at+7200000});assert.equal(report.comparisons[0].candidate,null);assert.match(report.comparisons[0].tuningStatus,/insufficient/);
 });
 test('neutral tennis replay removes history and live serve evidence while keeping the same score and format',()=>{
- const c=vm.createContext({});vm.runInContext(fs.readFileSync(new URL('../extension/tennis.js',import.meta.url),'utf8'),c);
+ const c=vm.createContext({});vm.runInContext(fs.readFileSync(new URL('../src/tennis.js',import.meta.url),'utf8'),c);
  const b={id:'tennis-replay',sets:[0,0],games:[2,1],points:[30,15],server:0,format:'three',counts:[{won:30,lost:10,points:40,last10:7},{won:15,lost:25,points:20,last10:3}],prior:{serve:[.61,.59]}};
  const p=c.MatchdayTennis.estimate(b).probability,r=row(b.id);r.snapshots[0]={at,origin:'background',modelVersion:'tennis-1',forecast:{kind:'winner',scope:'completed-match',first:p,format:'three'},inputs:{board:b,historicalServe:b.prior.serve,historyUsed:true,servicePointSample:80}};
  let report=analyze([data([r])]);assert.equal(report.counts.replayed,1);assert.equal(report.counts.replayMismatches,0);assert.equal(report.comparisons[0].paired.scoreOnly.live.matches,1);assert.notEqual(report.comparisons[0].paired.scoreOnly.live.probabilities.brier,report.comparisons[0].paired.scoreOnly.baseline.probabilities.brier);

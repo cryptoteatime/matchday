@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';
-const c=vm.createContext({});vm.runInContext(readFileSync(new URL('../extension/forecast.js',import.meta.url),'utf8'),c);const f=c.MatchdayForecast,now=Date.parse('2026-11-24T10:00:00Z');
+const c=vm.createContext({});vm.runInContext(readFileSync(new URL('../src/forecast.js',import.meta.url),'utf8'),c);const f=c.MatchdayForecast,now=Date.parse('2026-11-24T10:00:00Z');
 const history=()=>({ok:true,sources:[{name:'Verified publisher',fetchedAt:now}],teams:[{played:10,averageFor:2,averageAgainst:1,through:'2026-11-20',record:'8–2',surfaceRecord:'4–1',rank:40},{played:10,averageFor:1,averageAgainst:2,through:'2026-11-21',record:'4–6',surfaceRecord:'2–3',rank:200}]});
 test('partial successful history is retried after five minutes without replacing a missing side with invented priors',async()=>{
  const stored={},storage={get:async()=>structuredClone(stored),set:async v=>Object.assign(stored,structuredClone(v))};let time=now,calls=0;

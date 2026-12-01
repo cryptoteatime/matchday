@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';
-const c=vm.createContext({URLSearchParams});for(const name of ['context.js','additional-feeds.js'])vm.runInContext(readFileSync(new URL('../extension/'+name,import.meta.url),'utf8'),c);const api=c.MatchdayAdditionalFeeds;
+const c=vm.createContext({URLSearchParams});for(const name of ['context.js','additional-feeds.js'])vm.runInContext(readFileSync(new URL('../src/'+name,import.meta.url),'utf8'),c);const api=c.MatchdayAdditionalFeeds;
 const now=Date.parse('2026-11-24T22:00Z'),m={title:'NYG Giants at DAL Cowboys',start_date:'2026-11-24T23:00Z',details:{league:'NFL'}},game={game:{id:123,date:{timestamp:Date.parse(m.start_date)/1000}},league:{name:'NFL'},teams:{away:{id:1,name:'New York Giants'},home:{id:2,name:'Dallas Cowboys'}}};
 test('additional match lookup checks both teams, home/away, league, kickoff and uniqueness',()=>{
  assert.ok(api.match(m,'nfl',[game]));assert.equal(api.match(m,'nfl',[game,game]),null);assert.equal(api.match(m,'nfl',[{...game,league:{name:'NCAA'}}]),null);assert.equal(api.match(m,'nfl',[{...game,game:{...game.game,date:{timestamp:Date.parse(m.start_date)/1000+3600}}}]),null);assert.equal(api.match({...m,title:'DAL Cowboys at NYG Giants'},'nfl',[game]),null);

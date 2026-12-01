@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
-const source=readFileSync(new URL('../extension/streams.js',import.meta.url),'utf8');
+const source=readFileSync(new URL('../src/streams.js',import.meta.url),'utf8');
 const load=()=>{const c=vm.createContext({URLSearchParams,AbortSignal});vm.runInContext(source,c);return c.MatchdayStreams;};
 const time=Date.parse('2026-11-23T18:15:00Z');
 const m={title:'Tractor Tabriz vs Al Wasl',start_date:'2026-11-23T16:00:00Z',details:{league:'AFC Champions League'}};
@@ -33,7 +33,7 @@ test('broadcast feed honors a long Retry-After cooldown across restarts',async()
  await run();assert.equal(calls,1);now+=11*60000;await run();assert.equal(calls,1);now+=50*60000;await run();assert.equal(calls,2);
 });
 test('Kalshi stream availability requires explicit matched API evidence and takes precedence over external sites',()=>{
- const c=vm.createContext({URLSearchParams});vm.runInContext(readFileSync(new URL('../extension/streams.js',import.meta.url),'utf8'),c);const a=c.MatchdayStreams;
+ const c=vm.createContext({URLSearchParams});vm.runInContext(readFileSync(new URL('../src/streams.js',import.meta.url),'utf8'),c);const a=c.MatchdayStreams;
  const m={id:'match',start_date:new Date().toISOString()},url='https://kalshi.com/markets/kxbrasileirogame/kxbrasileirogame/kxbrasileirogame-26nov23intvit';
  const g={id:m.id,start:m.start_date,title:'Internacional vs Vitoria',url,live:true,liveTvBroadcast:{source:'LiveTV',path:'/enx/eventinfo/655394559_inter_rs_vitoria_ba/',start:m.start_date}};
  for(const details of [{},{stream:{available:false}},{stream:{available:'true'}},{stream:{event_id:28000}}])assert.equal(a.kalshi(m,{milestone_id:m.id,details}),null);
@@ -51,6 +51,6 @@ test('provider priority is Kalshi, Polymarket, Tim Streams, LiveTV, YouTube, the
  g.league='EPL';assert.equal(a.link(g).label,'LiveTV');
 });
 test('alternatives expose named matched streams and separate schedule links without changing the primary provider or trusting bad URLs',()=>{
- const c=vm.createContext({URL,URLSearchParams,AbortSignal});for(const name of ['watch-catalog.js','streams.js'])vm.runInContext(readFileSync(new URL('../extension/'+name,import.meta.url),'utf8'),c);const s=c.MatchdayStreams,start=new Date().toISOString(),g={title:'Home vs Away',sport:'soccer',league:'EPL',live:true,start,url:'https://kalshi.com/markets/kxgame/kxgame/test',liveTvBroadcast:{source:'LiveTV',path:'/enx/eventinfo/123_game/',start},extraBroadcasts:[{provider:'daddy',url:'https://thedaddy.li/watch.php?id=164',start},{provider:'soda',url:'https://fantasticsoda.com/#/fizz/match/exact',start},{provider:'sportsbite',url:'https://evil.test/watch/game',start}]};
+ const c=vm.createContext({URL,URLSearchParams,AbortSignal});for(const name of ['watch-catalog.js','streams.js'])vm.runInContext(readFileSync(new URL('../src/'+name,import.meta.url),'utf8'),c);const s=c.MatchdayStreams,start=new Date().toISOString(),g={title:'Home vs Away',sport:'soccer',league:'EPL',live:true,start,url:'https://kalshi.com/markets/kxgame/kxgame/test',liveTvBroadcast:{source:'LiveTV',path:'/enx/eventinfo/123_game/',start},extraBroadcasts:[{provider:'daddy',url:'https://thedaddy.li/watch.php?id=164',start},{provider:'soda',url:'https://fantasticsoda.com/#/fizz/match/exact',start},{provider:'sportsbite',url:'https://evil.test/watch/game',start}]};
  assert.equal(s.link(g).label,'LiveTV');const options=s.alternatives(g);assert.deepEqual(Array.from(options.matched,m=>m.label),['LiveTV','DaddyLive','Fantastic Soda']);assert.ok(options.directories.some(d=>d.label==='SportsBite'&&d.url==='https://sportsbite.org/'));assert.ok(options.directories.some(d=>d.label==='StreamCorner'));assert.ok(!options.matched.some(m=>m.url.includes('evil.test')));assert.equal(s.link(g).label,'LiveTV');
 });

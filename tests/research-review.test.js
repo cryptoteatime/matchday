@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
 import {webcrypto} from 'node:crypto';
-const source=n=>fs.readFileSync(new URL('../extension/'+n,import.meta.url),'utf8');
+const source=n=>fs.readFileSync(new URL('../src/'+n,import.meta.url),'utf8');
 const candidate=JSON.parse(fs.readFileSync(new URL('../reports/fifteen-calibration-candidate-1.json',import.meta.url),'utf8'));
 function fixtures(count){const start=Date.parse('2026-11-28T07:00:00Z');return Array.from({length:count},(_,i)=>{const open=start+i*1800000,close=open+900000;return {id:'KXBTC15M-TEST'+i,asset:'BTC',open,close,modelVersion:'asset-distance-2',anchors:Object.fromEntries([60,120,300].map(stage=>{const at=close-stage*1000;return [stage,{at,seconds:stage,yes:.99,sourceAt:at-1000,quoteAt:at,horizon:stage+1}];})),outcome:{at:close+1000,result:'yes',source:'Kalshi confirmed settlement',nativeStatus:'settled'}};});}
 function harness(rows=fixtures(99)){

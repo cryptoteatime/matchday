@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
-const c=vm.createContext({});for(const f of ['soccer-events.js','soccer-model.js','sports.js'])vm.runInContext(readFileSync(new URL('../extension/'+f,import.meta.url),'utf8'),c);
+const c=vm.createContext({});for(const f of ['soccer-events.js','soccer-model.js','sports.js'])vm.runInContext(readFileSync(new URL('../src/'+f,import.meta.url),'utf8'),c);
 const now=Date.parse('2026-11-24T20:30:00Z'),model=c.MatchdaySoccerModel,pace=g=>c.MatchdaySports.scoringPace(g,null,now);
 const game=()=>({sport:'soccer',title:'Home vs Away',live:true,receivedAt:now,total:2,homeScore:1,awayScore:1,elapsedMinutes:60,remaining:1800,scoringPrior:{home:1.5,away:1.5,sources:['Season']}});
 const stats=(home,away,extra={})=>({ok:true,source:'ESPN',at:now,stats:{home,away},...extra});

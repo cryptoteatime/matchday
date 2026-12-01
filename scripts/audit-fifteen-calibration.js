@@ -33,6 +33,6 @@ export function run(previous,next,plan){
 if(process.argv[1]&&fileURLToPath(import.meta.url)===fs.realpathSync(process.argv[1])){
  const [oldPath,newPath,planPath,output]=process.argv.slice(2);if(!output)throw Error('Usage: node scripts/audit-fifteen-calibration.js old.json new.json plan.json output.json');
  const a=fs.readFileSync(oldPath,'utf8'),b=fs.readFileSync(newPath,'utf8'),plan=JSON.parse(fs.readFileSync(planPath,'utf8'));if(hash(a)!==plan.developmentSha256)throw Error('Development file changed');
- const result=run(JSON.parse(a),JSON.parse(b),plan);result.sources={developmentSha256:hash(a),validationSha256:hash(b),developmentExportedAt:JSON.parse(a).exportedAt,validationExportedAt:JSON.parse(b).exportedAt,planSha256:hash(fs.readFileSync(planPath,'utf8')),productionSourceSha256:hash(fs.readFileSync(new URL('../extension/fifteen.js',import.meta.url),'utf8'))};
+ const result=run(JSON.parse(a),JSON.parse(b),plan);result.sources={developmentSha256:hash(a),validationSha256:hash(b),developmentExportedAt:JSON.parse(a).exportedAt,validationExportedAt:JSON.parse(b).exportedAt,planSha256:hash(fs.readFileSync(planPath,'utf8')),productionSourceSha256:hash(fs.readFileSync(new URL('../src/fifteen.js',import.meta.url),'utf8'))};
  fs.writeFileSync(output,JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify({selected:result.selected,diagnostics:result.diagnostics,validation:result.validation},null,2));
 }

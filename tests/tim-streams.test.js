@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';
-const read=n=>readFileSync(new URL('../extension/'+n,import.meta.url),'utf8');
+const read=n=>readFileSync(new URL('../src/'+n,import.meta.url),'utf8');
 function load(){const c=vm.createContext({URLSearchParams,AbortSignal});vm.runInContext(read('tim-streams.js'),c);return c.MatchdayTimStreams;}
 const now=Date.parse('2026-11-23T20:20:00Z'),start='2026-11-23T20:00:00Z';
 const genres=[{id:1,name:'Soccer',sub_categories:[{id:1,name:'Premier League'},{id:6,name:'Major League Soccer'}]},{id:8,name:'American Football',sub_categories:[{id:1,name:'National Football League'},{id:2,name:'NCAA Football'}]},{id:11,name:'Hockey',sub_categories:[{id:1,name:'National Hockey League'}]},{id:7,name:'Basketball'}];

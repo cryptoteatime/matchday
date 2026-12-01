@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
-const ctx=vm.createContext({});for(const n of ['fifteen-research.js','research-math.js'])vm.runInContext(fs.readFileSync(new URL('../extension/'+n,import.meta.url),'utf8'),ctx);
+const ctx=vm.createContext({});for(const n of ['fifteen-research.js','research-math.js'])vm.runInContext(fs.readFileSync(new URL('../src/'+n,import.meta.url),'utf8'),ctx);
 const plan=JSON.parse(JSON.stringify(ctx.MatchdayFifteenResearch.EMA_PLAN)),planKey=ctx.MatchdayFifteenResearch.EMA_PLAN_KEY,finite=Number.isFinite,mean=a=>a.length?a.reduce((sum,v)=>sum+v,0)/a.length:null;
 const stages=[600,300,120,60,30],groups=['aligned','mixed','opposed'],band=p=>p<.7?'50–70':p<.85?'70–85':p<.95?'85–95':'95–100';
 function summary(rows){return {markets:rows.length,windows:new Set(rows.map(r=>r.window)).size,accuracy:mean(rows.map(r=>Number((r.p>=.5?1:0)===r.y))),meanConfidence:mean(rows.map(r=>Math.max(r.p,1-r.p))),brier:mean(rows.map(r=>(r.p-r.y)**2))};}

@@ -1,6 +1,6 @@
 # Forecasting and custom profiles
 
-The defaults are the original models, not newly fitted weights. `extension/forecast-controls.js` defines the bounded settings. Controls alter forecasts only when the user explicitly applies a profile. They never change API keys, feed cadence, source-validation gates or account settings.
+The defaults are the original models, not newly fitted weights. `src/forecast-controls.js` defines the bounded settings. Controls alter forecasts only when the user explicitly applies a profile. They never change API keys, feed cadence, source-validation gates or account settings.
 
 ## Strategies and parameters
 

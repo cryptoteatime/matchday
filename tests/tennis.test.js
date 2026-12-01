@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
-const c=vm.createContext({});vm.runInContext(readFileSync(new URL('../extension/tennis.js',import.meta.url),'utf8'),c);
+const c=vm.createContext({});vm.runInContext(readFileSync(new URL('../src/tennis.js',import.meta.url),'utf8'),c);
 const {board,estimate,gameChance,track,detectFormat}=c.MatchdayTennis;
 const m={id:'test',type:'tennis_tournament_singles',title:'Alpha vs Beta',details:{first_competitor_id:'a',second_competitor_id:'b',tour:'ATP',round:'Round of 16'}};
 const details=(patch={})=>({competitor1_id:'a',competitor2_id:'b',competitor1_overall_score:0,competitor2_overall_score:0,completed_rounds:0,competitor1_round_scores:[{score:0}],competitor2_round_scores:[{score:0}],competitor1_current_round_score:0,competitor2_current_round_score:0,server:'a',competitor1_statistics:{service_points_won:30,service_points_lost:20,points_won:50,points_won_from_last_10:6},competitor2_statistics:{service_points_won:30,service_points_lost:20,points_won:50,points_won_from_last_10:4},...patch});

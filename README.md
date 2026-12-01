@@ -1,4 +1,4 @@
-<p align="center"><img src="extension/icons/icon128.png" alt="Matchday logo" width="80"></p>
+<p align="center"><img src="src/icons/icon128.png" alt="Matchday logo" width="80"></p>
 <h1 align="center">Matchday</h1>
 <p align="center">A focused Kalshi companion for Chrome and Brave.</p>
 <p align="center"><a href="https://github.com/cryptoteatime/matchday/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/cryptoteatime/matchday/actions/workflows/ci.yml/badge.svg"></a> <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-65d9ed"></a> <img alt="Manifest V3" src="https://img.shields.io/badge/extension-Manifest_V3-a991ed"></p>
@@ -28,7 +28,7 @@ This is a visual filter, not an account restriction or hard block. Mobile apps r
 
 Requires **Chrome or Brave 120+** with Chromium's side panel API. Safari and Firefox are not supported. There is no Chrome Web Store listing at this release.
 
-1. Download the extension ZIP from [Releases](https://github.com/cryptoteatime/matchday/releases/latest) and extract it into a permanent folder. Alternatively clone this repository and use `extension/`.
+1. Download the extension ZIP from [Releases](https://github.com/cryptoteatime/matchday/releases/latest) and extract it into a permanent folder. Alternatively clone this repository and use `src/`.
 2. Open `chrome://extensions` or `brave://extensions`.
 3. Enable **Developer mode** → **Load unpacked** → select the folder containing `manifest.json`.
 4. Pin Matchday's **M** icon and click it to open the side panel.
@@ -38,7 +38,7 @@ Requires **Chrome or Brave 120+** with Chromium's side panel API. Safari and Fir
 git clone https://github.com/cryptoteatime/matchday.git
 ```
 
-Loading `extension/` requires no Node installation. Node/npm are development tools only.
+Loading `src/` requires no Node installation. Node/npm are development tools only.
 
 ### Updating
 
@@ -120,7 +120,7 @@ For this unpacked installation, download the release, replace files in the same 
 
 No analytics, telemetry or remote executable code. Preferences, caches and history remain in local extension storage/IndexedDB. Optional sports keys go only to their provider. Kalshi signing keys use non-exportable Web Crypto material in extension-origin IndexedDB. Anyone able to control your browser profile may still access the extension's account capabilities.
 
-Permissions support storage, side panel, alarms, offscreen monitoring, WebSocket handshake authentication and declared provider hosts. Content scripts filter Kalshi and inspect supported watch pages; they cannot read the signing-key vault. See the [permission/storage breakdown](docs/PRIVACY.md) and [manifest](extension/manifest.json).
+Permissions support storage, side panel, alarms, offscreen monitoring, WebSocket handshake authentication and declared provider hosts. Content scripts filter Kalshi and inspect supported watch pages; they cannot read the signing-key vault. See the [permission/storage breakdown](docs/PRIVACY.md) and [manifest](src/manifest.json).
 
 Local bootstrap files, prediction exports, personal captures and build output are excluded from Git. Review staged files and run the public-data audit before sharing a fork.
 

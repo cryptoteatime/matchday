@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';
-const c=vm.createContext({});vm.runInContext(readFileSync(new URL('../extension/markets.js',import.meta.url),'utf8'),c);const {summarize,include}=c.MatchdayMarkets;
+const c=vm.createContext({});vm.runInContext(readFileSync(new URL('../src/markets.js',import.meta.url),'utf8'),c);const {summarize,include}=c.MatchdayMarkets;
 const now=Date.now();
 const event=(ticker,status='active',patch={})=>({event_ticker:ticker,series_ticker:ticker.split('-')[0],title:ticker,markets:[{status,close_time:new Date(now+3600000).toISOString(),...patch}]});
 test('extra-market filtering uses open markets, not winner outcomes or scheduled metadata',()=>{

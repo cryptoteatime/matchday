@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {IDBFactory} from 'fake-indexeddb';
 const start=Date.parse('2026-11-26T01:00Z');
-function setup(){const c=vm.createContext({});for(const n of ['sports','soccer-model','prediction-log','prediction-archive'])vm.runInContext(readFileSync(new URL(`../extension/${n}.js`,import.meta.url),'utf8'),c);return c;}
+function setup(){const c=vm.createContext({});for(const n of ['sports','soccer-model','prediction-log','prediction-archive'])vm.runInContext(readFileSync(new URL(`../src/${n}.js`,import.meta.url),'utf8'),c);return c;}
 const snapshot=(minute,at=start+minute*60000)=>({at,origin:'background',modelVersion:'soccer-1',forecast:{kind:'total',scope:'regulation',total:2.5},inputs:{elapsedMinutes:minute,total:1}});
 const row=(id='one')=>({game:{id,sport:'soccer',start:new Date(start).toISOString()},snapshots:[snapshot(5)]});
 test('archive retains a short power-play scenario even when it is neither a clock anchor nor the latest observation',()=>{

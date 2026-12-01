@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';
-const read=n=>readFileSync(new URL('../extension/'+n,import.meta.url),'utf8');
+const read=n=>readFileSync(new URL('../src/'+n,import.meta.url),'utf8');
 const fixture=readFileSync(new URL('fixtures/livetv-women.html',import.meta.url),'utf8');
 function load(extra={}){const c=vm.createContext({AbortSignal,URLSearchParams,...extra});vm.runInContext(read('livetv.js'),c);return c.MatchdayLiveTV;}
 const indexUrl=url=>/\/enx\/(?:allupcomingsports\/1\/)?$/.test(url);

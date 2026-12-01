@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-const read=f=>fs.readFileSync(new URL('../extension/'+f,import.meta.url),'utf8');
+const read=f=>fs.readFileSync(new URL('../src/'+f,import.meta.url),'utf8');
 const fixtures=JSON.parse(fs.readFileSync(new URL('fixtures/prediction-finals.json',import.meta.url),'utf8'));
 const initial=Date.parse('2026-11-25T08:00:00Z');
 function setup(){const c=vm.createContext({});for(const f of ['soccer-events.js','sports.js','soccer-model.js','prediction-log.js'])vm.runInContext(read(f),c);return c.MatchdayPredictionLog;}

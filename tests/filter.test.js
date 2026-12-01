@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 
-const source = name => readFileSync(new URL(`../extension/${name}`, import.meta.url), 'utf8');
+const source = name => readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8');
 function page(html, path = '/category/sports/all-sports') {
   const dom = new JSDOM(`<!doctype html><html><body>${html}</body></html>`, { url: 'https://kalshi.com' + path, runScripts: 'outside-only' });
   dom.window.eval(source('settings.js'));

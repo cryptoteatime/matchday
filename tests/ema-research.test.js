@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import fs from 'node:fs';
 import {IDBFactory} from 'fake-indexeddb';
 import {reviewEma} from '../scripts/review-ema-filter.js';
-const source=n=>fs.readFileSync(new URL('../extension/'+n,import.meta.url),'utf8'),plain=x=>JSON.parse(JSON.stringify(x));
+const source=n=>fs.readFileSync(new URL('../src/'+n,import.meta.url),'utf8'),plain=x=>JSON.parse(JSON.stringify(x));
 function setup(){const c=vm.createContext({fetch:()=>assert.fail('EMA research cannot fetch')});for(const n of ['fifteen.js','fifteen-indicators.js','fifteen-research.js','fifteen-view.js','fifteen-history.js'])vm.runInContext(source(n),c);return c;}
 const at=Date.parse('2026-11-30T22:10:00Z'),m={id:'KXBTC15M-ROUND-00',event:'KXBTC15M-ROUND',asset:'BTC',open:at-600000,close:at+300000,method:'close',comparison:'greater_or_equal',digits:2,strike:100,quoteAt:at,yesAsk:.9,noAsk:.11};
 function chart(fn=()=>102){const points=Array.from({length:1801},(_,i)=>[at-(1800-i)*1000,fn(i-1800)]);return {event:m.event,method:m.method,receivedAt:at,points};}

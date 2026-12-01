@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';
-const read=n=>readFileSync(new URL('../extension/'+n+'.js',import.meta.url),'utf8'),fixture=JSON.parse(readFileSync(new URL('fixtures/nhl-gamecenter-2026020386.json',import.meta.url),'utf8'));
+const read=n=>readFileSync(new URL('../src/'+n+'.js',import.meta.url),'utf8'),fixture=JSON.parse(readFileSync(new URL('fixtures/nhl-gamecenter-2026020386.json',import.meta.url),'utf8'));
 const now=Date.parse('2026-11-26T01:00Z'),m={id:'hockey',type:'hockey_game',title:'Winnipeg at Boston',start_date:'2026-11-26T00:00Z',details:{league:'NHL'}};
 function setup(){const c=vm.createContext({URLSearchParams,AbortSignal});for(const n of ['sports','context','hockey-model','hockey-feed','prediction-log'])vm.runInContext(read(n),c);return c;}
 const game=()=>({id:'hockey',sport:'hockey',live:true,title:m.title,start:m.start_date,homeScore:1,awayScore:1,total:2,remaining:1800,receivedAt:now,scoringPrior:{home:3,away:3}});

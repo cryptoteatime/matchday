@@ -1,5 +1,5 @@
 import {test} from'node:test';import assert from'node:assert/strict';import vm from'node:vm';import{readFileSync}from'node:fs';import{JSDOM}from'jsdom';
-const read=n=>readFileSync(new URL('../extension/'+n,import.meta.url),'utf8'),fixture=n=>readFileSync(new URL('fixtures/'+n,import.meta.url),'utf8'),now=Date.parse('2026-11-24T18:00:00Z');
+const read=n=>readFileSync(new URL('../src/'+n,import.meta.url),'utf8'),fixture=n=>readFileSync(new URL('fixtures/'+n,import.meta.url),'utf8'),now=Date.parse('2026-11-24T18:00:00Z');
 function setup(){const c=vm.createContext({URL,URLSearchParams,AbortSignal,atob,TextDecoder});for(const f of ['livetv.js','tim-streams.js','watch-catalog.js','watch-pages.js','streams.js'])vm.runInContext(read(f),c);return c;}
 const g={id:'game',title:'Bodoe/Glimt vs LASK',league:'Champions League',sport:'soccer',start:'2026-11-24T17:45:00Z',live:true};
 test('recorded DaddyLive and Streamic schedules match Bodo variants, reject basketball and retain only public listing metadata',()=>{

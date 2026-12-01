@@ -5,11 +5,11 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
-const tennisSource=fs.readFileSync(path.join(root,'extension/tennis.js'),'utf8');
+const tennisSource=fs.readFileSync(path.join(root,'src/tennis.js'),'utf8');
 const context=vm.createContext({});vm.runInContext(tennisSource,context);
-vm.runInContext(fs.readFileSync(path.join(root,'extension/prediction-log.js'),'utf8'),context);
-vm.runInContext(fs.readFileSync(path.join(root,'extension/sports.js'),'utf8'),context);
-vm.runInContext(fs.readFileSync(path.join(root,'extension/hockey-model.js'),'utf8'),context);
+vm.runInContext(fs.readFileSync(path.join(root,'src/prediction-log.js'),'utf8'),context);
+vm.runInContext(fs.readFileSync(path.join(root,'src/sports.js'),'utf8'),context);
+vm.runInContext(fs.readFileSync(path.join(root,'src/hockey-model.js'),'utf8'),context);
 const tennis=context.MatchdayTennis;
 const finite=n=>typeof n==='number'&&Number.isFinite(n);
 const mean=values=>values.length?values.reduce((a,b)=>a+b,0)/values.length:null;

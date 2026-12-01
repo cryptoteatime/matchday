@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';import {generateKeyPairSync,verify,constants,webcrypto} from 'node:crypto';
-const source=readFileSync(new URL('../extension/portfolio.js',import.meta.url),'utf8');
+const source=readFileSync(new URL('../src/portfolio.js',import.meta.url),'utf8');
 const rsa=generateKeyPairSync('rsa',{modulusLength:2048}),ed=generateKeyPairSync('ed25519');
 const id='11111111-1111-4111-8111-111111111111';
 function load(){const c=vm.createContext({URL,URLSearchParams,AbortSignal,TextEncoder,Uint8Array,btoa,atob,crypto:webcrypto});vm.runInContext(source,c);return c.MatchdayPortfolio;}

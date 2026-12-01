@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
-const source=n=>readFileSync(new URL('../extension/'+n,import.meta.url),'utf8');
+const source=n=>readFileSync(new URL('../src/'+n,import.meta.url),'utf8');
 function context(){const c=vm.createContext({URL,URLSearchParams,AbortSignal,Date,setTimeout,clearTimeout});for(const f of ['fifteen.js','fifteen-stream.js','fifteen-indicators.js','fifteen-view.js'])vm.runInContext(source(f),c);return c;}
 const at=Date.parse('2026-11-28T04:14:00Z');
 function native(){return {ticker:'KXBTC15M-26NOV272315-15',event_ticker:'KXBTC15M-26NOV272315',market_type:'binary',status:'active',open_time:new Date(at-840000).toISOString(),close_time:new Date(at+60000).toISOString(),floor_strike:100,strike_type:'greater_or_equal',custom_strike:{round_digits:'2'},rules_primary:'CF Benchmarks simple average of sixty seconds of 60 RTI prices',yes_ask_dollars:'.94',no_ask_dollars:'.07',title:'BTC'};}

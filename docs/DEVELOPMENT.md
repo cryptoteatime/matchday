@@ -1,6 +1,6 @@
 # Development
 
-Use Node.js 24.15+ and `npm ci`. There is no transpilation step; `extension/` is directly loadable. Production has no npm runtime dependencies. Packaging and public auditing require `zip` and `unzip` on PATH (as on macOS/Linux).
+Use Node.js 24.15+ and `npm ci`. There is no transpilation step; `src/` is directly loadable. Production has no npm runtime dependencies. Packaging and public auditing require `zip` and `unzip` on PATH (as on macOS/Linux).
 
 ## Architecture
 
@@ -43,3 +43,5 @@ Follow [CHECKLIST.md](../CHECKLIST.md) after a logical edit. Record exact curren
 CI performs a clean dependency install, tests, packaging and public audit with no account/provider secrets. The workflow uses read-only repository permissions and uploads only the extension ZIP. Publishing a release is a separate maintainer action.
 
 For a release: update manifest/package version and lockfile, finish the report, run checks, inspect all tracked/staged assets, build the ZIP, verify a clean checkout, then tag and attach the ZIP. Keep credentials/exports out of the ZIP, commit, release notes and screenshots. Public research plan files are definitions only; private observations/results stay local.
+
+Public source lives in `src/`. The ignored `extension/` directory is an existing personal installation and is never a packaging input. Packaging and previews read only `src/`; do not copy installed files into public source. Private overlays and personal build tools belong outside the public tree.

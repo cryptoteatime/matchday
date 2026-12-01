@@ -39,7 +39,7 @@ There is no project analytics collector, ad tracker, telemetry endpoint or remot
 | Kalshi content-script matches | Hide configured sports and inspect supported rendered holdings evidence |
 | ATP/supported watch-page matches | Inspect available match listings/stream links |
 
-The [manifest](../extension/manifest.json) is the exact host/match list. Permissions are broader than just the current game because the extension supports multiple sports and optional providers. No new permissions were added for forecast settings or the public release.
+The [manifest](../src/manifest.json) is the exact host/match list. Permissions are broader than just the current game because the extension supports multiple sports and optional providers. No new permissions were added for forecast settings or the public release.
 
 ## Read-only boundary
 

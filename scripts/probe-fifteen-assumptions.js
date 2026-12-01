@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {conditionalAverageWindow} from './lib/average-window-shadow.js';
-const context=vm.createContext({});vm.runInContext(fs.readFileSync(new URL('../extension/fifteen.js',import.meta.url),'utf8'),context);
+const context=vm.createContext({});vm.runInContext(fs.readFileSync(new URL('../src/fifteen.js',import.meta.url),'utf8'),context);
 const at=Date.parse('2026-11-28T06:00:00Z'),horizon=30;
 const raw=t=>t<=-20?100.2+.001*Math.sin(t/7):99.8;
 const averaged=t=>Array.from({length:60},(_,i)=>raw(t-i-1)).reduce((a,b)=>a+b,0)/60;

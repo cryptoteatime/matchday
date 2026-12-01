@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
 import {IDBFactory} from 'fake-indexeddb';
-const source=n=>fs.readFileSync(new URL('../extension/'+n,import.meta.url),'utf8');
+const source=n=>fs.readFileSync(new URL('../src/'+n,import.meta.url),'utf8');
 const at=Date.parse('2026-11-30T06:10:00Z');
 function setup(){const c=vm.createContext({AbortSignal,URL,URLSearchParams,setTimeout,fetch:()=>assert.fail('recorder cannot fetch')});for(const file of ['fifteen-indicators.js','fifteen-research.js','fifteen.js','fifteen-history.js'])vm.runInContext(source(file),c);return c;}
 const market=(over={})=>({id:'KXBTC15M-26NOV300115-00',event:'KXBTC15M-26NOV300115',asset:'BTC',open:at-600000,close:at+300000,method:'close',comparison:'greater_or_equal',digits:2,strike:100,quoteAt:at,yesAsk:.9,noAsk:.11,yesBid:.89,noBid:.1,...over});

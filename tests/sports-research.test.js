@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import {webcrypto} from 'node:crypto';
 import {reviewSports} from '../scripts/review-sports-comparisons.js';
-const source=n=>fs.readFileSync(new URL('../extension/'+n,import.meta.url),'utf8');
+const source=n=>fs.readFileSync(new URL('../src/'+n,import.meta.url),'utf8');
 function modules(){const c=vm.createContext({crypto:webcrypto,TextEncoder,fetch:()=>assert.fail('research must not fetch')});for(const n of ['prediction-log.js','sports-research-plan.js','sports-research.js'])vm.runInContext(source(n),c);return c;}
 const c=modules(),math=c.MatchdaySportsResearch,plan=JSON.parse(JSON.stringify(c.MatchdaySportsResearchPlan));
 const base=Date.parse('2026-12-01T15:00Z'),clock=Date.parse('2027-06-01T00:00Z');

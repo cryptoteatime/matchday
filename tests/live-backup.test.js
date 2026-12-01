@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';
-const read=n=>readFileSync(new URL('../extension/'+n,import.meta.url),'utf8');
+const read=n=>readFileSync(new URL('../src/'+n,import.meta.url),'utf8');
 const time=Date.parse('2026-11-23T17:00:00Z');
 const milestone={id:'match',type:'soccer_tournament_multi_leg',title:'Al Ain vs Esteghlal',start_date:'2026-11-23T16:00:00Z',details:{league:'AFC Champions League',main_game_event_ticker:'KXAFCCLGAME-TEST'}};
 function event({homeScore='1',awayScore='0',clock="50'",period=2,state='in',completed=false,id='123',date=milestone.start_date}={}){return {id,date,competitions:[{status:{displayClock:clock,period,type:{state,completed,name:state==='post'?'STATUS_FULL_TIME':'STATUS_IN_PROGRESS',description:'In Progress',detail:clock}},competitors:[{homeAway:'away',score:awayScore,team:{id:'22',location:'Esteghlal FC',displayName:'Esteghlal FC'}},{homeAway:'home',score:homeScore,team:{id:'11',location:'Al Ain',displayName:'Al Ain'}}]}]};}

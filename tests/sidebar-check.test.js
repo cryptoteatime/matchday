@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {webcrypto} from 'node:crypto';
 import vm from 'node:vm';
 import {JSDOM} from 'jsdom';
-const read=n=>readFileSync(new URL('../extension/'+n,import.meta.url),'utf8'),tick=()=>new Promise(r=>setTimeout(r,25)),plain=x=>JSON.parse(JSON.stringify(x));
+const read=n=>readFileSync(new URL('../src/'+n,import.meta.url),'utf8'),tick=()=>new Promise(r=>setTimeout(r,25)),plain=x=>JSON.parse(JSON.stringify(x));
 function api(){const c=vm.createContext({console,Date,setTimeout,clearTimeout,crypto:webcrypto});vm.runInContext(read('sidebar-check.js'),c);return c.MatchdaySidebarCheck;}
 test('Forecasts inspection exposes only structural facts, never weights, API inputs or control actions',async t=>{
  const dom=new JSDOM(read('sidebar.html'),{url:'chrome-extension://test/sidebar.html',runScripts:'outside-only'});t.after(()=>dom.window.close());const w=dom.window;w.eval(read('sidebar-check.js'));let listener;const reports=[],at=Date.now();

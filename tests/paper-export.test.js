@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-const source=fs.readFileSync(new URL('../extension/paper-export.js',import.meta.url),'utf8');
+const source=fs.readFileSync(new URL('../src/paper-export.js',import.meta.url),'utf8');
 function api(){const c=vm.createContext({});vm.runInContext(source,c);return c.MatchdayPaperExport;}
 const event=()=>({listeners:[],addListener(fn){this.listeners.push(fn);},fire(value){for(const fn of this.listeners)fn(value);}});
 function wire(sender={id:'test',url:'chrome-extension://test/sidebar.html'}){

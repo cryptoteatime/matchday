@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import fs from 'node:fs';import {JSDOM} from 'jsdom';
-const read=n=>fs.readFileSync(new URL('../extension/'+n,import.meta.url),'utf8');
+const read=n=>fs.readFileSync(new URL('../src/'+n,import.meta.url),'utf8');
 const path='/en/atp-challenger-tour/challenger-tv/challenger-tv-search-results/2026-3019-ms019-hersonissos-4-andres-martin-vs-radu-mihai-papoe/2026/3019/all',raw={path,week:'22-29 Nov 2026'},m={type:'tennis_tournament_singles',title:'Martin vs Papoe',start_date:'2026-11-24T08:00:00Z',details:{tour:'ATP Challenger',tournament_name:'ATP Challenger Hersonissos'}};
 function load(){const c=vm.createContext({URL,URLSearchParams});vm.runInContext(read('atp-streams.js'),c);vm.runInContext(read('streams.js'),c);return c;}
 test('official ATP links require exact host, path identity, matching players, Challenger tournament and broadcast week',()=>{

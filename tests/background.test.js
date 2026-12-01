@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
-const source = name => readFileSync(new URL('../extension/' + name, import.meta.url), 'utf8');
+const source = name => readFileSync(new URL('../src/' + name, import.meta.url), 'utf8');
 test('7 PM hockey games remain in outgoing scores at 7:03 pregame, advance on real live status and retire only on final',async()=>{
  let listener,status='scheduled',clock=Date.parse('2026-12-01T00:03:00Z');const m={id:'pregame-nhl',type:'hockey_match',title:'Columbus at Pittsburgh',start_date:'2026-12-01T00:00:00Z',details:{league:'NHL',status:'scheduled',main_game_event_ticker:'KXNHLGAME-PREGAME'},related_event_tickers:['KXNHLTOTAL-PREGAME']},store={matchdayPreferences:{marketMode:'all',showUpcoming:true,liveBackup:false}};
  const c=vm.createContext({URL,URLSearchParams,AbortSignal,Date:class extends Date{static now(){return clock;}},console,setTimeout,fetch:async url=>{

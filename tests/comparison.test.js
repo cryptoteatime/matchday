@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';
-function setup(){const c=vm.createContext({});for(const n of ['sports','context','soccer-events','hockey-model','comparison'])vm.runInContext(readFileSync(new URL(`../extension/${n}.js`,import.meta.url),'utf8'),c);return c;}
+function setup(){const c=vm.createContext({});for(const n of ['sports','context','soccer-events','hockey-model','comparison'])vm.runInContext(readFileSync(new URL(`../src/${n}.js`,import.meta.url),'utf8'),c);return c;}
 const now=Date.now(),start=new Date(now-3600000).toISOString(),m={title:'Away at Home',start_date:start,details:{league:'NHL'}};
 test('every approved sport keeps current match facts when all history sources fail, without inventing records or zero averages',()=>{
  const a=setup().MatchdayComparison;

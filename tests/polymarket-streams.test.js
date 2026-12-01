@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';
-const read=n=>readFileSync(new URL('../extension/'+n,import.meta.url),'utf8');
+const read=n=>readFileSync(new URL('../src/'+n,import.meta.url),'utf8');
 const load=()=>{const c=vm.createContext({URLSearchParams,AbortSignal});vm.runInContext(read('polymarket-streams.js'),c);return c.MatchdayPolymarketStreams;};
 const now=Date.parse('2026-11-23T19:00:00Z'),start='2026-11-23T18:00:00Z';
 const game={sport:'soccer',title:'Hammarby vs Goteborg',league:'Allsvenskan',live:true,start};

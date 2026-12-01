@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';
-const read=n=>readFileSync(new URL('../extension/'+n,import.meta.url),'utf8');
+const read=n=>readFileSync(new URL('../src/'+n,import.meta.url),'utf8');
 const c=vm.createContext({});for(const f of ['context.js','soccer-events.js'])vm.runInContext(read(f),c);const api=c.MatchdaySoccerEvents;
 const m={title:'Bodoe/Glimt vs LASK',start_date:'2026-11-24T17:45:00Z'},matched={p:{league:'uefa.champions',start:Date.parse(m.start_date)},event:{id:'123'},home:{team:{id:'2980',displayName:'Bodo/Glimt'}},away:{team:{id:'4411',displayName:'LASK Linz'}}};
 const event=(id,type,minute,period=2,team={id:'4411'})=>({id,type:{type},period:{number:period},clock:{displayValue:minute},team,participants:[{athlete:{displayName:'Player <One>'}}]});

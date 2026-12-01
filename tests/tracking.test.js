@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';import {JSDOM} from 'jsdom';
-const c=vm.createContext({URL});vm.runInContext(readFileSync(new URL('../extension/tracking.js',import.meta.url),'utf8'),c);const {readPositions,confirmedFinished}=c.MatchdayTracking;
+const c=vm.createContext({URL});vm.runInContext(readFileSync(new URL('../src/tracking.js',import.meta.url),'utf8'),c);const {readPositions,confirmedFinished}=c.MatchdayTracking;
 test('only explicit nonzero holdings on the selected Positions view are observed',()=>{
   const dom=new JSDOM('<main><button role="tab" aria-selected="true">Positions</button><table><thead><tr><th>Market↑</th><th>↑Contracts</th><th>Cost</th></tr></thead><tbody><tr><td><a href="/markets/kxnfltotal/kxnfltotal-TEST">No · Total</a></td><td>100</td><td>$88</td></tr><tr><td><a href="/markets/kxnhltotal/kxnhltotal-EMPTY">No</a></td><td>0</td><td>$0</td></tr></tbody></table></main>');
   assert.deepEqual(Array.from(readPositions(dom.window.document,'https://kalshi.com/portfolio')),['KXNFLTOTAL-TEST']);
@@ -25,7 +25,7 @@ test('the observer ignores market visits and stale SPA holdings, then accepts co
  const dom=new JSDOM('<main><button>1 position</button><span>100 No</span><button data-testid="price-pill">Sell 89¢</button></main>',{url:'https://kalshi.com/markets/kxnflgame/kxnflgame-FIRST',runScripts:'outside-only'});t.after(()=>dom.window.close());
  const w=dom.window,messages=[];let heartbeat;const schedule=w.setTimeout.bind(w);w.setTimeout=fn=>schedule(fn,0);w.setInterval=fn=>{heartbeat=fn;return 1;};
  w.chrome={runtime:{sendMessage:async message=>{messages.push(message);return {ok:true};}}};
- for(const file of ['tracking.js','position-watch.js'])w.eval(readFileSync(new URL('../extension/'+file,import.meta.url),'utf8'));
+ for(const file of ['tracking.js','position-watch.js'])w.eval(readFileSync(new URL('../src/'+file,import.meta.url),'utf8'));
  const tick=()=>new Promise(resolve=>setTimeout(resolve,20));await tick();assert.equal(messages.length,0);
  w.history.pushState({},'','/markets/kxslgreecetotal/kxslgreecetotal-SECOND');heartbeat();await tick();assert.equal(messages.length,0);
  w.document.querySelector('main').innerHTML='<h1>New game</h1><button>1 position</button><span>100 No</span><button data-testid="price-pill">Sell 89¢</button>';await tick();assert.equal(messages.length,0);
@@ -55,7 +55,7 @@ test('the observer waits for a stable complete portfolio, sends empty snapshots 
  const dom=new JSDOM(portfolio([[['KXTOTAL-ONE',100]]]),{url:'https://kalshi.com/portfolio',runScripts:'outside-only'});t.after(()=>dom.window.close());const w=dom.window,messages=[];let heartbeat,now=Date.now();
  const nativeTimeout=w.setTimeout.bind(w);w.setTimeout=fn=>nativeTimeout(fn,0);w.setInterval=fn=>{heartbeat=fn;return 1;};w.Date.now=()=>now;
  w.chrome={runtime:{sendMessage:async m=>{messages.push(m);return {ok:true};}}};
- for(const file of ['tracking.js','position-watch.js'])w.eval(readFileSync(new URL('../extension/'+file,import.meta.url),'utf8'));
+ for(const file of ['tracking.js','position-watch.js'])w.eval(readFileSync(new URL('../src/'+file,import.meta.url),'utf8'));
  const tick=()=>new Promise(resolve=>setTimeout(resolve,20));await tick();assert.equal(messages.at(-1).complete,false);now+=4000;heartbeat();await tick();assert.equal(messages.at(-1).complete,true);
  w.document.querySelector('main').outerHTML=portfolio([]);await tick();const prior=messages.length;now+=4000;heartbeat();await tick();assert.equal(messages.length,prior+1);assert.equal(messages.at(-1).complete,true);assert.equal(messages.at(-1).eventTickers.length,0);
  const last=messages.length;w.document.querySelector('input').value='filtered';w.document.querySelector('input').dispatchEvent(new w.Event('input',{bubbles:true}));now+=4000;heartbeat();await tick();assert.equal(messages.length,last);

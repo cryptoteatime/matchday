@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
-const source=n=>readFileSync(new URL('../extension/'+n,import.meta.url),'utf8'),copy=v=>JSON.parse(JSON.stringify(v));
+const source=n=>readFileSync(new URL('../src/'+n,import.meta.url),'utf8'),copy=v=>JSON.parse(JSON.stringify(v));
 function setup(){const c=vm.createContext({Date});for(const n of ['fifteen.js','fifteen-indicators.js','fifteen-view.js','fifteen-wire.js'])vm.runInContext(source(n),c);return c;}
 const start=Date.parse('2026-11-30T15:05:00Z');
 function board(step=0){const at=start+step*1000;return {checkedAt:at,streaming:true,markets:3,nextClose:start+300000,partial:false,rows:['BTC','WTI','ETH'].map((asset,i)=>{const market={id:`KX${asset}15M-R-00`,event:`KX${asset}15M-R`,series:`KX${asset}15M`,asset,title:asset,open:start-600000,close:start+300000,strike:100,comparison:'greater_or_equal',method:i===1?'close':'average60',digits:2,quoteAt:at,yesAsk:.7+(step%2)*.01,noAsk:.31,yesBid:.69,noBid:.3,url:'https://kalshi.com/markets/test'};return {market,chart:{event:market.event,method:market.method,kind:i===1?'commodity':'crypto',source:i===1?'Kalshi asset chart':'Kalshi live CF average',receivedAt:at,historyWindow:3600000,points:Array.from({length:1801},(_,j)=>[at-(1800-j)*1000,102+.35*Math.sin((j+step)/27)+.15*Math.sin((j+step)/7)]),historyPoints:Array.from({length:240},(_,j)=>[at-(239-j)*15000,102+.2*Math.sin(j/15)]),historyGaps:[]}};})};}

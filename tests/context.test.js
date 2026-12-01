@@ -2,9 +2,9 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
-const code=readFileSync(new URL('../extension/context.js',import.meta.url),'utf8');
+const code=readFileSync(new URL('../src/context.js',import.meta.url),'utf8');
 function setup(handler,store={},time=Date.parse('2026-11-23T18:00:00Z')) {
-  const c=vm.createContext({AbortSignal,Intl,URLSearchParams,console});vm.runInContext(code,c);vm.runInContext(readFileSync(new URL('../extension/soccer-events.js',import.meta.url),'utf8'),c);const calls=[];
+  const c=vm.createContext({AbortSignal,Intl,URLSearchParams,console});vm.runInContext(code,c);vm.runInContext(readFileSync(new URL('../src/soccer-events.js',import.meta.url),'utf8'),c);const calls=[];
   const storage={get:async()=>structuredClone(store),set:async v=>Object.assign(store,structuredClone(v))};
   const fetch=async(url,options)=>{calls.push({url,options});return handler(url,options);};
   return {api:c.MatchdayContext,engine:c.MatchdayContext.create({fetch,storage,now:()=>time}),store,calls,advance:ms=>time+=ms,restart:()=>c.MatchdayContext.create({fetch,storage,now:()=>time})};

@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-const read=n=>fs.readFileSync(new URL('../extension/'+n,import.meta.url),'utf8'),fixture=n=>fs.readFileSync(new URL('fixtures/tennis-'+n+'.html',import.meta.url),'utf8');
+const read=n=>fs.readFileSync(new URL('../src/'+n,import.meta.url),'utf8'),fixture=n=>fs.readFileSync(new URL('fixtures/tennis-'+n+'.html',import.meta.url),'utf8');
 const m={id:'noguchi-jones',type:'tennis_tournament_singles',title:'Noguchi vs Jones',start_date:'2026-11-24T05:45:00Z',details:{gender:'men',tour:'ATP Challenger',tournament_name:'ATP Challenger Yokohama'}};
 const index='<a href="/match-detail/?id=3385228">Noguchi R. - Jones M.</a>';
 function setup(){const c=vm.createContext({URLSearchParams,AbortSignal,Intl});for(const f of ['tennis-context.js','context.js'])vm.runInContext(read(f),c);return c;}

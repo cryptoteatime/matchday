@@ -27,3 +27,8 @@ dist/
 !/docs/screenshots/fifteen.jpg
 !/docs/screenshots/forecasts.jpg
 !/docs/screenshots/forecast-help.jpg
+
+# Installed personal build and private overlays never enter the public source.
+/extension/
+/.private/
+!/reports/verification-1.65.0.md

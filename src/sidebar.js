@@ -95,6 +95,17 @@
   const eventViews=new Map(),openEvents=new Set(),eventFlights=new Set(),eventAttempts=new Map(),eventQueue=new Set();
   let eventScrollTimer;
   const recordedViews=new Map();
+  function predictionMetrics(metrics){
+    const groups=new Map();
+    for(const row of metrics||[]){if(!(row.totalMatches>0))continue;if(!groups.has(row.sport))groups.set(row.sport,[]);groups.get(row.sport).push(row);}
+    return [...groups].map(([sport,rows])=>{
+      const label=escape(SPORTS.find(s=>s.id===sport)?.label||sport),unit=sport==='soccer'||sport==='hockey'?'goals':'pts';
+      const metric=r=>`<strong>${Number(r.totalMAE).toFixed(1)} ${unit}</strong><small>${r.totalMatches} ${r.totalMatches===1?'match':'matches'} · avg. total error</small>`;
+      if(rows.length===1)return `<div class="prediction-metric"><span>${label}</span>${metric(rows[0])}</div>`;
+      const model=r=>{const v=r.modelVersion||'Unknown model',base=v.startsWith('pace-')?'Pace only':/^(?:hockey|soccer)-/.test(v)?'Stats + pace':v;return base+(v.includes('-custom-')?' · custom':'');};
+      return `<section class="prediction-sport"><h3>${label}</h3>${rows.map(r=>`<div class="prediction-metric" title="${escape(r.modelVersion||'Unknown model')}"><span>${escape(model(r))}</span>${metric(r)}</div>`).join('')}</section>`;
+    }).join('');
+  }
   async function predictionReport(check=false,download=false){
     $('prediction-check').disabled=true;$('prediction-export').disabled=true;
     try{
@@ -102,7 +113,7 @@
       if(!response?.ok||!response.data)throw Error(response?.message||'Couldn’t read prediction history.');
       const data=download?{...response.data.summary,archive:response.data.archive||response.data.summary.archive,sportsComparisons:response.data.sportsComparisons}:response.data;
       $('prediction-status').textContent=data.error||`Recording locally · ${data.games} games · ${data.snapshots} samples · ${data.verified} results matched${data.archive?` · ${data.archive.games} archived`:""}${Object.values(data.sportsComparisons?.protocols||{}).some(s=>s.status==='ready')?` · ${Object.values(data.sportsComparisons.protocols).filter(s=>s.status==='ready').map(s=>SPORTS.find(p=>p.id===s.sport)?.label||s.sport).join(', ')} comparison ready`:data.sportsComparisons?.error?' · comparison unavailable':''}`;
-      $('prediction-results').innerHTML=(data.metrics||[]).filter(r=>r.totalMatches>0).map(r=>`<div class="prediction-metric"><span>${escape(SPORTS.find(s=>s.id===r.sport)?.label||r.sport)}</span><strong>${Number(r.totalMAE).toFixed(1)} ${r.sport==='soccer'||r.sport==='hockey'?'goals':'pts'}</strong><small>${r.totalMatches} matches · avg. total error</small></div>`).join('')+(data.verified?'<p class="context-through" title="Uses each match’s first saved forecast; observation times vary. These results do not establish calibrated win probabilities.">First saved forecasts · early results</p>':'<p class="context-through">Accuracy will appear as final scores are verified.</p>')+((data.trimmedGames||data.trimmedSnapshots)?'<p class="context-through">Older history trimmed. Export to keep a longer record.</p>':'');
+      $('prediction-results').innerHTML=predictionMetrics(data.metrics)+(data.verified?'<p class="context-through" title="Uses each match’s first saved forecast; observation times vary. These results do not establish calibrated win probabilities.">First saved forecasts · early results</p>':'<p class="context-through">Accuracy will appear as final scores are verified.</p>')+((data.trimmedGames||data.trimmedSnapshots)?'<p class="context-through">Older history trimmed. Export to keep a longer record.</p>':'');
       if(download){const blob=new Blob([JSON.stringify(response.data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`matchday-predictions-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
     }catch(e){$('prediction-status').textContent=e.message||'Couldn’t read prediction history.';}
     finally{$('prediction-check').disabled=false;$('prediction-export').disabled=false;}

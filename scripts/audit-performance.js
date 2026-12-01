@@ -8,7 +8,7 @@ import {IDBFactory} from 'fake-indexeddb';
 
 const [exportPath,outputPath]=process.argv.slice(2);
 if(!exportPath||!outputPath)throw Error('Usage: node --expose-gc scripts/audit-performance.js PRIVATE_EXPORT.json AGGREGATE_REPORT.json');
-const source=n=>readFileSync(new URL('../extension/'+n,import.meta.url),'utf8');
+const source=n=>readFileSync(new URL('../src/'+n,import.meta.url),'utf8');
 const round=n=>Math.round(n*100)/100;
 const stats=a=>{const s=[...a].sort((x,y)=>x-y);return {samples:s.length,medianMs:round(s[Math.floor(s.length/2)]),p95Ms:round(s[Math.min(s.length-1,Math.ceil(s.length*.95)-1)]),maxMs:round(s.at(-1))};};
 const timed=(fn,n=20)=>{const times=[];for(let i=0;i<n;i++){const start=performance.now();fn();times.push(performance.now()-start);}return stats(times);};

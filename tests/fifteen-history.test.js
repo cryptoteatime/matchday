@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';import {IDBFactory,IDBObjectStore} from 'fake-indexeddb';
-const source=n=>readFileSync(new URL('../extension/'+n,import.meta.url),'utf8');
+const source=n=>readFileSync(new URL('../src/'+n,import.meta.url),'utf8');
 function harness(){let clock=Date.parse('2026-11-27T18:03:00Z'),prob=.95;const records=new Map(),settings={},c=vm.createContext({});vm.runInContext(source('fifteen-history.js'),c);c.MatchdayFifteen={estimate:(m,chart)=>chart?.bad?{ok:false,reason:'Asset data delayed'}:{ok:true,yes:prob,at:clock,version:'test-1',horizon:(m.close-clock)/1000,value:102,sigma:1}};
  const store={update:async(ids,fn)=>{const rows=fn(ids.map(id=>structuredClone(records.get(id))));rows.forEach(r=>records.set(r.id,structuredClone(r)));return rows;},records:async()=>[...records.values()].map(r=>structuredClone(r)),prune:async()=>{}};
  const m={id:'KXBTC15M-ROUND-00',asset:'BTC',event:'KXBTC15M-ROUND',open:clock-180000,close:clock+720000,strike:100,quoteAt:clock,yesBid:.94,noBid:.94,yesBidSize:100,noBidSize:100};let p={ticker:m.id,side:'yes',quantity:10,cost:8};

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 const context = vm.createContext({});
-vm.runInContext(readFileSync(new URL('../extension/sports.js', import.meta.url), 'utf8'), context);
+vm.runInContext(readFileSync(new URL('../src/sports.js', import.meta.url), 'utf8'), context);
 const { normalize, sortGames, sportOf, scoringPace } = context.MatchdaySports;
 const now = Date.parse('2026-11-23T02:00:00Z');
 const milestone = (type = 'football_game', league = 'NFL', ticker = 'KXNFLGAME-26NOV22MIN') => ({ id: 'game', type, title: 'Away at Home', start_date: '2026-11-23T01:20:00Z', details: { league, main_game_event_ticker: ticker } });

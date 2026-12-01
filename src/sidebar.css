@@ -303,3 +303,6 @@ article.fifteen-card.supported.model-gap { border-color:#b5a2ff; box-shadow:inse
 .forecast-field { position:relative; }
 .field-tooltip { display:none; position:absolute; left:0; right:0; bottom:calc(100% - 6px); z-index:5; padding:10px 12px; border:1px solid #405965; border-radius:6px; background:#171a21; color:#dce5eb; font-size:12px; line-height:1.5; box-shadow:0 5px 18px #0008; pointer-events:none; }
 .forecast-field:hover .field-tooltip, .forecast-field:focus-within .field-tooltip { display:block; }
+
+.prediction-sport h3 { margin:10px 0 2px; font-size:14px; font-weight:600; }
+.prediction-sport .prediction-metric span { color:#aaa7b6; }

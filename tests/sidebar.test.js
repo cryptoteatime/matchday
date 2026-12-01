@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
-const read = name => readFileSync(new URL('../extension/' + name, import.meta.url), 'utf8');
+const read = name => readFileSync(new URL('../src/' + name, import.meta.url), 'utf8');
 const tick = () => new Promise(resolve => setTimeout(resolve, 25));
 test('Compare immediately shows available facts for every sport, keeps them on provider failure and renders partial extra stats',async t=>{
  const dom=new JSDOM(read('sidebar.html'),{url:'chrome-extension://test/sidebar.html',runScripts:'outside-only'});t.after(()=>dom.window.close());const w=dom.window,at=Date.now();let finish;
@@ -24,6 +24,8 @@ test('prediction history stays in Settings, records displayed enriched forecasts
  assert.equal(w.document.getElementById('settings').hidden,true);assert.equal(w.document.querySelector('article .prediction-settings'),null);assert.equal(messages.filter(m=>m.type==='matchday:prediction-observations').length,1);
  const card=w.document.querySelector('article');w.document.getElementById('refresh').click();await tick();assert.equal(w.document.querySelector('article'),card);assert.equal(messages.filter(m=>m.type==='matchday:prediction-observations').length,1);
  w.document.getElementById('settings-toggle').click();w.document.getElementById('settings-tab-history').click();await tick();assert.match(w.document.getElementById('prediction-status').textContent,/3 games · 12 samples · 2 results matched/);assert.match(w.document.getElementById('prediction-results').textContent,/0.5 goals/);
+ report.metrics.push({sport:'hockey',modelVersion:'pace-1',totalMatches:7,totalMAE:1.7},{sport:'hockey',modelVersion:'hockey-1',totalMatches:1,totalMAE:.4});
+ w.document.getElementById('prediction-check').click();await tick();const hockey=w.document.querySelector('.prediction-sport');assert.equal(hockey.querySelector('h3').textContent,'Hockey');assert.equal((w.document.getElementById('prediction-results').textContent.match(/Hockey/g)||[]).length,1);assert.deepEqual(Array.from(hockey.querySelectorAll('.prediction-metric strong'),n=>n.textContent),['1.7 goals','0.4 goals']);assert.match(hockey.textContent,/Pace only.*7 matches/s);assert.match(hockey.textContent,/Stats \+ pace.*1 match/s);assert.equal(hockey.querySelectorAll('[title]').length,2);
  report.sportsComparisons={protocols:{soccer:{sport:'soccer',status:'ready'},tennis:{sport:'tennis',status:'collecting'}}};
  w.document.getElementById('prediction-check').click();await tick();assert.ok(messages.some(m=>m.type==='matchday:prediction-report'&&m.check===true));
  w.document.getElementById('prediction-export').click();await tick();assert.equal(downloads.length,1);assert.match(downloads[0].name,/^matchday-predictions-.*\.json$/);assert.match(await exported.text(),/record-ui/);
