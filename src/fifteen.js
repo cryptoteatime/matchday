@@ -46,8 +46,8 @@
       if(t<receivedAt-3600000)continue;if(points.has(t)&&points.get(t)!==v)conflict=true;points.set(t,v);
     }
     if(conflict)return null;
-    const history=[...points].sort((a,b)=>a[0]-b[0]);
-    return {event:m.event,method:live.type==='crypto'?'average60':'close',kind:live.type,receivedAt,historyWindow:3600000,points:history.filter(p=>p[0]>=receivedAt-1800000).slice(-1801),...displayHistory(history),source:'Kalshi asset chart'};
+    const history=[...points].sort((a,b)=>a[0]-b[0]),display=displayHistory(history);
+    return {event:m.event,method:live.type==='crypto'?'average60':'close',kind:live.type,receivedAt,historyWindow:3600000,points:history.filter(p=>p[0]>=receivedAt-1800000).slice(-1801),...display,...(globalThis.MatchdayFifteenIndicators?{indicatorPoints:MatchdayFifteenIndicators.minuteCloses(history),indicatorGaps:display.historyGaps}:{}),source:'Kalshi asset chart'};
   }
   // A zero-drift forecast of the chart's settlement statistic, not contract odds.
   // Crypto's native chart is already the trailing-60-second index average: do
@@ -119,7 +119,7 @@
 
   function create({fetch:request,storage,now=Date.now}) {
     let cache={},cooldown=0,requests=[],failures={},write=Promise.resolve(),nextRequestAt=0,pacingMs=200,lastLimitedAt=0,readResumeAt=0;let cacheRevision=0,persistedRevision=0,cacheWrites=Promise.resolve();const flights=new Map(),reads=new Map();
-    let lastBoard=null,streaming=false,quotePollAt=0,cryptoSample=null;const quotes=new Map(),stagedQuotes=new Map(),values=new Map(),rawValues=new Map(),overlays=new WeakMap(),marketStates=new Map();
+    let lastBoard=null,streaming=false,quotePollAt=0,cryptoSample=null;let indicatorHistory;const quotes=new Map(),stagedQuotes=new Map(),values=new Map(),rawValues=new Map(),overlays=new WeakMap(),marketStates=new Map();
     function mergeStates(states=[]){if(!Array.isArray(states))return;for(const s of states){
       if(!s||!valid(s.id)||!valid(s.event)||!s.id.startsWith(s.event+'-')||!Number.isFinite(s.at)||s.at>now()||!Number.isFinite(s.open)||s.close-s.open!==900000||s.close<=now()||typeof s.available!=='boolean')continue;
       const known=marketStates.get(s.id)||lastBoard?.rows.find(r=>r.market.id===s.id)?.market;if(known&&(known.event!==s.event||known.open!==s.open||known.close!==s.close))continue;
@@ -138,9 +138,9 @@
         else {const base=c,end=c.points.at(-1)[0],tail=eligible.filter(p=>p[0]>end&&p[0]<m.close).map(p=>p.slice(0,2)),points=[...c.points,...tail].filter(p=>p[0]>=now()-1800000).slice(-1801);
           const history=[...new Map([...(c.historyPoints||c.points),...c.points,...tail].map(p=>[p[0],p])).values()].filter(p=>p[0]>=now()-3600000).sort((a,b)=>a[0]-b[0]);
           const gaps=[...(c.historyGaps||displayHistory(c.points).historyGaps),...displayHistory([c.points.at(-1),...tail]).historyGaps].filter(g=>g[1]>=now()-3600000);
-          c={...c,points,...displayHistory(history,240,gaps),receivedAt:Math.max(c.receivedAt,last[2]),source:'Kalshi live CF average'};overlays.set(base,{ticks,lastAt:last[0],chart:c});}
+          c={...c,points,...displayHistory(history,240,gaps),...(globalThis.MatchdayFifteenIndicators?{indicatorPoints:MatchdayFifteenIndicators.minuteCloses([...(c.indicatorPoints||[]),...tail]),indicatorGaps:[...(c.indicatorGaps||c.historyGaps||[]),...displayHistory([c.points.at(-1),...tail]).historyGaps]}:{}),receivedAt:Math.max(c.receivedAt,last[2]),source:'Kalshi live CF average'};overlays.set(base,{ticks,lastAt:last[0],chart:c});}
       }
-      return {...row,market:m,chart:c};
+      return {...row,market:m,chart:indicatorHistory?.attach(m,c)||c};
     }
     // Recorder-only inputs: never alter chart estimates, highlights or orders.
     function researchBoard(board){
@@ -181,7 +181,7 @@
       for(const [id] of quotes)if(!lastBoard.rows.some(r=>r.market.id===id&&r.market.close>time))quotes.delete(id);
       return true;
     }
-    const ready=storage.get(['matchdayFifteenCache','matchdayFifteenLimits']).then(s=>{if(s.matchdayFifteenCache?.schema===1){cache=s.matchdayFifteenCache.entries||{};mergeStates(s.matchdayFifteenCache.availability||[]);persistedRevision=cacheRevision;}const v=s.matchdayFifteenLimits;if(v?.schema===1){cooldown=v.cooldown||0;requests=v.requests||[];failures=v.failures||{};pacingMs=Math.max(200,Math.min(2000,v.pacingMs||200));lastLimitedAt=v.lastLimitedAt||0;readResumeAt=v.readResumeAt||0;}}).catch(()=>{});
+    const ready=storage.get(['matchdayFifteenCache','matchdayFifteenLimits','matchdayFifteenIndicatorHistory']).then(s=>{indicatorHistory=globalThis.MatchdayFifteenIndicators?.history({storage,now,initial:s.matchdayFifteenIndicatorHistory});if(s.matchdayFifteenCache?.schema===1){cache=s.matchdayFifteenCache.entries||{};mergeStates(s.matchdayFifteenCache.availability||[]);persistedRevision=cacheRevision;}const v=s.matchdayFifteenLimits;if(v?.schema===1){cooldown=v.cooldown||0;requests=v.requests||[];failures=v.failures||{};pacingMs=Math.max(200,Math.min(2000,v.pacingMs||200));lastLimitedAt=v.lastLimitedAt||0;readResumeAt=v.readResumeAt||0;}}).catch(()=>{});
     const limits=()=>{for(const k of Object.keys(failures))if(failures[k]<=now())delete failures[k];write=write.catch(()=>{}).then(()=>storage.set({matchdayFifteenLimits:{schema:1,cooldown,requests:[...requests],failures:{...failures},pacingMs,lastLimitedAt,readResumeAt}}));return write.catch(()=>{});};
     const persist=()=>{
       cacheWrites=cacheWrites.catch(()=>{}).then(async()=>{
@@ -193,7 +193,7 @@
         const revision=cacheRevision;await storage.set({matchdayFifteenCache:{schema:1,entries:saved,availability:states}});persistedRevision=revision;
       });return cacheWrites.catch(()=>{});
     };
-    async function resource(key,path,ttl,parse){
+    async function resource(key,path,ttl,parse,keep=true){
       await ready;const old=cache[key];if(old&&now()>=old.at&&now()-old.at<ttl)return old;
       if(flights.has(key))return flights.get(key);
       const task=(async()=>{
@@ -205,9 +205,24 @@
           const remaining=number(r.headers?.get('X-RateLimit-Remaining')),capacity=number(r.headers?.get('X-RateLimit-Limit')),reset=number(r.headers?.get('X-RateLimit-Reset'));if(remaining!==null&&capacity>0&&reset>0&&remaining<capacity*.2)readResumeAt=Math.max(readResumeAt,now()+reset*1000);if(now()<readResumeAt){nextRequestAt=Math.max(nextRequestAt,readResumeAt);await limits();}
           if(lastLimitedAt&&now()-lastLimitedAt>300000&&pacingMs>200){pacingMs=Math.max(200,pacingMs/2);lastLimitedAt=now();}
           const received=now(),date=Date.parse(r.headers?.get('Date')),age=number(r.headers?.get('Age')),at=Math.min(received,Number.isFinite(date)?date:received,age!==null?received-age*1000:received);
-          const entry={at,data:parse(await r.json(),at)};cache[key]=entry;cacheRevision++;delete failures[key];return entry;
+          const entry={at,data:parse(await r.json(),at)};if(keep){cache[key]=entry;cacheRevision++;}delete failures[key];return entry;
         }catch(e){failures[key]=now()+15000;await limits();throw e;}
       })().finally(()=>flights.delete(key));flights.set(key,task);return task;
+    }
+    function eventAt(series,time){
+      const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'2-digit',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(time),p=Object.fromEntries(parts.map(x=>[x.type,x.value]));return series+'-'+p.year+p.month.toUpperCase()+p.day+p.hour+p.minute;
+    }
+    function warmIndicators(m,c){
+      if(!indicatorHistory||!c||!indicatorHistory.needs(m,c)||!/^KX[A-Z0-9]+15M$/.test(m.series||'')||m.event!==eventAt(m.series,m.close))return;
+      const close=m.close-3600000,event=eventAt(m.series,close);indicatorHistory.attempted(m,c);
+      // One cached prior-round lead-in; never wait for it to refresh the board.
+      resource('indicator-warmup:'+event,'/live_data/events/'+encodeURIComponent(event)+'?range=1h',86400000,(payload,at)=>{
+        const live=payload?.live_data,d=live?.details,bounded=live?.type==='commodity'&&live.is_historical!==false&&Number.isFinite(d?.start_ms)&&Number.isFinite(d?.end_ms)&&d.start_ms<d.end_ms&&d.end_ms<=close;
+        if(!(live?.is_historical===true||bounded)||close>at)throw Error('Historical indicator identity unavailable');
+        const old=chart({...m,event,close,method:c.method},{...payload,live_data:{...payload.live_data,is_historical:false}},close+1);
+        if(!old?.indicatorPoints?.length||old.indicatorPoints.at(-1)[0]>close)throw Error('Historical indicator coverage unavailable');
+        return {method:c.method,indicatorPoints:old.indicatorPoints,indicatorGaps:old.indicatorGaps};
+      },false).then(entry=>indicatorHistory.merge(m,entry.data)).catch(()=>{});
     }
     async function read(options={}){
       await ready;const focus=Array.isArray(options.tickers)?new Set(options.tickers.filter(valid)):null,key=focus?[...focus].sort().join(','):'all';if(reads.has(key))return reads.get(key);
@@ -241,6 +256,7 @@
             else {const r=await resource('chart:'+m.event,'/live_data/events/'+encodeURIComponent(m.event)+'?range=1h',5000,(d,at)=>{const value=chart(m,d,at);if(!value?.points.length)throw Error('Asset chart update incomplete');return value;});c=r.data;}
           }catch{c=cache['chart:'+m.event]?.data||null;}
           const source=await proof;if(source?.data?.method&&source.data.method===m.ruleMethod)resolved={...m,method:m.ruleMethod};
+          if(c){indicatorHistory?.merge(resolved,c);warmIndicators(resolved,c);}
           rows.push(overlay({market:resolved,chart:c}));
         }}
         await Promise.all(Array.from({length:Math.min(4,candidates.length)},worker));

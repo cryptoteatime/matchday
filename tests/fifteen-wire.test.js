@@ -34,3 +34,9 @@ test('new rows removed arrays empty arrays and chart identities replay without k
 test('one corrected historical point sends only that point and malformed splice bounds leave the prior chart intact',()=>{
  const {MatchdayFifteenWire:w}=setup(),p=w.publisher('correction'),r=w.receiver(),a=board();r.accept(copy(p.encode(a)));const b=copy(a);b.checkedAt++;b.rows[0].chart.points[700][1]+=1;const frame=copy(p.encode(b)),patch=frame.rows[0].chart.points;assert.equal(patch.at,700);assert.equal(patch.remove,1);assert.equal(patch.add.length,1);const bad=copy(frame);bad.rows[0].chart.points.remove=10000;assert.equal(r.accept(bad),null);assert.deepEqual(copy(r.accept(frame)),b);
 });
+
+test('indicator minute history uses bounded deltas, preserves exact ages and cannot corrupt model arrays',()=>{
+ const {MatchdayFifteenWire:w}=setup(),pub=w.publisher('indicator'),sub=w.receiver(),a=board();a.rows[0].chart.indicatorPoints=[[start-120000,100],[start-60000,101],[start,102]];a.rows[0].chart.indicatorGaps=[];const first=sub.accept(copy(pub.encode(a))),modelPoints=first.rows[0].chart.points;
+ const b=copy(a);b.checkedAt+=1000;b.rows[0].chart.indicatorPoints=[[start-60000,101],[start,102],[start+1000,103]];const frame=copy(pub.encode(b));assert.equal(frame.rows[0].chart.indicatorPoints.cut,1);assert.equal(frame.rows[0].chart.indicatorPoints.add.length,1);assert.deepEqual(copy(sub.accept(frame)),b);assert.equal(sub.accept(copy(pub.snapshot())).rows[0].chart.points.length,modelPoints.length);
+ const bad=copy(pub.encode({...b,checkedAt:b.checkedAt+1,rows:b.rows.map((r,n)=>n? r:{...r,chart:{...r.chart,indicatorGaps:[[start,start+1000]]}})}));bad.rows[0].chart.indicatorGaps={value:[[1,'bad']]};assert.equal(sub.accept(bad),null);assert.equal(first.rows[0].chart.receivedAt,start);
+});

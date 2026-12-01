@@ -1,5 +1,5 @@
 importScripts('updates.js','forecast-controls.js','sidebar-check.js','sports-research-plan.js','sports-research.js','research-candidate.js','research-math.js','research-review.js','fifteen-indicators.js','fifteen-research.js','fifteen-history.js','paper-export.js','fifteen.js','fifteen-wire.js','fifteen-stream.js','fifteen-bridge.js','soccer-events.js','sports.js','soccer-model.js','hockey-model.js','prediction-log.js','prediction-archive.js','forecast.js','feed-checks.js','settings.js','tennis.js','markets.js','tracking.js','tennis-context.js','context.js','live-backup.js','additional-feeds.js','hockey-feed.js','comparison.js','streams.js','polymarket-streams.js','portfolio.js','tim-streams.js','livetv.js','atp-streams.js','watch-catalog.js');
-const updates=MatchdayUpdates.create({storage:chrome.storage.local,fetch:(...args)=>fetch(...args),version:chrome.runtime.getManifest?.().version||'1.69.0'});
+const updates=MatchdayUpdates.create({storage:chrome.storage.local,fetch:(...args)=>fetch(...args),version:chrome.runtime.getManifest?.().version||'1.70.0'});
 const sidebarCheck=typeof chrome.runtime.getContexts==='function'?MatchdaySidebarCheck.broker(chrome.runtime):null;
 const fifteen=MatchdayFifteen.create({fetch:(url,options)=>portfolio.marketData?portfolio.marketData(url,options):fetch(url,options),storage:chrome.storage.local});
 let researchReview;

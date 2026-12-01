@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const fields=['points','historyPoints','historyGaps'],same=(a,b)=>a===b||JSON.stringify(a)===JSON.stringify(b);
+  const fields=['points','historyPoints','historyGaps','indicatorPoints','indicatorGaps'],same=(a,b)=>a===b||JSON.stringify(a)===JSON.stringify(b);
   const rest=(value,keys)=>Object.fromEntries(Object.entries(value||{}).filter(([k])=>!keys.includes(k)));
   const pair=(a,b)=>a?.length===b?.length&&a.every((v,i)=>v===b[i]);
   function arrayDelta(a=[],b=[]){

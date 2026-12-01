@@ -10,15 +10,15 @@
   ];
  };
  function board(){const at=Date.now(),close=at+100000,open=close-900000;return {checkedAt:at,nextClose:close,rows:['BTC','ETH','SOL'].map((asset,i)=>{
-  const value=[95000,3200,150][i],scale=[55,3,.2][i],id=`KX${asset}15M-DEMO-15`,event=`KX${asset}15M-DEMO`,points=Array.from({length:3601},(_,n)=>[at-(3600-n)*1000,value+scale*(Math.sin(n/330)*.6+Math.sin(n/100)*.12+n/3600)]);
-  return {market:{id,event,series:`KX${asset}15M`,asset,title:asset,open,close,method:'average60',comparison:'greater_or_equal',strike:value+scale*.1,digits:2,quoteAt:at,yesAsk:[.93,.86,.65][i],noAsk:[.08,.15,.36][i],url:'https://kalshi.com/'},chart:{event,method:'average60',source:'Synthetic demo',receivedAt:at,points:points.slice(-1801),historyPoints:points,historyGaps:[]}};
+  const value=[95000,3200,150][i],scale=[55,3,.2][i],id=`KX${asset}15M-DEMO-15`,event=`KX${asset}15M-DEMO`,lead=Array.from({length:7201},(_,n)=>{const phase=n-3600;return [at-(7200-n)*1000,value+scale*(Math.sin(phase/330)*.6+Math.sin(phase/100)*.12+phase/3600)];}),points=lead.slice(-3601);
+  return {market:{id,event,series:`KX${asset}15M`,asset,title:asset,open,close,method:'average60',comparison:'greater_or_equal',strike:value+scale*.1,digits:2,quoteAt:at,yesAsk:[.93,.86,.65][i],noAsk:[.08,.15,.36][i],url:'https://kalshi.com/'},chart:{event,method:'average60',source:'Synthetic demo',receivedAt:at,points:points.slice(-1801),historyPoints:points,historyGaps:[],indicatorPoints:MatchdayFifteenIndicators.minuteCloses(lead),indicatorGaps:[]}};
  })};}
  window.chrome={
   storage:{local:{get:async()=>structuredClone(store),set:async values=>{const changes=Object.fromEntries(Object.entries(values).map(([key,newValue])=>[key,{oldValue:store[key],newValue}]));Object.assign(store,structuredClone(values));for(const listener of listeners)listener(changes,'local');}},onChanged:{addListener:fn=>listeners.push(fn)}},
   runtime:{id:'matchday-demo',onMessage:{addListener(){}},sendMessage:async message=>{
    if(message.type==='matchday:scores')return {ok:true,games:games(),fetchedAt:Date.now()};
    if(['matchday:fifteen','matchday:fifteen-quotes'].includes(message.type))return {ok:true,...board()};
-   if(message.type==='matchday:updates')return {ok:true,current:'1.69.0',available:false,checkedAt:Date.now()};
+   if(message.type==='matchday:updates')return {ok:true,current:'1.70.0',available:false,checkedAt:Date.now()};
    if(message.type==='matchday:prediction-report')return {ok:true,data:{games:0,snapshots:0,verified:0,metrics:[]}};
    return {ok:false};
   }},tabs:{create:async()=>{},update:async()=>{}}

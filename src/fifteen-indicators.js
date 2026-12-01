@@ -24,7 +24,7 @@
     const since=gaps.reduce((t,g)=>g[1]<=through?Math.max(t,g[1]):t,input[0]?.[0]??through),result={lines,sourceAt:through,previousAt,since,gaps};
     emaCache.set(history,{history,recent,gaps:c.historyGaps,through,result});return result;
   }
-  // Display-only Wilder RSI from one-minute closes; gaps restart the warm-up.
+  // Chart/research RSI only; one-minute closes and fresh warm-up after gaps.
   function rsi(points,period=14,gaps=[]){
     if(!Number.isInteger(period)||period<2)return [];
     const minutes=[];let previous;
@@ -46,11 +46,11 @@
   }
   const rsiCache=new WeakMap();
   function rsiSeries(c,now){
-    const history=c.historyPoints||c.points||[],recent=c.points||[],valid=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[0]<=now;
+    const history=c.indicatorPoints||c.historyPoints||c.points||[],recent=c.points||[],knownGaps=c.indicatorGaps||c.historyGaps,valid=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[0]<=now;
     const through=Math.max(history.findLast(valid)?.[0]??-Infinity,recent.findLast(valid)?.[0]??-Infinity),cached=rsiCache.get(history);
-    if(cached&&cached.recent===recent&&cached.gaps===c.historyGaps&&cached.through===through)return cached.rows;
-    const input=[...new Map([...history,...recent].filter(valid).map(p=>[p[0],p])).values()].sort((a,b)=>a[0]-b[0]),gaps=c.historyGaps||MatchdayFifteen.displayHistory(input).historyGaps,rows=rsi(input,14,gaps);
-    rsiCache.set(history,{recent,gaps:c.historyGaps,through,rows});return rows;
+    if(cached&&cached.recent===recent&&cached.gaps===knownGaps&&cached.through===through)return cached.rows;
+    const input=[...new Map([...history,...recent].filter(valid).map(p=>[p[0],p])).values()].sort((a,b)=>a[0]-b[0]),gaps=knownGaps||MatchdayFifteen.displayHistory(input).historyGaps,rows=rsi(input,14,gaps);
+    rsiCache.set(history,{recent,gaps:knownGaps,through,rows});return rows;
   }
   function stochRsi(rows,length=14,smoothK=3,smoothD=3){
     if(![length,smoothK,smoothD].every(n=>Number.isInteger(n)&&n>0)||length<2)return [];
@@ -72,5 +72,36 @@
     const source=rsiSeries(c,now);let result=stochCache.get(source);
     if(!result){result=stochRsi(source);stochCache.set(source,result);}return result;
   }
-  globalThis.MatchdayFifteenIndicators=Object.freeze({ema,series,rsi,rsiSeries,stochRsi,stochSeries});
+  function minuteCloses(points){
+    const minutes=new Map();for(const p of points)if(Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Number.isInteger(p[0])&&p[1]>0){const bucket=Math.floor(p[0]/60000),old=minutes.get(bucket);if(!old||p[0]>=old[0])minutes.set(bucket,p.slice());}
+    return [...minutes.values()].sort((a,b)=>a[0]-b[0]);
+  }
+  const pairRows=(rows,limit)=>Array.isArray(rows)&&rows.length<=limit&&rows.every((p,i)=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Number.isInteger(p[0])&&p[1]>0&&(!i||p[0]>rows[i-1][0]));
+  const gapRows=rows=>Array.isArray(rows)&&rows.length<=500&&rows.every(g=>Array.isArray(g)&&g.length===2&&g.every(Number.isFinite)&&g[1]>g[0]);
+  function history({storage,now=Date.now,initial}={}){
+    const entries={},attached=new WeakMap();let write=Promise.resolve(),scheduled=false,dirty=false;
+    const key=(m,c)=>(!c?.event||c.event===m?.event)&&/^KX[A-Z0-9]+15M$/.test(m?.series||m?.event?.split('-')[0])&&['close','average60'].includes(c?.method)?(m.series||m.event.split('-')[0])+':'+c.method:null;
+    if(initial?.schema===1&&initial.assets&&typeof initial.assets==='object')for(const [k,v] of Object.entries(initial.assets).slice(-80))if(/^KX[A-Z0-9]+15M:(close|average60)$/.test(k)&&pairRows(v?.points,121)&&gapRows(v?.gaps)&&Number.isFinite(v.retryAt))entries[k]={points:v.points,gaps:v.gaps,retryAt:Math.min(v.retryAt,now()+900000)};
+    function persist(){
+      dirty=true;if(scheduled)return;scheduled=true;
+      Promise.resolve().then(()=>{scheduled=false;if(!dirty)return;dirty=false;const assets=JSON.parse(JSON.stringify(entries));write=write.catch(()=>{}).then(()=>storage?.set({matchdayFifteenIndicatorHistory:{schema:1,assets}})).catch(()=>{dirty=true;});});
+    }
+    function merge(m,c){
+      const k=key(m,c),input=c?.indicatorPoints;if(!k||!pairRows(input,10000)||!input.length||!gapRows(c.indicatorGaps||[]))return;
+      const time=now(),old=entries[k]||{points:[],gaps:[],retryAt:0},first=input[0][0],last=input.at(-1)[0];
+      const points=minuteCloses([...old.points,...input]).filter(p=>p[0]>=time-7200000&&p[0]<Math.floor(time/60000)*60000).slice(-121);
+      const gaps=[...old.gaps.filter(g=>g[0]<first||g[1]>last),...(c.indicatorGaps||[])].filter(g=>g[1]>=time-7200000&&g[0]<=time).sort((a,b)=>a[0]-b[0]).filter((g,i,a)=>!i||g[0]!==a[i-1][0]||g[1]!==a[i-1][1]).slice(-500);
+      const next={points,gaps,retryAt:old.retryAt};if(JSON.stringify(next)!==JSON.stringify(old)){entries[k]=next;for(const id of Object.keys(entries).slice(0,-80))delete entries[id];persist();}
+    }
+    function attach(m,c){
+      if(!c)return c;merge(m,c);const old=entries[key(m,c)];if(!old)return c;
+      const through=c.indicatorPoints?.findLast(p=>p[0]<=now())?.[0],minute=Math.floor(now()/60000),cached=attached.get(c);if(cached&&cached.entry===old&&cached.through===through&&cached.minute===minute)return cached.value;
+      const points=minuteCloses([...old.points,...(c.indicatorPoints||[])]).filter(p=>p[0]>=now()-7200000&&p[0]<=now()).slice(-121);
+      const value=JSON.stringify(points)===JSON.stringify(c.indicatorPoints)&&JSON.stringify(old.gaps)===JSON.stringify(c.indicatorGaps)?c:{...c,indicatorPoints:points,indicatorGaps:old.gaps};attached.set(c,{entry:old,through,minute,value});return value;
+    }
+    function needs(m,c){const old=entries[key(m,c)];return !!old&&old.retryAt<=now()&&old.points.length>=55&&old.points[0][0]>now()-5700000;}
+    function attempted(m,c){const k=key(m,c);if(!k||!entries[k])return;entries[k]={...entries[k],retryAt:now()+900000};persist();}
+    return {attach,merge,needs,attempted,flush:async()=>{await Promise.resolve();await write;}};
+  }
+  globalThis.MatchdayFifteenIndicators=Object.freeze({ema,series,rsi,rsiSeries,stochRsi,stochSeries,minuteCloses,history});
 })();

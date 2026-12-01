@@ -24,7 +24,7 @@ Hide basketball, follow games in a native side panel, and inspect sports and 15-
 
 This is a visual filter, not an account restriction or hard block. Mobile apps remain accessible. New Kalshi layouts and provider changes can require parser updates.
 
-The 15m view has a local asset search that works within All, Favorites, Entered and Combos. Names and symbols filter instantly; Escape clears the search. Each chart shows a compact Stoch RSI strip with a blue %K value and blue/pink %K/%D lines. −/+ timeframe choices are remembered per asset. Stoch RSI uses 14/14/3/3 on one-minute closes from available observations, with a provisional current minute and a new warm-up after gaps; insufficient or flat RSI ranges show —. Premium, EQ and Discount use the selected visible range and sit outside the price plot. These display tools do not change model probabilities.
+The 15m view has a local asset search that works within All, Favorites, Entered and Combos. Names and symbols filter instantly; Escape clears the search. Each chart shows a compact Stoch RSI strip with a blue %K value and blue/pink %K/%D lines. −/+ timeframe choices are remembered per asset. Stoch RSI uses 14/14/3/3 on one-minute closes from available observations, with a provisional current minute and a new warm-up after gaps; insufficient or flat RSI ranges show —. A separate two-hour minute-close cache provides warm-up before the visible hour. Missing lead-in loads from a validated prior-round Kalshi chart in the background, using the existing rate limits and persistent retry state. Premium, EQ and Discount use the selected visible range and sit outside the price plot. These display tools do not change model probabilities.
 
 ## Install
 
@@ -157,3 +157,5 @@ Plain JavaScript, HTML and CSS; no bundler or runtime dependencies. Tests use No
 Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, tests, privacy and research requirements. Use [issues](https://github.com/cryptoteatime/matchday/issues) for reproducible bugs and proposals; see [SECURITY.md](SECURITY.md) for sensitive reports.
 
 MIT for project source. Provider data, fixtures, trademarks and broadcasts retain their owners' rights. Matchday is independent and not affiliated with or endorsed by Kalshi or the listed providers.
+
+Stoch RSI values, zones, slopes, crossover intervals and source times are recorded prospectively with new 15m forecast anchors and motion observations. Older records remain unchanged; these features are available in history exports for later flip/continuation reviews and do not affect live probabilities.
