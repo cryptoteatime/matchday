@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "blue-first-timing-2026-12-02-v1",
+  "modelVersion": "asset-distance-2",
+  "recordingVersion": "blue-observation-1",
+  "futureOpenAtOrAfter": 1796238900000,
+  "maturityMs": 300000,
+  "requirements": {
+    "windows": 100,
+    "hourBlocks": 24,
+    "days": 3,
+    "marketsPerGroup": 100,
+    "windowsPerGroup": 30,
+    "daysPerGroup": 3
+  },
+  "automaticPromotion": false,
+  "productionChanged": false
+}

@@ -5,17 +5,18 @@
     if(!indexedDB)return null;let db,queue=Promise.resolve();
     const request=r=>new Promise((resolve,reject)=>{r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
     const pendingRow=r=>!r.outcome&&finite(r.nextResultAt)?{id:r.id,at:r.nextResultAt}:null;
-    const ready=new Promise((resolve,reject)=>{let blocked=false;const r=indexedDB.open('matchday-fifteen-research-v1',3);r.onupgradeneeded=()=>{
+    const ready=new Promise((resolve,reject)=>{let blocked=false;const r=indexedDB.open('matchday-fifteen-research-v1',4);r.onupgradeneeded=()=>{
       const s=r.result.objectStoreNames.contains('rounds')?r.transaction.objectStore('rounds'):r.result.createObjectStore('rounds',{keyPath:'id'});
       if(!s.indexNames.contains('close'))s.createIndex('close','close');
       if(!r.result.objectStoreNames.contains('comparisons'))r.result.createObjectStore('comparisons',{keyPath:'key'});
-      if(r.result.objectStoreNames.contains('pending'))return;
-      const pending=r.result.createObjectStore('pending',{keyPath:'id'});pending.createIndex('at','at');
-      // One upgrade cursor; leave every original research record untouched.
-      const cursor=s.openCursor();cursor.onsuccess=()=>{const c=cursor.result;if(!c)return;const row=pendingRow(c.value);if(row)pending.put(row);c.continue();};
+      const addPending=!r.result.objectStoreNames.contains('pending'),addBlue=!r.result.objectStoreNames.contains('blue-first');
+      const pending=addPending?r.result.createObjectStore('pending',{keyPath:'id'}):null;if(pending)pending.createIndex('at','at');
+      const blue=addBlue?r.result.createObjectStore('blue-first',{keyPath:'id'}):null;
+      // Add indexes only; leave every original research record untouched.
+      if(addPending||addBlue){const cursor=s.openCursor();cursor.onsuccess=()=>{const c=cursor.result;if(!c)return;if(pending){const row=pendingRow(c.value);if(row)pending.put(row);}if(blue&&(c.value.blueObservations||[]).some(v=>v.first))blue.put({id:c.value.id});c.continue();};}
     };r.onsuccess=()=>{db=r.result;if(blocked){db.close();return;}db.onversionchange=()=>db.close();resolve();};r.onerror=()=>reject(r.error);r.onblocked=()=>{blocked=true;reject(Error('Forecast archive blocked'));};});
     const serial=fn=>{const p=queue.then(async()=>{await ready;return fn();});queue=p.catch(()=>{});return p;};
-    function update(ids,fn){return serial(async()=>{const tx=db.transaction(['rounds','pending'],'readwrite'),s=tx.objectStore('rounds'),pending=tx.objectStore('pending');const done=new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error||Error('Forecast write aborted'));tx.onerror=()=>{};});done.catch(()=>{});try{const old=await Promise.all(ids.map(id=>request(s.get(id)))),rows=fn(old);for(const r of rows){s.put(r);const row=pendingRow(r);if(row)pending.put(row);else pending.delete(r.id);}await done;return rows;}catch(e){try{tx.abort();}catch{}await done.catch(()=>{});throw e;}});}
+    function update(ids,fn){return serial(async()=>{const tx=db.transaction(['rounds','pending','blue-first'],'readwrite'),s=tx.objectStore('rounds'),pending=tx.objectStore('pending'),blue=tx.objectStore('blue-first');const done=new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error||Error('Forecast write aborted'));tx.onerror=()=>{};});done.catch(()=>{});try{const old=await Promise.all(ids.map(id=>request(s.get(id)))),rows=fn(old);for(const r of rows){s.put(r);const row=pendingRow(r);if(row)pending.put(row);else pending.delete(r.id);if((r.blueObservations||[]).some(v=>v.first))blue.put({id:r.id});else blue.delete(r.id);}await done;return rows;}catch(e){try{tx.abort();}catch{}await done.catch(()=>{});throw e;}});}
     const records=()=>serial(()=>request(db.transaction('rounds').objectStore('rounds').getAll()));
     const due=(at,limit=50)=>serial(async()=>{
       limit=Math.max(1,Math.min(50,Math.floor(limit)||50));
@@ -28,9 +29,10 @@
     const sample=s=>s&&Object.fromEntries(['at','seconds','yes','sourceAt','quoteAt','horizon','value','strike','sigma','df','effective','yesBid','yesAsk'].filter(k=>Object.hasOwn(s,k)).map(k=>[k,s[k]]));
     const model=m=>({first:sample(m.first),anchors:Object.fromEntries(Object.entries(m.anchors||{}).map(([k,v])=>[k,sample(v)]))});
     const researchRecords=()=>serial(()=>new Promise((resolve,reject)=>{const out=[],r=db.transaction('rounds').objectStore('rounds').openCursor();r.onerror=()=>reject(r.error);r.onsuccess=()=>{const c=r.result;if(!c)return resolve(out);const v=c.value;out.push({id:v.id,asset:v.asset,open:v.open,close:v.close,outcome:v.outcome,priceWatches:v.priceWatches,blueObservations:v.blueObservations,modelVersion:v.modelVersion,...model(v),...(v.models?{models:Object.fromEntries(Object.entries(v.models).map(([k,m])=>[k,model(m)]))}:{})});c.continue();};}));
+    const blueRecords=ids=>serial(async()=>{const tx=db.transaction(['rounds','blue-first']),index=tx.objectStore('blue-first'),rounds=tx.objectStore('rounds');const keys=ids?await Promise.all([...new Set(ids)].map(id=>request(index.get(id)).then(r=>r?.id))):await request(index.getAllKeys());const rows=await Promise.all(keys.filter(Boolean).map(id=>request(rounds.get(id))));return rows.filter(Boolean).map(r=>({id:r.id,asset:r.asset,open:r.open,close:r.close,outcome:r.outcome,blueObservations:r.blueObservations}));});
     const comparison=key=>serial(()=>request(db.transaction('comparisons').objectStore('comparisons').get(key)));
     const saveComparison=value=>serial(async()=>{const tx=db.transaction('comparisons','readwrite'),s=tx.objectStore('comparisons'),done=new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error||Error('Comparison write aborted'));tx.onerror=()=>{};});done.catch(()=>{});try{const old=await request(s.get(value.key));if(old&&JSON.stringify(old)!==JSON.stringify(value))throw Error('Frozen comparison evidence changed');if(!old)s.put(value);await done;}catch(e){try{tx.abort();}catch{}await done.catch(()=>{});throw e;}});
-    return {update,records,researchRecords,due,prune,comparison,saveComparison,close:()=>serial(()=>db.close())};
+    return {update,records,researchRecords,blueRecords,due,prune,comparison,saveComparison,close:()=>serial(()=>db.close())};
   }
   function phase(seconds){return [30,60,120,300,600].find(n=>seconds<=n)||900;}
   const BLUE_VERSION='blue-observation-1';
@@ -46,7 +48,7 @@
     }
     return [...groups.values()].map(g=>({...g,windows:g.windows.size,settledWindows:g.settledWindows.size,meanAsk:g.ask/g.recorded,meanProbability:g.probability/g.recorded,ask:undefined,probability:undefined,pending:g.recorded-g.settled,losses:g.settled-g.wins,winRate:g.settled?g.wins/g.settled:null}));
   }
-  function create({indexedDB=globalThis.indexedDB,store=archive(indexedDB),now=Date.now,onResultsUpdated}={}){
+  function create({indexedDB=globalThis.indexedDB,store=archive(indexedDB),now=Date.now,onResultsUpdated,onBlueUpdated}={}){
     let queue=Promise.resolve(),error='',lastAt=0,lastPrune=0;
     const serial=fn=>{const p=queue.then(fn);queue=p.catch(()=>{});return p;};
     async function observe(board){return serial(async()=>{
@@ -114,15 +116,16 @@
         valid.push({market:m,stage:row.stage,modelVersion:e.version,sample:{at:row.at,sourceAt:e.at,quoteAt:m.quoteAt,seconds:(m.close-row.at)/1000,side,mode:captured.mode,ask:m[side+'Ask'],bid:m[side+'Bid']??null,probability:side==='yes'?e.yes:1-e.yes,yes:e.yes,value:e.value,strike:m.strike,sigma:e.sigma,horizon:e.horizon,method:m.method,comparison:m.comparison,digits:m.digits,origin:'sidebar-watchlist'}});
       }
       if(!valid.length)return [];
-      const ids=[...new Set(valid.map(v=>v.market.id))];
+      const ids=[...new Set(valid.map(v=>v.market.id))],changed=new Set();
       await store.update(ids,old=>ids.map((id,i)=>{const matches=valid.filter(v=>v.market.id===id),{market:m,modelVersion}=matches[0],r=old[i]||{id:m.id,asset:m.asset,open:m.open,close:m.close,modelVersion,anchors:{},nextResultAt:m.close+120000};if(r.close!==m.close||r.open!==m.open||r.asset!==m.asset)throw Error('Forecast identity changed');r.blueObservations||=[];
-        for(const v of matches){let cohort=r.blueObservations.find(c=>c.version===BLUE_VERSION&&c.modelVersion===v.modelVersion);if(!cohort){cohort={version:BLUE_VERSION,modelVersion:v.modelVersion};r.blueObservations.push(cohort);}cohort[v.stage]||=v.sample;}
+        for(const v of matches){let cohort=r.blueObservations.find(c=>c.version===BLUE_VERSION&&c.modelVersion===v.modelVersion);if(!cohort){cohort={version:BLUE_VERSION,modelVersion:v.modelVersion};r.blueObservations.push(cohort);}if(!cohort[v.stage]){cohort[v.stage]=v.sample;if(v.stage==='first')changed.add(id);}}
         return r;
       }));
+      if(changed.size)Promise.resolve().then(()=>onBlueUpdated?.([...changed])).catch(()=>{});
       return valid.map(v=>[v.market.id,BLUE_VERSION,v.modelVersion,v.stage].join('|'));
     });}
     let resultFlight;
-    async function resolve(getResult,getResults){if(resultFlight)return resultFlight;resultFlight=(async()=>{if(!store)return;const at=now(),limit=getResults?50:4,pending=store.due?await store.due(at,limit):(await store.records()).filter(r=>!r.outcome&&r.nextResultAt<=at).sort((a,b)=>a.nextResultAt-b.nextResultAt).slice(0,limit);if(!pending.length)return;let found=[];try{found=getResults?await getResults(pending.map(r=>r.id)):await Promise.all(pending.map(r=>getResult(r.id).catch(()=>null)));}catch{}const map=new Map((found||[]).filter(Boolean).map(r=>[r.ticker,r]));let updated=0;await store.update(pending.map(r=>r.id),rows=>rows.filter(Boolean).map(r=>{if(r.outcome)return r;r.nextResultAt=at+300000;const result=map.get(r.id),terminal=result?.status==='settled'||result?.status==='finalized'&&finite(result.settledAt)&&result.settledAt<=now();if(terminal&&['yes','no'].includes(result.result)){r.outcome={at:result.at,result:result.result,source:'Kalshi confirmed settlement',nativeStatus:result.status,settledAt:result.settledAt??null,...(finite(result.expirationValue)?{expirationValue:result.expirationValue}:{})};updated++;}return r;}));if(updated)Promise.resolve().then(()=>onResultsUpdated?.()).catch(()=>{});})().finally(()=>resultFlight=undefined);return resultFlight;}
+    async function resolve(getResult,getResults){if(resultFlight)return resultFlight;resultFlight=(async()=>{if(!store)return;const at=now(),limit=getResults?50:4,pending=store.due?await store.due(at,limit):(await store.records()).filter(r=>!r.outcome&&r.nextResultAt<=at).sort((a,b)=>a.nextResultAt-b.nextResultAt).slice(0,limit);if(!pending.length)return;let found=[];try{found=getResults?await getResults(pending.map(r=>r.id)):await Promise.all(pending.map(r=>getResult(r.id).catch(()=>null)));}catch{}const map=new Map((found||[]).filter(Boolean).map(r=>[r.ticker,r]));let updated=0;await store.update(pending.map(r=>r.id),rows=>rows.filter(Boolean).map(r=>{if(r.outcome)return r;r.nextResultAt=at+300000;const result=map.get(r.id),terminal=result?.status==='settled'||result?.status==='finalized'&&finite(result.settledAt)&&result.settledAt<=now();if(terminal&&['yes','no'].includes(result.result)){r.outcome={at:result.at,result:result.result,source:'Kalshi confirmed settlement',nativeStatus:result.status,settledAt:result.settledAt??null,...(finite(result.expirationValue)?{expirationValue:result.expirationValue}:{})};updated++;}return r;}));if(updated)Promise.resolve().then(()=>onResultsUpdated?.(pending.map(r=>r.id))).catch(()=>{});})().finally(()=>resultFlight=undefined);return resultFlight;}
     async function report(exportData=false){await queue;const rows=store?await (exportData||!store.researchRecords?store.records():store.researchRecords()):[],settled=rows.filter(r=>r.outcome&&r.first);const cohorts={};for(const base of settled)for(const r of [base,...Object.entries(base.models||{}).map(([modelVersion,m])=>({...m,modelVersion,outcome:base.outcome}))])for(const [stage,s]of Object.entries({first:r.first,...r.anchors})){const k=r.modelVersion+'|'+stage,c=cohorts[k]||={model:r.modelVersion,stage,rounds:0,brier:0,meanYes:0,yesRate:0};c.rounds++;c.brier+=(s.yes-Number(r.outcome.result==='yes'))**2;c.meanYes+=s.yes;c.yesRate+=Number(r.outcome.result==='yes');}
       const checks=new Map();for(const base of settled)for(const r of [base,...Object.entries(base.models||{}).map(([modelVersion,m])=>({...m,modelVersion,outcome:base.outcome}))]){const s=r.first,confidence=Math.max(s.yes,1-s.yes),band=Math.min(19,Math.floor(confidence*20)),key=r.modelVersion+'|'+band,c=checks.get(key)||{model:r.modelVersion,band:band*5+'–'+(band+1)*5+'%',samples:0,predicted:0,won:0,windows:new Set()};c.samples++;c.predicted+=confidence;c.won+=Number((s.yes>=.5?'yes':'no')===r.outcome.result);c.windows.add(base.close);checks.set(key,c);}
       const watchVersions=[...new Set([MatchdayFifteen.WATCH_VERSION||'price-watch-2',...rows.flatMap(r=>(r.priceWatches||[]).map(w=>w.version||'unknown'))])];
@@ -130,7 +133,7 @@
       const summary={blueResults:blueResults(rows,now()),watchResults,mode:'research',liveOrders:false,scope:'15m forecasts',windows:new Set(rows.map(r=>r.close)).size,probabilityChecks:[...checks.values()].map(c=>({...c,windows:c.windows.size,predicted:c.predicted/c.samples,observed:c.won/c.samples})),lastAt,error,rounds:rows.length,settled:settled.length,cohorts:Object.values(cohorts).map(c=>({...c,brier:c.brier/c.rounds,meanYes:c.meanYes/c.rounds,yesRate:c.yesRate/c.rounds})),notice:'Forecast research only. No orders or simulated exits.'};
       if(!exportData)return summary;
       return {schema:1,kind:'matchday-fifteen-paper',exportedAt:now(),summary,records:rows.map(r=>({...r,paper:r.paper?{...r.paper,fingerprint:undefined}:null,paperExits:(r.paperExits||[]).map(e=>({...e,fingerprint:undefined}))}))};}
-    return {observe,resolve,report,recordWatches,recordBlue,researchRecords:async()=>{await queue;return store?store.records():[];},comparisonRecords:async()=>{await queue;return store?(store.researchRecords?store.researchRecords():store.records()):[];},comparisonEvidence:store?.comparison&&store?.saveComparison?{get:store.comparison,put:store.saveComparison}:undefined};
+    return {observe,resolve,report,recordWatches,recordBlue,blueRecords:async ids=>{await queue;return store?.blueRecords?store.blueRecords(ids):[];},researchRecords:async()=>{await queue;return store?store.records():[];},comparisonRecords:async()=>{await queue;return store?(store.researchRecords?store.researchRecords():store.records()):[];},comparisonEvidence:store?.comparison&&store?.saveComparison?{get:store.comparison,put:store.saveComparison}:undefined};
   }
   globalThis.MatchdayFifteenHistory=Object.freeze({create,archive,phase,blueResults,BLUE_VERSION});
 })();

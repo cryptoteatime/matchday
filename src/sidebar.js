@@ -144,9 +144,16 @@
     catch{if(check)$('update-status').textContent='Check unavailable';}
     finally{if(check)$('update-check').disabled=false;}
   }
+  function blueTimingMarkup(d){
+    const b=d.blueComparison;if(!b)return (d.blueResults||[]).map(c=>`<p>${escape(c.model)} · Blue ${c.stage==='first'?'first':'final 2m'}: ${c.settled?Math.round(c.winRate*100)+'% · '+c.wins+'/'+c.settled+(c.pending?' · '+c.pending+' pending':''):c.pending+' pending'}${c.settled?' · '+c.settledWindows+' windows':''}</p>`).join('');
+    if(b.status==='error')return '<p>Blue timing unavailable · saved data kept</p>';
+    if(b.status==='ready')return `<p>Blue timing · ready</p><p>First blue before 2m: ${b.result.early.wins}/${b.result.early.markets} · ${Math.round(b.result.early.winRate*100)}%</p><p>First blue inside 2m: ${b.result.late.wins}/${b.result.late.markets} · ${Math.round(b.result.late.winRate*100)}%</p>`;
+    if(b.status==='resolving')return `<p>Blue timing · ${b.pendingResults} settlements pending</p>`;
+    const c=b.counts,q=b.plan?.requirements;return c&&q?`<p>Blue timing · Early ${c.early.markets}/${q.marketsPerGroup} · Late ${c.late.markets}/${q.marketsPerGroup} · Rounds ${c.windows}/${q.windows}</p>`:'<p>Blue timing · collecting</p>';
+  }
   async function paperReport(download=false){
     try{$('paper-export').disabled=true;let parts,d;if(download){$('paper-status').textContent='Exporting…';const result=await MatchdayPaperExport.read(chrome.runtime);parts=result.parts;d=result.summary;}else{const r=await chrome.runtime.sendMessage({type:'matchday:paper-report',export:false});if(!r?.ok)throw Error();d=r.data;}$('paper-status').textContent=d.error||`Forecasts · ${d.settled}/${d.rounds} markets settled${d.lastAt?' · checked '+new Date(d.lastAt).toLocaleTimeString():''}${d.comparison?.status==='ready'?' · comparison ready':d.comparison?.status==='error'?' · comparison unavailable':''}`;
-      $('paper-calibration').innerHTML=(d.blueResults||[]).map(c=>`<p>${escape(c.model)} · Blue ${c.stage==='first'?'first':'final 2m'}: ${c.settled?Math.round(c.winRate*100)+'% · '+c.wins+'/'+c.settled+(c.pending?' · '+c.pending+' pending':''):c.pending+' pending'}${c.settled?' · '+c.settledWindows+' windows':''}</p>`).join('')+(d.probabilityChecks||[]).map(c=>`<p>${escape(c.model)} · ${escape(c.band)}: predicted ${Math.round(c.predicted*100)}%, observed ${Math.round(c.observed*100)}% · ${c.samples} markets / ${c.windows} time windows</p>`).join('')||'Waiting for confirmed outcomes. Recent, overlapping markets do not validate a win percentage.';
+      $('paper-calibration').innerHTML=blueTimingMarkup(d)+(d.probabilityChecks||[]).map(c=>`<p>${escape(c.model)} · ${escape(c.band)}: predicted ${Math.round(c.predicted*100)}%, observed ${Math.round(c.observed*100)}% · ${c.samples} markets / ${c.windows} time windows</p>`).join('')||'Waiting for confirmed outcomes. Recent, overlapping markets do not validate a win percentage.';
       if(download){const url=URL.createObjectURL(new Blob(parts,{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='matchday-paper-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
     }catch{$('paper-status').textContent='Forecast history unavailable · saved data kept';}finally{$('paper-export').disabled=false;}
   }
