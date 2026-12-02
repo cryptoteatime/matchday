@@ -5,9 +5,11 @@
     { id: 'nfl', label: 'NFL', path: '/hubs/nfl' },
     { id: 'ncaaf', label: 'NCAA Football', path: '/hubs/college-football' },
     { id: 'hockey', label: 'Hockey', path: '/category/sports/hockey' },
-    { id: 'tennis', label: 'Tennis', path: '/category/sports/tennis' }
+    { id: 'tennis', label: 'Tennis', path: '/category/sports/tennis' },
+    { id: 'basketball', label: 'NBA', path: '/hubs/nba' }
   ];
   function sportOf(m) {
+    if (m.type === 'basketball_game' && /^NBA$/i.test(m.details?.league || '')) return 'basketball';
     if (m.type?.startsWith('soccer_')) return 'soccer';
     if (m.type?.startsWith('hockey_')) return 'hockey';
     if (/^tennis_tournament_(singles|doubles)$/.test(m.type)) return 'tennis';
@@ -91,7 +93,7 @@
   function normalize(m, live, now = Date.now()) {
     const sport = sportOf(m);
     const ticker = m.details?.main_game_event_ticker || m.primary_event_tickers?.find(t => /GAME|MATCH|DOUBLES/.test(t));
-    if (!sport || !ticker || !/^[A-Z0-9-]+$/i.test(ticker) || /NBA/i.test(ticker)) return null;
+    if (!sport || !ticker || !/^[A-Z0-9-]+$/i.test(ticker)) return null;
     const d = live?.details || {};
     const status = [d.status, d.widget_status, d.match_status].join(' ').toLowerCase();
     const finished = /\b(closed|finished|ended|complete|completed|final|cancelled|canceled|retired|walkover|abandoned)\b/.test(status);
@@ -127,10 +129,10 @@
       }
       if (/halftime/i.test(stage)){remaining=45*60;elapsedMinutes=45;stoppage=false;projectionEndMinutes=90;}
     } else {
-      const period = Number(sport === 'hockey' ? (d.period ?? d.current_period) : d.quarter);
-      const length = sport === 'hockey' ? 20 * 60 : 15 * 60;
+      const period = Number(sport === 'hockey' ? (d.period ?? d.current_period) : sport === 'basketball' ? (d.period ?? d.quarter) : d.quarter);
+      const length = sport === 'hockey' ? 20 * 60 : sport === 'basketball' ? 12 * 60 : 15 * 60;
       const periods = sport === 'hockey' ? 3 : 4;
-      const clockText = sport === 'hockey' ? (d.period_remaining_time ?? d.clock) : d.clock;
+      const clockText = ['hockey','basketball'].includes(sport) ? (d.period_remaining_time ?? d.clock) : d.clock;
       const clock = seconds(clockText);
       extended = period > periods;
       if (period > 0 && period <= periods && clock !== null && clock <= length) remaining = (periods - period) * length + clock;
@@ -173,7 +175,7 @@
   }
   function scoringPace(game, line, now = Date.now()) {
     if (game.sport === 'tennis') return null;
-    const duration = game.sport === 'soccer' ? 90 : 60;
+    const duration = game.sport === 'soccer' ? 90 : game.sport === 'basketball' ? 48 : 60;
     const elapsed=game.sport==='soccer'&&Number.isFinite(game.elapsedMinutes)?game.elapsedMinutes:duration-game.remaining/60;
     const soccerStoppage=game.sport==='soccer'&&game.stoppage===true&&elapsed>=90;
     if(!game.live||game.delayed||game.extended||game.scoreConflict||!Number.isFinite(game.total)||game.total<0||!Number.isFinite(elapsed)||elapsed<5||
@@ -182,7 +184,7 @@
     const perMinute=game.total/elapsed;
     const horizon=soccerStoppage?soccerHorizon(game):null,end=horizon?.end??duration;
     const projected=Number.isFinite(end)&&end>elapsed?Math.max(game.total,perMinute*end):null;
-    const result={total:game.total,perMinute,projected,unit:['nfl','ncaaf'].includes(game.sport)?'pts':'goals',stoppage:soccerStoppage,minimumEnd:Boolean(horizon?.minimumEnd),forecastEnd:end};
+    const result={total:game.total,perMinute,projected,unit:['nfl','ncaaf','basketball'].includes(game.sport)?'pts':'goals',stoppage:soccerStoppage,minimumEnd:Boolean(horizon?.minimumEnd),forecastEnd:end};
     if(!soccerStoppage&&game.scoringPrior&&[game.scoringPrior.home,game.scoringPrior.away].every(v=>Number.isFinite(v)&&v>=0)){
       // Shrink the remaining scoring rate toward the matchup's season scoring rates.
       const prior=game.scoringPrior.home+game.scoringPrior.away,exposure=duration/3*(globalThis.MatchdayForecastControls?.get(game.sport).history??1);

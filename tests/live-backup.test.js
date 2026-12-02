@@ -153,3 +153,10 @@ test('cached backup selection makes no request, preserves original source age an
  let calls=0;const s=setup(()=>{calls++;return response(data(event()));});const primary=new Map([['match',s.c.MatchdaySports.normalize(milestone,{details:{status:'live',half:'2nd',time:"45'",home_same_game_score:0,away_same_game_score:0}},time)]]);
  await s.engine.enrich([milestone],primary);const before=calls,cached=await s.engine.cached([milestone],primary);assert.equal(calls,before);assert.equal(cached.get('match').score,'1 – 0');assert.equal(cached.get('match').receivedAt,time);assert.equal((await s.engine.cached([{...milestone,start_date:'2026-11-01T12:00Z'}],primary)).get('match').score,'0 – 0');
 });
+
+test('NBA backup selects basketball/nba and matches abbreviations with regulation clock parity',()=>{
+ const {api}=setup(()=>{}),m={...milestone,type:'basketball_game',title:'DEN Nuggets at DET Pistons',details:{league:'NBA',main_game_event_ticker:'KXNBAGAME-TEST'}};
+ const p=api.plan(m);assert.equal(p.path,'basketball/nba');
+ const e={id:'123',date:m.start_date,competitions:[{status:{displayClock:'6:00',period:3,type:{state:'in',name:'STATUS_IN_PROGRESS'}},competitors:[{homeAway:'home',score:'70',team:{id:'11',abbreviation:'DET',displayName:'Detroit Pistons'}},{homeAway:'away',score:'65',team:{id:'22',abbreviation:'DEN',displayName:'Denver Nuggets'}}]}]};
+ const match=api.matchEvent(m,{leagues:[{slug:'nba'}],events:[e]});assert.ok(match);const b=api.board(m,match,time);assert.equal(b.game.remaining,1080);assert.equal(b.game.score,'65 – 70');assert.equal(b.game.sport,'basketball');
+});

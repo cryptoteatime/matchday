@@ -13,7 +13,7 @@ Hide basketball, follow games in a native side panel, and inspect sports and 15-
 ## Features
 
 - **Basketball hiding:** NBA, WNBA, college and international basketball across recognizable navigation, cards, search, carousels and direct market pages. Visibility is configurable.
-- **Sports side panel:** Soccer, NFL, NCAA Football, hockey and tennis, with live scores, upcoming games, favorites and ending-soonest sorting. Keep using the full Kalshi page beside it.
+- **Sports side panel:** Soccer, NFL, NCAA Football, hockey and tennis, plus NBA when Basketball hiding is unchecked, with live scores, upcoming games, favorites and ending-soonest sorting. Keep using the full Kalshi page beside it.
 - **Portfolio awareness:** optional read-only holdings connection, including supported combo legs. Green entered live games lead; entered upcoming games stay chronological. A page visit never establishes ownership.
 - **Compact match context:** available shots, possession, cards, corners, substitutions, lineups, scorer-off alerts and partial team/player comparisons. Coverage varies.
 - **Forecasts:** scoring pace, projected totals and soccer/tennis winner estimates where fresh evidence permits. Soccer/hockey display **Min / goal**; football displays **pts/min**.

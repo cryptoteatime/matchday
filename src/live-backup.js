@@ -19,15 +19,15 @@
   function plan(m) {
     const sport=MatchdaySports.sportOf(m),names=String(m.title||'').split(/\s+(?:at|vs\.?|@)\s+/i),start=Date.parse(m.start_date);
     if(names.length!==2||!Number.isFinite(start))return null;
-    const league=sport==='soccer'?soccer[m.details?.league]:sport==='nfl'?'nfl':sport==='ncaaf'?'college-football':sport==='hockey'&&m.details?.league==='NHL'?'nhl':null;
+    const league=sport==='soccer'?soccer[m.details?.league]:sport==='basketball'?'nba':sport==='nfl'?'nfl':sport==='ncaaf'?'college-football':sport==='hockey'&&m.details?.league==='NHL'?'nhl':null;
     if(!league)return null;
-    const path=(sport==='soccer'?'soccer':sport==='hockey'?'hockey':'football')+'/'+league;
+    const path=(sport==='soccer'?'soccer':sport==='hockey'?'hockey':sport==='basketball'?'basketball':'football')+'/'+league;
     const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(start));
     const date=['year','month','day'].map(type=>parts.find(p=>p.type===type).value).join('');
     return {sport,league,path,start,names,homeFirst:!(/\s(?:at|@)\s/i.test(m.title)),date};
   }
   function teamMatches(label,team,sport,league) {
-    if(sport==='nfl'){const abbr=/^([A-Z]{2,3})\b/.exec(label)?.[1];if(abbr)return identity(abbr)===identity(team.abbreviation);}
+    if(sport==='nfl'||sport==='basketball'){const abbr=/^([A-Z]{2,3})\b/.exec(label)?.[1];if(abbr)return identity(abbr)===identity(team.abbreviation);}
     // Sabah Masazir is the Azerbaijani Sabah FK in UEFA, never Malaysia's Sabah.
     const club=n=>sport==='soccer'&&league==='uefa.champions'&&identity(n)==='sabahmasazir'?'sabahfk':sport==='soccer'?clubIdentity(n,league):identity(n);
     return [team.location,team.displayName,team.shortDisplayName].some(n=>n&&club(label)===club(n));
@@ -67,7 +67,7 @@
       d.time=minute?`${minute[1]}${minute[2]?'+'+minute[2]:''}'`:'';
       d.half=/halftime|half time/i.test([type.name,type.description,type.detail].join(' '))?'Halftime':period===1?'1st':period===2?'2nd':period>2?'extra time':'';
       if(d.half==='Halftime')d.status_text='Halftime';else if(d.half&&d.time)d.status_text=d.half+' - '+d.time;
-    }else if(p.sport==='hockey'){d.period=period;d.period_remaining_time=clock;}
+    }else if(p.sport==='hockey'||p.sport==='basketball'){d.period=period;d.period_remaining_time=clock;}
     else {d.quarter=period;d.clock=clock;if(/halftime/i.test([type.name,type.detail,type.description].join(' '))) {d.quarter=2;d.clock='0:00';}}
     const live={milestone_id:m.id,type:m.type,details:d};
     const game=MatchdaySports.normalize(m,live,at);
@@ -78,7 +78,7 @@
     if(!game?.live||game.extended)return null;
     if(game.sport==='soccer'&&Number.isFinite(game.elapsedMinutes))return game.elapsedMinutes*60;
     if(!Number.isFinite(game.remaining))return null;
-    return (game.sport==='soccer'?90:60)*60-game.remaining;
+    return (game.sport==='soccer'?90:game.sport==='basketball'?48:60)*60-game.remaining;
   }
   function chooseBoard(primary,backup) {
     if(!backup||backup.stalled)return primary;
@@ -168,7 +168,7 @@
       const backup=await getMatch(m),matched=backup?.matched;
       // A scheduled matchup can still be matched without a live board.
       const p=plan(m),r=matched?null:p?await getBoard(p):null,match=matched||(r&&matchEvent(m,r.data));if(!match)return null;
-      const start=new Date(m.start_date),season=backup?.season||r?.data?.season,verifiedYear=Number.isInteger(season?.year)&&p.start>=Date.parse(season.startDate)&&p.start<Date.parse(season.endDate)?season.year:null,year=verifiedYear||(p.sport==='hockey'?start.getUTCFullYear()+(start.getUTCMonth()>=7?1:0):Number(m.details?.season?.year||m.details?.season_year)||(p.sport==='soccer'&&!['bra.1','usa.1','chn.1','arg.1','ecu.1'].includes(p.league)&&start.getUTCMonth()<6?start.getUTCFullYear()-1:start.getUTCFullYear()));
+      const start=new Date(m.start_date),season=backup?.season||r?.data?.season,verifiedYear=Number.isInteger(season?.year)&&p.start>=Date.parse(season.startDate)&&p.start<Date.parse(season.endDate)?season.year:null,year=verifiedYear||(['hockey','basketball'].includes(p.sport)?start.getUTCFullYear()+(start.getUTCMonth()>=7?1:0):Number(m.details?.season?.year||m.details?.season_year)||(p.sport==='soccer'&&!['bra.1','usa.1','chn.1','arg.1','ecu.1'].includes(p.league)&&start.getUTCMonth()<6?start.getUTCFullYear()-1:start.getUTCFullYear()));
       const sources=[],teams=[];
       for(let i=0;i<2;i++){
         const id=String(match.ordered[i].team.id);if(!/^\d+$/.test(id))return null;

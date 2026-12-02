@@ -4,7 +4,7 @@ Use after every logical edit. Check affected rows against the mapped tests; befo
 
 ## Required behavior
 
-- [ ] **Filtering:** basketball stays hidden across Kalshi navigation, discovery, lists and search. Soccer, NFL, NCAA football, hockey and tennis remain available. Settings control visibility.
+- [ ] **Filtering:** basketball stays hidden across Kalshi navigation, discovery, lists and search. Soccer, NFL, NCAA football, hockey and tennis remain available. Settings control visibility. Unchecking Basketball enables NBA discovery, its top-row tab and All/Favorites/Entered/Combos cards; rechecking hides them. Default remains hidden, with no NBA discovery requests. NBA uses 12-minute quarters and pts/min.
 - [ ] **Navigation:** top-row sports and 15m tabs; All, Favorites, Entered and Combos below. No redundant Live/Favorites section headings or sorting/polling banners.
 - [ ] **Settings:** General, Data, Forecasts, Portfolio and History tabs retain their relevant fields and values, without execution controls. Opening General does not query provider checks or history; History loads local reports.
 - [ ] **Appearance:** black/gray with restrained neon, transparent logo corners, orange badge, red LIVE. Compact Compare/stream controls; no redundant market links or explanatory card bloat.
@@ -104,3 +104,9 @@ Use after every logical edit. Check affected rows against the mapped tests; befo
 ## 1.70.0 Stoch RSI recording and hour warm-up
 
 - [x] Verified prospective archive/export retention, unchanged first anchors and live weights, source identity/age, full-hour warm-up, persistent bounded seed history, nonblocking quota-aware lead-in, delta transport and sidebar stability. Final package: 524 public tests; personal mocked suite: 114 tests. Actual 1.70.0 reload, full-hour BTC trace and new Stoch RSI fields in a private export verified. Personal export now tolerates legacy records without exit arrays; archive data is untouched. Versioned report records genuine feed gaps and unobserved cases.
+
+
+## 1.71.0 optional NBA
+
+- [x] Basketball remains hidden by default. Unchecking it enables NBA discovery immediately, top-row NBA and shared All/Favorites/Entered/Combos cards. Rechecking hides them without deleting favorites. No NBA discovery requests while hidden; healthy discovery is reused after toggling. NBA uses real Kalshi period/remaining clocks, 48 regulation minutes, pts/min and no regulation forecast in overtime. ESPN backup uses matched NBA teams, dates and season IDs; Compare retains available scoreboard/history. Existing sport model weights and API settings are unchanged. Focused worker/feed and rendered checkbox regressions passed.
+- [x] Full package: 528 public tests; personal overlay: 114 tests. Installed 1.71.0 NBA tab/live/upcoming cards, automatic clock updates, point pace and Grizzlies–76ers Compare verified. Restored 15m → All; existing Basketball/API/weight settings unchanged. Versioned report distinguishes tested hide cycling from observed live behavior.

@@ -57,6 +57,7 @@ article a { display: block; }
 .match-heading h2 { margin: 0; }
 .score { flex-shrink: 0; color: #f3f3f6; font: 550 15px/1.4 ui-monospace,monospace; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sport-soccer { color: var(--cyan); }.sport-nfl { color: var(--purple); }.sport-ncaaf { color: var(--pink); }.sport-hockey { color: #b9c7d5; }
+.sport-basketball { color: #ffae65; }
 .sport-tennis { color: var(--yellow); }
 .live-label { display: inline-block; margin-left: 6px; color: #ff5d6c; font-size: 8px; font-weight: 550; letter-spacing: 1px; }
 h2 { font-size: 13px; font-weight: 550; line-height: 1.5; margin: 5px 0 7px; }

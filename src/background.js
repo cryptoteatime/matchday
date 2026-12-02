@@ -1,5 +1,5 @@
 importScripts('updates.js','forecast-controls.js','sidebar-check.js','sports-research-plan.js','sports-research.js','research-candidate.js','research-math.js','research-review.js','fifteen-indicators.js','fifteen-research.js','fifteen-history.js','paper-export.js','fifteen.js','fifteen-wire.js','fifteen-stream.js','fifteen-bridge.js','soccer-events.js','sports.js','soccer-model.js','hockey-model.js','prediction-log.js','prediction-archive.js','forecast.js','feed-checks.js','settings.js','tennis.js','markets.js','tracking.js','tennis-context.js','context.js','live-backup.js','additional-feeds.js','hockey-feed.js','comparison.js','streams.js','polymarket-streams.js','portfolio.js','tim-streams.js','livetv.js','atp-streams.js','watch-catalog.js');
-const updates=MatchdayUpdates.create({storage:chrome.storage.local,fetch:(...args)=>fetch(...args),version:chrome.runtime.getManifest?.().version||'1.70.0'});
+const updates=MatchdayUpdates.create({storage:chrome.storage.local,fetch:(...args)=>fetch(...args),version:chrome.runtime.getManifest?.().version||'1.71.0'});
 const sidebarCheck=typeof chrome.runtime.getContexts==='function'?MatchdaySidebarCheck.broker(chrome.runtime):null;
 const fifteen=MatchdayFifteen.create({fetch:(url,options)=>portfolio.marketData?portfolio.marketData(url,options):fetch(url,options),storage:chrome.storage.local});
 let researchReview;
@@ -263,7 +263,7 @@ function enrichInBackground(active,prefs,track,favorites,force) {
   };
   const ordered=entries=>[...entries].sort((a,b)=>Number(track.entered.includes(b.game.id))-Number(track.entered.includes(a.game.id))||Number(favorites.includes(b.game.id))-Number(favorites.includes(a.game.id))||Number(b.game.live)-Number(a.game.live));
   Promise.allSettled([
-    run(['scoringPrior','redCardStrength','tennisPrior'],entries=>forecasts.enrich(entries.filter(({game})=>game.live&&!game.delayed&&!game.extended&&!game.scoreConflict),{priority:[...track.entered,...favorites],lookup:async(m,sport)=>{const primary=await comparisons.compare(comparisonMilestone(m),sport);if(primary.ok&&!primary.partial&&!primary.sources?.some(s=>s.stale))return primary;try{const backup=await liveBackup.compare(m);return backup?.ok?MatchdayComparison.compose(m,undefined,backup,primary):primary;}catch{return primary;}}})),
+    run(['scoringPrior','redCardStrength','tennisPrior'],entries=>forecasts.enrich(entries.filter(({game})=>game.sport!=='basketball'&&game.live&&!game.delayed&&!game.extended&&!game.scoreConflict),{priority:[...track.entered,...favorites],lookup:async(m,sport)=>{const primary=await comparisons.compare(comparisonMilestone(m),sport);if(primary.ok&&!primary.partial&&!primary.sources?.some(s=>s.stale))return primary;try{const backup=await liveBackup.compare(m);return backup?.ok?MatchdayComparison.compose(m,undefined,backup,primary):primary;}catch{return primary;}}})),
     run(['broadcast'],entries=>broadcasts.enrich(entries)),
     run(['polyBroadcast'],entries=>polymarketStreams.enrich(entries)),
     run(['timBroadcast'],entries=>timStreams.enrich(entries)),
@@ -315,9 +315,13 @@ async function load(force=false) {
   const now = Date.now();
   if (!force && cache && now - cache.fetchedAt < 12000) return cache;
   const holdings=portfolio.sync({force});
-  if (now - discoveryAt > 180000 || !discoveryAt) {
+  const followed=await chrome.storage.local.get(['matchdayFavorites','matchdayTracking','matchdayPreferences']);
+  const track=MatchdayTracking.normalize(followed.matchdayTracking);
+  const prefs=MatchdaySettings.normalize(followed.matchdayPreferences);
+  const nbaEnabled=!prefs.hiddenSports.includes('basketball');
+  if (now - discoveryAt > 180000 || !discoveryAt || nbaEnabled&&!discoveryTimes.has('basketball_game')) {
     try {
-      const types=['football_game','soccer_tournament_multi_leg','hockey_match','hockey_tournament','tennis_tournament_singles','tennis_tournament_doubles'];
+      const types=['football_game','soccer_tournament_multi_leg','hockey_match','hockey_tournament','tennis_tournament_singles','tennis_tournament_doubles',...(nbaEnabled?['basketball_game']:[])];
       const due=types.filter(type=>!discoveryTimes.has(type)||now-discoveryTimes.get(type)>=180000);
       const lists=await Promise.allSettled(due.map(milestones));
       for(const [i,result] of lists.entries())if(result.status==='fulfilled'){
@@ -331,15 +335,12 @@ async function load(force=false) {
     }catch(error){if(!milestoneInventory.length&&!trackedGames.size)throw error;}
   }
   const lives = new Map();
-  const followed=await chrome.storage.local.get(['matchdayFavorites','matchdayTracking','matchdayPreferences']);
-  const track=MatchdayTracking.normalize(followed.matchdayTracking);
-  const prefs=MatchdaySettings.normalize(followed.matchdayPreferences);
   const holdingsSnapshot=await holdings;
   const ownedEvents=new Set(holdingsSnapshot?.ok?holdingsSnapshot.eventTickers:[]),followedIds=new Set([...track.entered,...track.exited,...(followed.matchdayFavorites||[])]);
   // Keep the normal 24-hour shortlist, plus every held combo/direct game's milestone.
   const knownMilestones=new Map(milestoneInventory.map(m=>[m.id,m]));
   for(const [id,row] of trackedGames)if(!knownMilestones.has(id)&&(followedIds.has(id)||MatchdayMarkets.related(row.milestone).some(t=>ownedEvents.has(t))))knownMilestones.set(id,row.milestone);
-  discovery=[...knownMilestones.values()].filter(m=>Date.parse(m.start_date)<=now+24*3600000||followedIds.has(m.id)||MatchdayMarkets.related(m).some(t=>ownedEvents.has(t)));
+  discovery=[...knownMilestones.values()].filter(m=>(nbaEnabled||MatchdaySports.sportOf(m)!=='basketball')&&(Date.parse(m.start_date)<=now+24*3600000||followedIds.has(m.id)||MatchdayMarkets.related(m).some(t=>ownedEvents.has(t))));
 
   let scoreError;
   const predictionChecks=await predictionLog.dueIds().catch(()=>[]);

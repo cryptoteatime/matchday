@@ -30,12 +30,13 @@ test('goal ranges are discrete remaining-goal scenarios, bounded by goals alread
  for(const [sport,total,projected] of [['nfl',7,28],['ncaaf',7,28],['soccer',2,1],['hockey',null,3],['soccer',1,Infinity]])assert.equal(range(sport,total,projected),null);
 });
 
-test('approved sports include hockey and exclude basketball', () => {
+test('approved sports include optional NBA but not other basketball leagues', () => {
   assert.equal(sportOf(milestone()), 'nfl');
   assert.equal(sportOf(milestone('football_game', 'NCAAFB')), 'ncaaf');
   assert.equal(sportOf(milestone('soccer_tournament_multi_leg')), 'soccer');
   assert.equal(sportOf(milestone('hockey_match')), 'hockey');
-  assert.equal(sportOf(milestone('basketball_game', 'NBA')), null);
+  assert.equal(sportOf(milestone('basketball_game', 'NBA')), 'basketball');
+  for(const league of ['WNBA','NCAAMB','EuroLeague']) assert.equal(sportOf(milestone('basketball_game',league)),null);
   assert.equal(sportOf(milestone('tennis_tournament_singles')), 'tennis');
   assert.equal(sportOf(milestone('tennis_tournament_doubles')), 'tennis');
   assert.equal(sportOf(milestone('table_tennis_match')), null);
@@ -206,4 +207,13 @@ test('a quiet pregame scoreboard cannot mark an upcoming entered NFL game as del
  const m={...milestone(),title:'GB Packers at LA Rams',start_date:new Date(now+3*3600000).toISOString()};
  const g=normalize(m,live({status:'scheduled',widget_status:'none',quarter:1,clock:'15:00',last_updated_ts:now/1000-600,live_data_delayed:true}),now);
  assert.equal(g.future,true);assert.equal(g.live,false);assert.equal(g.delayed,false);assert.equal(scoringPace(g,null,now),null);
+});
+
+test('NBA uses Kalshi period clocks, 48 regulation minutes, point pace and no overtime projection',()=>{
+ const m=milestone('basketball_game','NBA','KXNBAGAME-26DEC01TEST');
+ const g=normalize(m,live({status:'live',period:3,period_remaining_time:'6:00',home_points:70,away_points:65}),now);
+ assert.equal(g.sport,'basketball');assert.equal(g.stage,'Q3 · 6:00');assert.equal(g.remaining,1080);assert.equal(g.total,135);assert.equal(g.score,'65 – 70');
+ const p=scoringPace(g,null,now);assert.equal(p.unit,'pts');assert.equal(p.perMinute,4.5);assert.equal(p.projected,216);assert.equal(context.MatchdaySports.paceDisplay(g.sport,p).label,'pts/min');
+ const ot=normalize(m,live({status:'live',period:5,period_remaining_time:'3:00',home_points:110,away_points:110}),now);assert.equal(ot.extended,true);assert.equal(ot.remaining,null);assert.equal(scoringPace(ot,null,now),null);
+ assert.equal(normalize(m,live({status:'closed'}),now),null);
 });
