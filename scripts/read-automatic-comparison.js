@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {extract,checkCandidate,coverage} from './lib/research-math.js';
+import {readFifteenExport} from './lib/read-fifteen-export.js';
 const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
 const digest=v=>createHash('sha256').update(JSON.stringify(canonical(v))).digest('hex');
 // Browser and Node Math implementations can differ by a few floating-point
@@ -16,8 +17,15 @@ function sameScores(a,b){
 export function readAutomaticComparison(data,candidate){
  const state=data?.summary?.comparison;if(!state||state.status!=='ready')return {status:state?.status||'unavailable',counts:state?.counts||null};
  if(state.experiment!==candidate.experiment||state.fingerprint!==digest(candidate)||state.automaticPromotion!==false||state.productionChanged!==false||!Number.isFinite(state.completedAt)||state.completedAt>data.exportedAt)throw Error('Invalid sealed comparison');
- const snapshot={...data,exportedAt:state.completedAt},rows=extract(snapshot,candidate.modelVersion,[30,60,120,300,600]).rows.filter(r=>r.open>=candidate.futureOpenAtOrAfter);
+ const sealed=state.cohortRecords;
+ if(sealed!==undefined&&!Array.isArray(sealed))throw Error('Invalid sealed comparison evidence');
+ const snapshot={...data,records:sealed||data.records,exportedAt:state.completedAt},rows=extract(snapshot,candidate.modelVersion,[30,60,120,300,600]).rows.filter(r=>r.open>=candidate.futureOpenAtOrAfter);
  if(digest(rows)!==state.cohortSha256)throw Error('Saved comparison cohort is missing or changed');
+ if(sealed){
+  const ids=new Set(sealed.map(r=>r.id)),retained=data.records.filter(r=>ids.has(r.id));
+  const actual=extract({...snapshot,records:retained},candidate.modelVersion,[30,60,120,300,600]).rows.filter(r=>r.open>=candidate.futureOpenAtOrAfter),present=new Set(retained.map(r=>r.id));
+  if(digest(actual)!==digest(rows.filter(r=>present.has(r.id))))throw Error('Retained comparison source changed');
+ }
  const replay=checkCandidate(snapshot,candidate),{audit:replayAudit,...scoredReplay}=replay,{audit:storedAudit,...scoredStored}=state.result;
  if(!sameScores(scoredReplay,scoredStored)||JSON.stringify(canonical(coverage(rows,candidate).counts))!==JSON.stringify(canonical(state.counts)))throw Error('Saved comparison does not match replay');
  const assetCounts={};for(const r of rows.filter(r=>r.stage===120))assetCounts[r.asset]=(assetCounts[r.asset]||0)+1;
@@ -27,6 +35,6 @@ export function readAutomaticComparison(data,candidate){
 }
 if(process.argv[1]&&fileURLToPath(import.meta.url)===fs.realpathSync(process.argv[1])){
  const [input,output]=process.argv.slice(2);if(!output)throw Error('Usage: node scripts/read-automatic-comparison.js export.json report.md');
- const data=JSON.parse(fs.readFileSync(input,'utf8')),candidate=JSON.parse(fs.readFileSync(new URL('../reports/fifteen-calibration-candidate-1.json',import.meta.url),'utf8')),review=readAutomaticComparison(data,candidate);
+ const data=await readFifteenExport(input),candidate=JSON.parse(fs.readFileSync(new URL('../reports/fifteen-calibration-candidate-1.json',import.meta.url),'utf8')),review=readAutomaticComparison(data,candidate);
  if(review.status==='ready')fs.writeFileSync(output,review.markdown);console.log(JSON.stringify({status:review.status,cohortSha256:review.cohortSha256,counts:review.counts,productionChanged:false}));
 }

@@ -10,7 +10,7 @@ function harness(rows=fixtures(99)){
  const c=vm.createContext({crypto:webcrypto,TextEncoder,fetch:()=>assert.fail('research must not fetch')});for(const n of ['research-candidate.js','research-math.js','research-review.js'])vm.runInContext(source(n),c);
  let clock=Date.parse('2026-12-01T12:00:00Z'),reads=0,writes=0,compares=0,failWrite=false;const saved={matchdayLiveExitControl:{enabled:false},other:'preserved'},store={get:async()=>structuredClone(saved),set:async v=>{writes++;if(failWrite)throw Error('quota');Object.assign(saved,structuredClone(v));}},math={...c.MatchdayResearchMath,checkCandidate:(...a)=>{compares++;return c.MatchdayResearchMath.checkCandidate(...a);}};
  const make=(options={})=>c.MatchdayResearchReview.create({storage:store,candidate,records:async()=>{reads++;return structuredClone(rows);},now:()=>clock,math,...options});
- return {c,saved,store,make,set rows(v){rows=v;},set failWrite(v){failWrite=v;},get reads(){return reads;},get writes(){return writes;},get compares(){return compares;}};
+ return {c,saved,store,make,advance:n=>clock+=n,set rows(v){rows=v;},set failWrite(v){failWrite=v;},get reads(){return reads;},get writes(){return writes;},get compares(){return compares;}};
 }
 test('automatic comparison waits for independent coverage, runs once even on a losing candidate and survives restart',async()=>{
  const h=harness(),engine=h.make();let s=await engine.check();assert.equal(s.status,'collecting');assert.equal(s.counts.windows,99);assert.equal(h.compares,0);
@@ -47,4 +47,20 @@ test('sealed replay accepts only floating-point noise and retains exact counts, 
   s=>delete s.result.stages[2].paired,
   s=>s.result.stages[2].current.brier=null
  ]){const changed=structuredClone(original);mutate(changed.summary.comparison);assert.throws(()=>readAutomaticComparison(changed,candidate),/does not match replay/);}
+});
+
+function evidenceStore(){const saved=new Map();let fail=false;return {saved,set fail(v){fail=v;},get:async key=>structuredClone(saved.get(key)),put:async v=>{if(fail)throw Error('evidence write failed');const old=saved.get(v.key);if(old)assert.deepEqual(v,old);saved.set(v.key,structuredClone(v));}};}
+test('comparison inputs persist before ready metadata and replay after source retention loss without rescanning',async()=>{
+ const {readAutomaticComparison}=await import('../scripts/read-automatic-comparison.js'),h=harness(fixtures(100)),evidence=evidenceStore(),e=h.make({evidence});evidence.fail=true;assert.equal((await e.check()).status,'error');assert.equal(h.saved.matchdayFifteenReviews,undefined);evidence.fail=false;const state=await e.check();assert.equal(state.status,'ready');assert.equal(evidence.saved.size,1);const before=JSON.stringify(h.saved);
+ const restarted=h.make({evidence,records:async()=>assert.fail('sealed comparison must not rescan records')});assert.equal((await restarted.check()).cohortSha256,state.cohortSha256);const exported=await restarted.status({includeEvidence:true});assert.equal(exported.cohortRecords.length,100);assert.equal((await restarted.status()).cohortRecords,undefined);assert.equal(JSON.stringify(h.saved),before);
+ const data={schema:1,kind:'matchday-fifteen-paper',exportedAt:Date.parse('2026-12-02T12:00:00Z'),summary:{comparison:exported},records:[]};assert.equal(readAutomaticComparison(data,candidate).status,'ready');data.records=fixtures(1);assert.equal(readAutomaticComparison(data,candidate).status,'ready');data.records[0].anchors[120].yes=.8;assert.throws(()=>readAutomaticComparison(data,candidate),/Retained comparison source changed/);data.records=[];data.summary.comparison.cohortRecords[0].anchors[120].yes=.8;assert.throws(()=>readAutomaticComparison(data,candidate),/cohort is missing or changed/);
+});
+test('old comparison evidence is recovered only from exact original inputs, without changing state or source forecasts',async()=>{
+ const rows=fixtures(100),h=harness(rows),state=await h.make().check(),before=JSON.stringify(h.saved),evidence=evidenceStore();h.rows=[];const e=h.make({evidence});assert.equal((await e.check()).status,'error');assert.equal(evidence.saved.size,0);assert.equal(JSON.stringify(h.saved),before);
+ const old={schema:1,kind:'matchday-fifteen-paper',exportedAt:state.completedAt,summary:{comparison:state},records:structuredClone(rows)};old.records[0].anchors[120].yes=.8;await assert.rejects(e.restore(old),/changed/);assert.equal(evidence.saved.size,0);old.records=rows;const recovered=await e.restore(old);assert.equal(recovered.cohortSha256,state.cohortSha256);assert.equal(recovered.records,100);assert.equal((await e.status({includeEvidence:true})).cohortRecords.length,100);assert.equal(JSON.stringify(h.saved),before);
+ const proof=evidence.saved.values().next().value;proof.records[0].outcome.result='no';const restart=h.make({evidence});assert.equal((await restart.check()).status,'error');assert.equal(JSON.stringify(h.saved),before);
+});
+
+test('metadata failure after sealing remains retryable when time advances without overwriting earlier proof',async()=>{
+ const h=harness(fixtures(100)),evidence=evidenceStore(),e=h.make({evidence});h.failWrite=true;assert.equal((await e.check()).status,'error');assert.equal(evidence.saved.size,1);const original=JSON.stringify([...evidence.saved]);h.advance(60000);h.failWrite=false;assert.equal((await e.check()).status,'ready');assert.equal(evidence.saved.size,2);assert.equal(JSON.stringify([...evidence.saved].slice(0,1)),original);assert.equal((await e.status({includeEvidence:true})).cohortRecords.length,100);
 });

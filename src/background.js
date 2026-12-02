@@ -4,7 +4,7 @@ const sidebarCheck=typeof chrome.runtime.getContexts==='function'?MatchdaySideba
 const fifteen=MatchdayFifteen.create({fetch:(url,options)=>portfolio.marketData?portfolio.marketData(url,options):fetch(url,options),storage:chrome.storage.local});
 let researchReview;
 const fifteenHistory=MatchdayFifteenHistory.create({onResultsUpdated:()=>researchReview?.check(),storage:chrome.storage.local});
-researchReview=MatchdayResearchReview.create({storage:chrome.storage.local,records:()=>fifteenHistory.researchRecords(),candidate:MatchdayResearchCandidate});
+researchReview=MatchdayResearchReview.create({storage:chrome.storage.local,records:()=>fifteenHistory.comparisonRecords(),candidate:MatchdayResearchCandidate,evidence:fifteenHistory.comparisonEvidence});
 researchReview.check().catch(()=>{});
 let historyFlight,lastFullScan=0,monitorFlight,priceLease=0;
 async function ensureMonitor(prices=false){if(prices)priceLease=Date.now()+45000;if(!chrome.offscreen?.createDocument||!chrome.runtime.getContexts)return;if(monitorFlight)return monitorFlight;monitorFlight=(async()=>{const url=chrome.runtime.getURL('monitor.html'),contexts=await chrome.runtime.getContexts({contextTypes:['OFFSCREEN_DOCUMENT'],documentUrls:[url]});if(!contexts.length)await chrome.offscreen.createDocument({url:'monitor.html',reasons:['WORKERS'],justification:'Run shared read-only price streaming and forecast collection without a visible sidebar.'});})().catch(()=>{}).finally(()=>monitorFlight=undefined);return monitorFlight;}
@@ -38,7 +38,7 @@ const fifteenStream=MatchdayFifteenStream.create({Socket:PriceSocket,auth:()=>po
   if(!fifteenPush)fifteenPush=setTimeout(()=>{fifteenPush=undefined;const data=fifteen.snapshot?.();if(data)publishFifteen(data);},1000);
   return true;
 }});
-MatchdayPaperExport.listen({runtime:chrome.runtime,exportData:async()=>{const data=await fifteenHistory.report(true);data.summary.comparison=await researchReview.status();data.summary.feed={...fifteen.status?.(),stream:{...fifteenStream.status(),bridge:PriceSocket.status?.()}};return data;}});
+MatchdayPaperExport.listen({runtime:chrome.runtime,exportData:async()=>{const data=await fifteenHistory.report(true);data.summary.comparison=await researchReview.status({includeEvidence:true});data.summary.feed={...fifteen.status?.(),stream:{...fifteenStream.status(),bridge:PriceSocket.status?.()}};return data;}});
 chrome.webRequest?.onSendHeaders.addListener(d=>fifteenStream.observeHandshake(d),{urls:['wss://external-api-ws.kalshi.com/trade-api/ws/v2'],types:['websocket']},['requestHeaders','extraHeaders']);
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(console.error);
 const BASE = 'https://api.elections.kalshi.com/trade-api/v2';
@@ -483,7 +483,7 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
     Promise.allSettled([holdings,comboFlight]).then(()=>chrome.runtime.sendMessage?.({type:'matchday:fifteen-meta',...fifteenMetadata()})).catch(()=>{});
     fifteen.read().then(data=>{if(Date.now()<priceLease)fifteenStream.watch(data.rows,{until:priceLease}).catch(()=>{});respond(message.wire===1?{ok:true,frame:publishFifteen(data),meta:fifteenMetadata()}:{ok:true,...data,meta:fifteenMetadata()});fifteenHistory.observe(fifteen.researchBoard(data)).catch(()=>{});}).catch(e=>respond({ok:false,message:/^(Price feed|Matchday scan|Quotes delayed|Incomplete market)/.test(e.message)?e.message:'Couldn’t update 15m prices. Waiting for fresh data.'}));return true;
   }
-  if(ownSidebar&&message?.type==='matchday:paper-report'){fifteenHistory.report(message.export===true).then(async data=>{const target=message.export?data.summary:data;target.comparison=await researchReview.status();if(message.export&&data.summary)data.summary.feed={...fifteen.status?.(),stream:{...fifteenStream.status(),bridge:PriceSocket.status?.()}};respond({ok:true,data});}).catch(()=>respond({ok:false}));return true;}
+  if(ownSidebar&&message?.type==='matchday:paper-report'){fifteenHistory.report(message.export===true).then(async data=>{const target=message.export?data.summary:data;target.comparison=await researchReview.status({includeEvidence:message.export===true});if(message.export&&data.summary)data.summary.feed={...fifteen.status?.(),stream:{...fifteenStream.status(),bridge:PriceSocket.status?.()}};respond({ok:true,data});}).catch(()=>respond({ok:false}));return true;}
   if(ownSidebar&&message?.type==='matchday:prediction-report'){
     (async()=>{if(message.check===true){await predictionLog.retryResults();await readScores(true);}const data=await (message.export===true?predictionLog.exportData():predictionLog.report());data.sportsComparisons=await sportsResearch.status();return data;})().then(data=>respond({ok:true,data})).catch(()=>respond({ok:false,message:'Prediction history could not be read. Existing data has been kept.'}));return true;
   }

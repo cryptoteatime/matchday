@@ -158,4 +158,6 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, tests, privacy and research r
 
 MIT for project source. Provider data, fixtures, trademarks and broadcasts retain their owners' rights. Matchday is independent and not affiliated with or endorsed by Kalshi or the listed providers.
 
+15m forecast records are retained without automatic count or age deletion. Completed automatic comparisons keep a separate immutable copy of their original inputs, included in history exports for replay. Browser storage still depends on available disk space; keep exports as backups. The comparison reader processes large exports one record at a time.
+
 Stoch RSI values, zones, slopes, crossover intervals and source times are recorded prospectively with new 15m forecast anchors and motion observations. Older records remain unchanged; these features are available in history exports for later flip/continuation reviews and do not affect live probabilities.
