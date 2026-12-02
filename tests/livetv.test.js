@@ -117,3 +117,8 @@ test('detail work has a time budget as well as a count limit and continues with 
  const engine=a.create({now:()=>now,storage:{get:async()=>({}),set:async()=>{}},fetch:async url=>{if(indexUrl(url))return {ok:true,text:async()=>schedule};details++;wall+=5001;const g=repaired.find(g=>url.includes('/'+g.id+'_'));return {ok:true,text:async()=>readFileSync(new URL(`fixtures/livetv-${g.file}-20261124.html`,import.meta.url),'utf8')};}}),games=repaired.map(g=>({game:{...g}}));
  await engine.enrich(games);assert.equal(details,2);assert.equal(games.filter(x=>x.game.liveTvBroadcast).length,2);await engine.enrich(games);assert.equal(details,4);assert.equal(games.filter(x=>x.game.liveTvBroadcast).length,4);
 });
+
+test('LiveTV NBA matches exact franchises and competition without confusing other basketball leagues',()=>{
+ const c=vm.createContext({AbortSignal,URLSearchParams});for(const f of ['tim-streams.js','livetv.js'])vm.runInContext(read(f),c);const a=c.MatchdayLiveTV,g={sport:'basketball',league:'NBA',title:'MEM Grizzlies at PHI 76ers',start:game.start},entry={path:'/enx/eventinfo/123_memphis_philadelphia/',competition:'Basketball. NBA',teams:['Memphis Grizzlies','Philadelphia 76ers']};
+ assert.equal(a.matches(g,entry),true);assert.equal(a.matches(g,{...entry,competition:'Basketball. WNBA'}),false);assert.equal(a.matches({...g,title:'MEM Grizzlies at PHX Suns'},entry),false);
+});

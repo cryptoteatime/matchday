@@ -4,7 +4,7 @@
   const key=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
   const aliases={hammarbyif:'hammarby',ifkgoteborg:'goteborg',orgryteis:'orgryte',kalmarff:'kalmar',tractortabriz:'tractor',alquwaaljawiya:'airforce'};
   const team=s=>{const k=key(String(s||'').replace(/\b(?:FC|SC|PFC|FSC)\b/gi,''));return aliases[k]||k;};
-  const leagueAliases={epl:'premierleague',englishpremierleague:'premierleague',germanbundesliga:'bundesliga',greecesuperleague:'superleague',greeksuperleague:'superleague',ncaacollegefootball:'ncaaf',ncaafootball:'ncaaf',collegefootball:'ncaaf',profootball:'nfl'};
+  const leagueAliases={nationalbasketballassociation:'nba',epl:'premierleague',englishpremierleague:'premierleague',germanbundesliga:'bundesliga',greecesuperleague:'superleague',greeksuperleague:'superleague',ncaacollegefootball:'ncaaf',ncaafootball:'ncaaf',collegefootball:'ncaaf',profootball:'nfl'};
   const league=s=>leagueAliases[key(s)]||key(s);
   const slug=s=>typeof s==='string'&&/^[a-z0-9][a-z0-9-]{0,199}$/.test(s);
   function slim(data) {
@@ -21,14 +21,15 @@
     });
   }
   function match(game,entries,now=Date.now()) {
-    const sport={soccer:'soccer',nfl:'football',ncaaf:'football',hockey:'hockey',tennis:'tennis'}[game.sport];
-    const names=String(game.title||'').split(/\s+(?:at|vs\.?|@)\s+/i).map(team),start=Date.parse(game.start);
+    const sport={soccer:'soccer',nfl:'football',ncaaf:'football',hockey:'hockey',tennis:'tennis',basketball:'basketball'}[game.sport];
+    const teamFor=n=>game.sport==='basketball'&&globalThis.MatchdayTimStreams?MatchdayTimStreams.teamKey(n,game.sport,game.league):team(n);
+    const names=String(game.title||'').split(/\s+(?:at|vs\.?|@)\s+/i).map(teamFor),start=Date.parse(game.start);
     if(!sport||!game.live||names.length!==2||names.some(n=>!n)||!Number.isFinite(start)||Math.abs(now-start)>18*3600000)return null;
     const found=entries.filter(e=>{
       if(!e.sports.includes(sport)||Math.abs(Date.parse(e.start)-start)>30*60000||e.teams.length!==2)return false;
       // Tennis tours/tournaments are labeled differently. Exact players + kickoff + sport are required.
       if(game.sport!=='tennis'&&![e.league.name,e.league.slug].some(n=>league(n)===league(game.league)))return false;
-      const same=(name,t)=>[t.name,t.alias,t.safeName].some(n=>n&&team(n)===name);
+      const same=(name,t)=>[t.name,t.alias,t.safeName].some(n=>n&&teamFor(n)===name);
       return same(names[0],e.teams[0])&&same(names[1],e.teams[1])||same(names[0],e.teams[1])&&same(names[1],e.teams[0]);
     });
     return found.length===1?{source:'Polymarket US',slug:found[0].slug,league:found[0].league.slug,start:game.start}:null;

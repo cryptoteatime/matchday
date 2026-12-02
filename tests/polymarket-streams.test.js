@@ -33,3 +33,10 @@ test('Watch prefers Polymarket over AFC broadcasts, safely links Polymarket list
  g.broadcast={source:'The AFC Hub',id:'JH6aqUX3ItI',start};assert.equal(c.MatchdayStreams.link(g).label,'Polymarket');
  delete g.broadcast;g.polyBroadcast.slug='../bad';assert.equal(c.MatchdayStreams.link(g).label,'Google');g.polyBroadcast.slug=event.slug;g.polyBroadcast.start='2020-01-01';assert.equal(c.MatchdayStreams.link(g).label,'Google');
 });
+
+test('NBA Polymarket streams normalize franchises and still require explicit stream proof, league and kickoff',()=>{
+ const c=vm.createContext({URLSearchParams,AbortSignal});for(const f of ['tim-streams.js','polymarket-streams.js'])vm.runInContext(read(f),c);const a=c.MatchdayPolymarketStreams;
+ const g={sport:'basketball',league:'NBA',title:'MEM Grizzlies at PHI 76ers',start,live:true},e={...event,slug:'nba-mem-phi',tags:[{sport:{slug:'basketball'}},{league:{name:'NBA',slug:'nba'}}],teams:[{name:'Memphis Grizzlies'},{name:'Philadelphia 76ers'}]};
+ assert.equal(a.match(g,a.slim({events:[e]}),now).slug,e.slug);
+ for(const patch of [{streamProvider:'',livestreamUrl:null},{startTime:'2026-11-23T20:00:00Z'},{tags:[{sport:{slug:'basketball'}},{league:{name:'WNBA',slug:'wnba'}}]},{teams:[{name:'Memphis Grizzlies'},{name:'Phoenix Suns'}]}])assert.equal(a.match(g,a.slim({events:[{...e,...patch}]}),now),null);
+});

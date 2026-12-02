@@ -62,3 +62,9 @@ test('all uniquely matched extra providers remain available even when a higher-p
  const c=setup(),a=c.MatchdayWatchCatalog,entries=['soda','daddy'].map(provider=>a.entry({title:g.title,sport:'soccer',start:Date.parse(g.start),url:provider==='soda'?'https://fantasticsoda.com/#/fizz/match/confirmed':'https://thedaddy.li/watch.php?id=164'},provider,now));assert.equal(a.findAll(g,entries,now).length,2);
  const store={};const engine=a.create({fetch:async()=>({ok:false,status:503,headers:{get:()=>null}}),storage:{get:async()=>store,set:async v=>Object.assign(store,v)},now:()=>now});for(const e of entries)await engine.remember(e.provider,[{title:g.title,sport:'soccer',start:Date.parse(g.start),url:e.url}]);const active=[{game:{...g,liveTvBroadcast:{source:'LiveTV',path:'/enx/eventinfo/123_game/',start:g.start}}}];await engine.enrich(active);assert.equal(active[0].game.extraBroadcasts.length,2);assert.equal(active[0].game.extraBroadcast.provider,'soda');
 });
+
+test('NBA fallback catalogs normalize franchise names, reject other leagues and retain direct alternatives',()=>{
+ const c=setup(),a=c.MatchdayWatchCatalog,g={sport:'basketball',league:'NBA',title:'MEM Grizzlies at PHI 76ers',start:new Date(now).toISOString(),live:true};
+ const e=a.entry({sport:'basketball',league:'NBA',teams:['Memphis Grizzlies','Philadelphia 76ers'],start:now,url:'https://fantasticsoda.com/#/fizz/match/nba-mem-phi'},'soda',now);assert.ok(e);assert.equal(a.matches(g,e,now),true);assert.equal(a.matches({...g,title:'Memphis Grizzlies at Phoenix Suns'},e,now),false);assert.equal(a.matches(g,{...e,league:'WNBA'},now),false);assert.equal(a.matches({...g,start:new Date(now+3600000).toISOString()},e,now),false);assert.equal(a.findAll(g,[e],now).length,1);assert.equal(a.readIntent(a.intent(g)).sport,'basketball');
+ assert.equal(a.entry({...e,sport:'basketball',teams:['First','Second']},'soda',now),null);
+});

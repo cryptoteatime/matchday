@@ -27,21 +27,22 @@
     if(p.id==='corner'||p.id==='sportontv'){if(u.pathname==='/'&&!u.hash||/token|signature|auth|key=/i.test(u.href))return null;}
     return u.href;
   }
-  const sport=value=>({soccer:'soccer',football:'soccer',pilkanozna:'soccer',pilkanoznawazne:'soccer',hockey:'hockey',icehockey:'hockey',hokej:'hockey',tennis:'tennis',tenis:'tennis',nfl:'nfl',americanfootball:'american',american:'american',ncaaf:'ncaaf',ncaafootball:'ncaaf'}[key(value)]||null);
+  const sport=value=>({nba:'basketball',basketball:'basketball',koszykowka:'basketball',soccer:'soccer',football:'soccer',pilkanozna:'soccer',pilkanoznawazne:'soccer',hockey:'hockey',icehockey:'hockey',hokej:'hockey',tennis:'tennis',tenis:'tennis',nfl:'nfl',americanfootball:'american',american:'american',ncaaf:'ncaaf',ncaafootball:'ncaaf'}[key(value)]||null);
   function entry(raw,provider,at=Date.now()){
     const p=source(provider),names=Array.isArray(raw?.teams)?raw.teams:split(raw?.title),s=sport(raw?.sport),start=raw?.start;
     const url=p&&safeURL(raw?.url,p.id);
+    if(s==='basketball'&&(!globalThis.MatchdayTimStreams||!Array.isArray(names)||names.some(n=>!MatchdayTimStreams.nbaTeamKey(n))))return null;
     if(!url||!s||!Array.isArray(names)||names.length!==2||names.some(n=>typeof n!=='string'||!n.trim()||n.length>120)||new Set(names.map(key)).size!==2||!Number.isFinite(start)||Math.abs(start-at)>7*86400000)return null;
     return {provider:p.id,label:p.label,url,teams:names.map(n=>n.trim()),sport:s,start,league:typeof raw.league==='string'?raw.league.slice(0,100):'',seenAt:at};
   }
   function teamKey(n,g){
     if(g.sport==='soccer'&&typeof MatchdayLiveTV!=='undefined')return MatchdayLiveTV.teamKey(n,g);
-    if(['nfl','hockey'].includes(g.sport)&&typeof MatchdayTimStreams!=='undefined')return MatchdayTimStreams.teamKey(n,g.sport,g.league);
+    if(['nfl','hockey','basketball'].includes(g.sport)&&typeof MatchdayTimStreams!=='undefined')return MatchdayTimStreams.teamKey(n,g.sport,g.league);
     return key(n);
   }
   function matches(g,e,now=Date.now()){
     const names=split(g.title),start=Date.parse(g.start);
-    if(!e||!['soccer','nfl','ncaaf','hockey','tennis'].includes(g.sport)||!(e.sport===g.sport||e.sport==='american'&&['nfl','ncaaf'].includes(g.sport))||names.length!==2||!Number.isFinite(start)||Math.abs(start-e.start)>30*60000||now-e.seenAt>6*3600000||e.seenAt>now+5000)return false;
+    if(!e||!['soccer','nfl','ncaaf','hockey','tennis','basketball'].includes(g.sport)||!(e.sport===g.sport||e.sport==='american'&&['nfl','ncaaf'].includes(g.sport))||names.length!==2||!Number.isFinite(start)||Math.abs(start-e.start)>30*60000||now-e.seenAt>6*3600000||e.seenAt>now+5000)return false;
     if(e.league&&g.league&&typeof MatchdayLiveTV!=='undefined'&&MatchdayLiveTV.leagueKey(e.league)!==MatchdayLiveTV.leagueKey(g.league))return false;
     const female=s=>/women|\(w\)|liga\s*f|femenin/i.test(s||'');
     if(g.sport==='soccer'&&female([g.league,g.title].join(' '))!==female([e.league,...e.teams].join(' ')))return false;
@@ -66,7 +67,7 @@
       if(token[0].includes('card__meta')){category=text(chunk.split('</div>')[0]);continue;}
       const d=/\b(\d{1,2})(?:st|nd|rd|th)?\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(\d{4})\b/i.exec(day||''),time=/data-time=["'](\d{2}):(\d{2})["']/.exec(chunk);
       const title=text(/class=["']schedule__eventTitle["'][^>]*>([\s\S]*?)<\/span>/.exec(chunk)?.[1]);
-      const kind=/ncaaf|college.*football|football.*ncaa/i.test(category)?'ncaaf':/\bnfl\b/i.test(category)?'nfl':/hockey/i.test(category)?'hockey':/tennis/i.test(category)?'tennis':/soccer|premiership|championship|league (?:one|two)/i.test(category)?'soccer':null;
+      const kind=/\bnba\b/i.test(category)?'basketball':/ncaaf|college.*football|football.*ncaa/i.test(category)?'ncaaf':/\bnfl\b/i.test(category)?'nfl':/hockey/i.test(category)?'hockey':/tennis/i.test(category)?'tennis':/soccer|premiership|championship|league (?:one|two)/i.test(category)?'soccer':null;
       if(!d||!time||!kind)continue;
       if(+time[1]>23||+time[2]>59)continue;
       const month=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(d[2].toLowerCase()),start=Date.UTC(+d[3],month,+d[1],+time[1],+time[2]);
@@ -77,7 +78,7 @@
     return out;
   }
   function intent(g){return 'https://fantasticsoda.com/?matchday='+encodeURIComponent(JSON.stringify({title:g.title,sport:g.sport,league:g.league,start:g.start}))+'#/fizz/all';}
-  function readIntent(url){try{const u=new URL(url);if(u.origin!=='https://fantasticsoda.com'||u.search.length>1200)return null;const g=JSON.parse(u.searchParams.get('matchday'));if(!g||typeof g.title!=='string'||g.title.length>250||split(g.title).length!==2||!['soccer','nfl','ncaaf','hockey','tennis'].includes(g.sport)||!Number.isFinite(Date.parse(g.start)))return null;return g;}catch{return null;}}
+  function readIntent(url){try{const u=new URL(url);if(u.origin!=='https://fantasticsoda.com'||u.search.length>1200)return null;const g=JSON.parse(u.searchParams.get('matchday'));if(!g||typeof g.title!=='string'||g.title.length>250||split(g.title).length!==2||!['soccer','nfl','ncaaf','hockey','tennis','basketball'].includes(g.sport)||!Number.isFinite(Date.parse(g.start)))return null;return g;}catch{return null;}}
   function create({fetch:request,storage,now=()=>Date.now()}){
     let saved={feeds:{},learned:[]},flight,writes=Promise.resolve();const ready=storage.get('matchdayWatchCatalog').then(v=>{if(v.matchdayWatchCatalog?.version===1)saved=v.matchdayWatchCatalog;}).catch(()=>{});
     const persist=()=>{writes=writes.catch(()=>{}).then(()=>storage.set({matchdayWatchCatalog:{...saved,version:1}})).catch(()=>{});return writes;};
@@ -86,7 +87,7 @@
       saved.learned=[...new Map([...saved.learned.filter(e=>now()-e.seenAt<6*3600000),...parsed].map(e=>[e.url,e])).values()].slice(0,1000);await persist();return true;
     }
     async function enrich(active){await ready;for(const {game:g} of active){delete g.extraBroadcast;delete g.extraBroadcasts;}
-      const eligible=active.filter(({game:g})=>['soccer','nfl','ncaaf','hockey','tennis'].includes(g.sport)&&Date.parse(g.start)>now()-6*3600000&&Date.parse(g.start)<now()+36*3600000);
+      const eligible=active.filter(({game:g})=>['soccer','nfl','ncaaf','hockey','tennis','basketball'].includes(g.sport)&&Date.parse(g.start)>now()-6*3600000&&Date.parse(g.start)<now()+36*3600000);
       if(!eligible.length)return;
       const feeds=[{id:'daddy',url:'https://thedaddy.li/',parse:daddy},{id:'streamic',url:'https://streamic.st/api/getEvents.php',parse:body=>streamic(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(body.trim()),c=>c.charCodeAt(0)))),now())}];
       if(!flight)flight=Promise.all(feeds.map(async f=>{

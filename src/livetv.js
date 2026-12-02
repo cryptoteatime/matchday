@@ -7,7 +7,7 @@
     'Brasileiro Serie A':'Football. Brazil. Serie A',EPL:'Football. England. Premier League','English Premier League':'Football. England. Premier League','La Liga':'Football. Spain. Primera Division','Spanish Liga F':'Football. Spain. Women. Primera Division','Serie A':'Football. Italy. Serie A',Bundesliga:'Football. Germany. Bundesliga','German Bundesliga':'Football. Germany. Bundesliga','Ligue 1':'Football. France. Ligue 1',MLS:'Football. USA. MLS',
     'EFL Championship':'Football. England. Championship',Championship:'Football. England. Championship','EFL League One':'Football. England. League One','EFL League Two':'Football. England. League Two','English National League':'Football. England. National League','Scottish Premiership':'Football. Scotland. Premiership','Serie B':'Football. Italy. Serie B','Serie C':'Football. Italy. Serie C','Egyptian Premier League':'Football. Egypt. Premier League','South African Premiership':'Football. South Africa. PSL','Colombian Liga DIMAYOR':'Football. Colombia. Primera A','Indian Super League':'Football. India. Super League','Japan J1 League':'Football. Japan. J League','Japan J2 League':'Football. Japan. J2 League','Chinese Super League':'Football. China. Super League','China Super League':'Football. China. Super League','Slovakian Cup':'Football. Slovakia. Cup','Slovenian Cup':'Football. Slovenia. Cup','Serbian SuperLiga':'Football. Serbia. Superliga','Ukrainian Premier League':'Football. Ukraine. Premier League','USL Super League Women':'Football. USA. Women. USL',
     'La Liga 2':'Football. Spain. Segunda Division','Ligue 2':'Football. France. Ligue 2',Eredivisie:'Football. Netherlands. Eredivisie','Primeira Liga':'Football. Portugal. Primeira Liga','Greece Super League':'Football. Greece. Super League',
-    NHL:'Ice Hockey. NHL',NFL:'American Football. NFL','NCAA Football':'American Football. NCAA'
+    NBA:'Basketball. NBA',NHL:'Ice Hockey. NHL',NFL:'American Football. NFL','NCAA Football':'American Football. NCAA'
   };
   const decode=s=>String(s||'').replace(/&(?:amp|nbsp|ndash|mdash|quot|apos);|&#(?:x[0-9a-f]+|\d+);/gi,m=>{const simple={'&amp;':'&','&nbsp;':' ','&ndash;':'–','&mdash;':'—','&quot;':'"','&apos;':"'"};if(simple[m.toLowerCase()])return simple[m.toLowerCase()];const n=m[2].toLowerCase()==='x'?parseInt(m.slice(3,-1),16):Number(m.slice(2,-1));return n<=0x10ffff?String.fromCodePoint(n):'';});
   const key=s=>decode(s).replace(/[øłßæœðþ]/gi,c=>({ø:'o',ł:'l',ß:'ss',æ:'ae',œ:'oe',ð:'d',þ:'th'}[c.toLowerCase()])).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -26,6 +26,7 @@
   const canonicalCompetition=s=>String(s||'').replace(/^Football\. AFC Champions League 2$/i,'Football. AFC Champions League Two').trim();
   const team=(s,women,competition)=>{
     competition=canonicalCompetition(competition);
+    if(competition==='Basketball. NBA'&&globalThis.MatchdayTimStreams)return MatchdayTimStreams.teamKey(s,'basketball','NBA');
     const id=key(String(s||'').replace(women?/\(w\)|\bwomen(?:'s)?\b/gi:/$^/g,'').replace(/\b(?:FC|CF|SC|AFC)\b/gi,'').replace(/\bUtd\b/gi,'United'));
     if(/^Football\. AFC Champions League(?: Elite| Two)?$/.test(competition))return afc[id]||id;
     if(key(competition)===key('Football. Brazil. Serie A'))return brazil[id]||id;
@@ -68,7 +69,7 @@
   }
   function matches(game,entry){
     const descriptor=descriptors[game.league]||(game.sport==='soccer'?'Football. '+game.league:null);
-    const sport=game.league==='NHL'?'hockey':game.league==='NFL'?'nfl':game.league==='NCAA Football'?'ncaaf':'soccer';
+    const sport=game.league==='NBA'?'basketball':game.league==='NHL'?'hockey':game.league==='NFL'?'nfl':game.league==='NCAA Football'?'ncaaf':'soccer';
     if(game.sport!==sport||!descriptor||!Array.isArray(entry.teams)||entry.teams.length!==2||!(key(canonicalCompetition(entry.competition))===key(descriptor)||game.league==='Serie C'&&/^Football\. Italy\. Serie C\. Group [ABC]$/.test(entry.competition))||!path(entry.path))return false;
     if(entry.date){const start=Date.parse(game.start);if(!Number.isFinite(start)||![-1,0,1].some(offset=>{const d=new Date(start+offset*86400000);return d.getUTCDate()===entry.date.day&&d.getUTCMonth()+1===entry.date.month;}))return false;}
     const women=female(descriptor);
@@ -112,7 +113,7 @@
     }
     return {async enrich(active,{force=false}={}){
       for(const {game:g} of active)delete g.liveTvBroadcast;
-      const eligible=active.filter(({game:g})=>['soccer','hockey','nfl','ncaaf'].includes(g.sport)&&String(g.title||'').split(/\s+(?:at|vs\.?|@)\s+/i).length===2&&!g.kalshiBroadcast&&!g.polyBroadcast&&!g.timBroadcast&&Date.parse(g.start)>now()-18*3600000&&Date.parse(g.start)<now()+36*3600000);
+      const eligible=active.filter(({game:g})=>['soccer','hockey','nfl','ncaaf','basketball'].includes(g.sport)&&String(g.title||'').split(/\s+(?:at|vs\.?|@)\s+/i).length===2&&!g.kalshiBroadcast&&!g.polyBroadcast&&!g.timBroadcast&&Date.parse(g.start)>now()-18*3600000&&Date.parse(g.start)<now()+36*3600000);
       if(!eligible.length)return;await refresh(eligible.some(({game:g})=>g.sport==='soccer'),force);if(now()<(saved.blockedUntil||0))return;
       const planned=eligible.map(({game:g})=>({game:g,candidates:saved.entries.filter(e=>matches(g,e))})).filter(p=>p.candidates.length>0&&p.candidates.length<=2);
       const pending=[...new Map(planned.flatMap(p=>p.candidates).filter(e=>!saved.details[e.id]||now()-(saved.details[e.id].retryAt||saved.details[e.id].at)>=(saved.details[e.id].value?30*60000:force?30000:2*60000)).map(e=>[e.id,e])).values()];

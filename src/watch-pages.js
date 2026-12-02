@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const C=MatchdayWatchCatalog,icons={'⚽':'soccer','🏒':'hockey','🎾':'tennis','🏈':'americanfootball'};
+  const C=MatchdayWatchCatalog,icons={'🏀':'basketball','⚽':'soccer','🏒':'hockey','🎾':'tennis','🏈':'americanfootball'};
   const emojiSport=value=>Object.entries(icons).find(([icon])=>String(value||'').includes(icon))?.[1];
   function collect(doc,url,now=Date.now()){
     const u=new URL(url),p=C.source(u.hostname);if(!p)return [];
@@ -11,7 +11,7 @@
       rows.push({title,sport:kind,start:Date.parse(date),url:'https://fantasticsoda.com/#/fizz/match/'+id});
     }
     if(p.id==='sportsbite')for(const a of doc.querySelectorAll('a.sb-match-card[href]')){
-      const league=a.querySelector('.sb-card-chip--tournament')?.textContent?.trim(),kind=({UCL:'soccer',EPL:'soccer',UEL:'soccer',MLS:'soccer',NHL:'hockey',NFL:'nfl',NCAAF:'ncaaf'})[league],value=a.innerText||Array.from(a.querySelectorAll('span'),n=>n.textContent).join(' ');
+      const league=a.querySelector('.sb-card-chip--tournament')?.textContent?.trim(),kind=({UCL:'soccer',EPL:'soccer',UEL:'soccer',MLS:'soccer',NBA:'basketball',NHL:'hockey',NFL:'nfl',NCAAF:'ncaaf'})[league],value=a.innerText||Array.from(a.querySelectorAll('span'),n=>n.textContent).join(' ');
       const relative=/Starts in\s+(?:(\d+)h\s*)?(\d+)m/i.exec(value),clock=/(\d{1,2}):(\d{2})\s*([AP]M)\b/i.exec(value);
       if(!kind||!relative||!clock)continue;
       const approx=now+(Number(relative[1]||0)*60+Number(relative[2]))*60000,date=new Date(approx),hour=Number(clock[1])%12+(clock[3].toUpperCase()==='PM'?12:0);date.setHours(hour,Number(clock[2]),0,0);

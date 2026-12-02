@@ -42,3 +42,12 @@ test('upcoming NHL/NFL fallback names the Tim Streams directory without pretendi
  assert.equal(c.MatchdayStreams.link({...game,start,league:'KHL',live:false}).label,'Google');
  const direct=c.MatchdayStreams.link({...game,start,live:false,timBroadcast:{source:'Tim Streams',slug:'verified-game',start}});assert.equal(direct.url,'https://tim-streams.com/watch/verified-game');
 });
+
+test('NBA uses all 30 exact franchise aliases and requires NBA league, both teams and kickoff',()=>{
+ const s=load(),gs=[...genres.filter(g=>g.id!==7),{id:7,name:'Basketball',sub_categories:[{id:1,name:'National Basketball Association'},{id:2,name:'WNBA'}]}],g={...game,title:'MEM Grizzlies at PHI 76ers',sport:'basketball',league:'NBA'},e={...event,genre:7,sub_genre:1,name:'Memphis Grizzlies @ Philadelphia 76ers',url:'memphis-grizzlies-v-philadelphia-76ers-401910069'};
+ const entries=s.slim({genres:gs,events:[e]});assert.equal(s.match(g,entries,now).slug,e.url);
+ for(const [a,b] of [['GS Warriors','Golden State Warriors'],['NY Knicks','New York Knicks'],['LA Clippers','Los Angeles Clippers'],['SA Spurs','San Antonio Spurs'],['NO Pelicans','New Orleans Pelicans'],['PHI 76ers','Philadelphia 76ers']])assert.equal(s.teamKey(a,'basketball','NBA'),s.teamKey(b,'basketball','NBA'));
+ assert.equal(s.nbaTeamKey('Memphis Grizzlies'),'mem');assert.equal(s.nbaTeamKey('First'),null);
+ for(const patch of [{sub_genre:2},{name:'Memphis Grizzlies @ Phoenix Suns'},{time:'2026-11-23T16:00'},{vip:true}])assert.equal(s.match(g,s.slim({genres:gs,events:[{...e,...patch}]}),now),null);
+ assert.equal(s.match(g,[...entries,...entries],now),null);
+});

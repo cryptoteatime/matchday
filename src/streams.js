@@ -40,7 +40,7 @@
     const tim=game.timBroadcast;
     if(tim?.source==='Tim Streams'&&/^[a-z0-9][a-z0-9_-]{0,199}$/i.test(tim.slug||'')&&Date.parse(tim.start)===Date.parse(game.start)&&Date.parse(tim.start)>Date.now()-18*3600000&&Date.parse(tim.start)<Date.now()+48*3600000)
       return {url:'https://tim-streams.com/watch/'+encodeURIComponent(tim.slug),label:'Tim Streams',title:'Matching Tim Streams listing. Opens the original site; playback and availability are unverified.'};
-    if(game.live===false&&['NHL','NFL','NCAA Football'].includes(game.league))
+    if(game.live===false&&['NHL','NFL','NCAA Football','NBA'].includes(game.league))
       return {url:'https://tim-streams.com/streams',label:'Tim Streams',title:'Tim Streams schedule. A direct listing for this game is not published or could not be verified yet; check closer to kickoff.'};
     const tv=game.liveTvBroadcast;
     if(tv?.source==='LiveTV'&&/^\/enx\/eventinfo\/\d{1,15}_[a-z0-9_-]*\/?$/i.test(tv.path||'')&&Date.parse(tv.start)===Date.parse(game.start)&&Date.parse(tv.start)>Date.now()-18*3600000&&Date.parse(tv.start)<Date.now()+36*3600000)
@@ -59,9 +59,9 @@
     }
     // Upcoming listings are often published close to kickoff. This is a directory,
     // never an assertion that this specific game already has a working stream.
-    if(game.live===false&&['NHL','NFL','NCAA Football','EPL','English Premier League','MLS'].includes(game.league))
+    if(game.live===false&&['NHL','NFL','NCAA Football','NBA','EPL','English Premier League','MLS'].includes(game.league))
       return {url:'https://tim-streams.com/streams',label:'Tim Streams',title:'Tim Streams schedule. A direct listing for this game is not published or could not be verified yet; check closer to kickoff.'};
-    if(typeof MatchdayWatchCatalog!=='undefined'&&['soccer','nfl','ncaaf','hockey','tennis'].includes(game.sport))
+    if(typeof MatchdayWatchCatalog!=='undefined'&&['soccer','nfl','ncaaf','hockey','tennis','basketball'].includes(game.sport))
       return {url:MatchdayWatchCatalog.intent(game),label:'Fantastic Soda',title:'Find this game in Fantastic Soda’s full schedule. Matchday opens a matching listing when both teams and kickoff can be verified; otherwise the schedule stays open.'};
     const date=Number.isFinite(Date.parse(game.start))?new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(game.start)):'';
     const query=[game.title,date,'official free live stream'].filter(Boolean).join(' ');
