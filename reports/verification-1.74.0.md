@@ -1,6 +1,6 @@
 # 1.74.0 — Prospective blue observations
 
-December 2, 2026. Prepared locally; installed activation and actual new-sidebar verification pending. No public upload.
+December 2, 2026. Personal recorder activation verified from actual sidebar exports; remaining live cases are listed below. No public upload.
 
 ## Changes
 
@@ -14,17 +14,23 @@ Existing confirmed settlement results score the recorded side. Pending, closed-o
 
 ## Verification
 
-- Final public package: **546 tests passed**, no failures/skips. Personal mocked suite: **120 passed**, no failures/skips. New regressions exercise both sides, renderer confirmation, wrong/stale/future/foreign observations, hidden/unavailable rows, immutable prices/times, final-window Tracking, exact 120-second crossing, lost-write recovery, archive restarts, strict outcomes, losses, distinct model cohorts, owner-only messages, search-independent collection, deduplicated retries and retained focus/card behavior. Existing pace, forecasting, chart, ordering, history and privacy regressions remain.
+- Final public package: **547 tests passed**, no failures/skips. Personal mocked suite: **120 passed**, no failures/skips. New regressions exercise both sides, renderer confirmation, wrong/stale/future/foreign observations, hidden/unavailable rows, immutable prices/times, final-window Tracking, exact 120-second crossing, lost-write recovery, archive restarts, strict outcomes, losses, distinct model cohorts, owner-only messages, search-independent collection, deduplicated retries and retained focus/card behavior. Existing pace, forecasting, chart, ordering, history and privacy regressions remain.
 - Initial new integration checks caught a missing tab-sender exclusion and retry churn from multiple renders; both were fixed. A focus assertion needed an explicitly focused fixture. The personal fixture needed its required mocked storage dependency. None of these failures was presented as a successful live observation.
 - Reviewed an existing 5,112-record history export with the streaming blue reader: **no recorded blue cohorts**. Historical high-confidence forecasts are not relabeled as blue signals. There is no trustworthy historical blue-specific win rate yet.
 - Original model, forecast settings, API settings, frozen comparison and research-feature sources are unchanged. No live weights, keys, execution controls, provider caches or quotas were changed. The personal edition uses the same archive and blue scoring implementation, retaining its separate private capability without activating it. No new timer, provider endpoint, provider request, permission or order path was added.
 
-## Installed verification pending
+## Installed verification
 
 The existing sidebar was observed at approximately 12:33 PM ET on 15m → All with an asset search. Native reload attempts were interrupted by changing active-tab state. The background connector then explicitly rejected navigation to the extension-management page under its URL security policy; no alternate route was used after that rejection. The owned temporary blank tab was closed. Requested a manual reload, with the sidebar left open for verification.
 
-**Not observed:** installed 1.74.0, a real new first-blue archive entry, a real final-two-minute entry, restart persistence of real blue entries, new History cohort rendering or confirmed outcomes for those entries. These are covered by fixtures but are not claimed as actual installed behavior. No working website tab was intentionally navigated or closed. Actual verification will be appended after activation.
+The user subsequently reloaded the extension and saved both exports. At approximately 12:46 PM ET, the actual sidebar reported 5,168 markets and comparison ready. The 560,616,831-byte 15m export contains seven real first-Ready-blue samples and seven real final-two-minute samples, with observed asks ranging from 94 to 99 cents (mean 97). Each contains side, bid/ask, unrounded probability, observation/source/quote timestamps and remaining seconds. All seven first qualified during the final window, between about 53 and 114 seconds remaining, so their two stage slots correctly share their first observation. They represent seven markets in one closing window, not fourteen independent examples. Outcomes were still pending in that export; no win-rate claim is made.
+
+The offline review now reports all recorded cohorts, below-100-cent cohorts and 100-cent cohorts separately, without changing stored data or the installed runtime. New Ready blue already requires probability above ask and therefore cannot qualify at a 100-cent ask. Tracking can remain blue at 100 cents; those observations are retained separately in offline price-stratified results and excluded from below-100 rates. The actual seven samples all passed the below-100 filter; none was a 100-cent quote. A new regression verifies that a 100-cent Tracking observation survives in raw research but cannot inflate a below-100 cohort. The installed sidebar's existing all-blue summary is unchanged.
+
+Also read the user-saved sports export to verify the error definition. History computes absolute error between each game's first saved total forecast and its verified regulation total, then averages within sport/model. Source inspection confirms a small soccer fallback home prior (1.3 versus 1.2 expected goals) when season history is missing, but no separate generic home/venue bonus across the other models. No weights were adjusted.
+
+**Still not observed:** an early first-blue followed by a separate later final-window timestamp, restart persistence of real blue entries, expanded new History cohort rendering, or confirmed outcomes for these new blue samples. Those remain fixture-covered. No working website tab was intentionally navigated or closed; the user's current 15m view was left open. These verification edits affect offline analysis/docs/tests only, so no further extension reload is required.
 
 ## Package
 
-Public ZIP SHA-256: `aaffd34c067922d4465f67bbc7a58165ad15b4d88963b938d5b2b10ae6f0740c`. Only public src is packaged; private configuration, raw exports, recovery assets and private execution modules stay ignored. Public audit passed for 199 indexed files and source-matched production ZIP contents. No push or remote release was performed.
+Public ZIP SHA-256: `dbdba69c1228490c2dcb866d0a16d4574f9429a6644162ec0530183a21ec73ab`. Only public src is packaged; private configuration, raw exports, recovery assets and private execution modules stay ignored. Public audit passed for 199 indexed files and source-matched production ZIP contents. No push or remote release was performed.
