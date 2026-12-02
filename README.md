@@ -91,6 +91,8 @@ In 15m, green entered cards lead, then blue/purple screens and remaining cards. 
 
 Custom forecasts have distinct model IDs and recorded numeric settings. They cannot inherit an old model's confirmed 15m blue state and are excluded from frozen default-model comparison cohorts. First forecasts and existing anchors remain unchanged. Settings reuse cached inputs and subsequent normal updates; applying a profile does not reset feeds or force new provider requests.
 
+Blue research records the first confirmed Ready observation and, separately, the first fresh blue observation in the final two minutes. Each saves its original side, ask/bid, model probability, time remaining and feed timestamps. Late Tracking observations are labeled separately from Ready. Recording covers the active sidebar watchlist across sports and filters; closed-sidebar gaps and older activations are not reconstructed. **Settings → History → Forecast checks** shows confirmed-outcome rates by model and cohort. Export history for `node scripts/review-blue.js history.json report.json`; prices are observed asks, not fills.
+
 Hover or focus a forecast field for a short explanation. Tooltips also clarify the relevant settings and pace values.
 
 See [docs/FORECASTING.md](docs/FORECASTING.md) for formulas, parameter scope and research. Percentages are **uncalibrated estimates**, not guarantees, market prices or financial advice. A high probability does not establish a favorable trade at a high ask. Goal ranges are scoring scenarios, not calibrated confidence intervals.

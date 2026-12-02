@@ -73,6 +73,27 @@
     return `${graph(m,c,now,{minutes})}<div class="fifteen-chart-tools"><span class="stoch-label" title="${escape(detail)}">Stoch RSI <b class="stoch-value">${value}</b></span><div><button type="button" data-chart-action="out" data-chart-key="${key}" aria-label="Zoom out ${escape(m.title)} chart"${minutes===60?' disabled':''}>−</button><span title="Displayed timeframe">${minutes===60?'1h':minutes+'m'}</span><button type="button" data-chart-action="in" data-chart-key="${key}" aria-label="Zoom in ${escape(m.title)} chart"${minutes===15?' disabled':''}>+</button></div></div><div class="fifteen-rsi-wrap">${rsi}</div>`;
   }
   const searchKey=value=>String(value||'').slice(0,160).normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  function cardAssessment({market:m,chart:c,lastModel:rowLastModel,trackedSide,ready,blueReady,blueTrack},now,model){
+      const assessments=MatchdayFifteen.assess(m,c,now,model).map(a=>({...a,shownProbability:a.probability??(rowLastModel?(a.side==='yes'?rowLastModel.yes:1-rowLastModel.yes):null)})).sort((a,b)=>Number(b.supported)-Number(a.supported)||(b.shownProbability??b.ask??-1)-(a.shownProbability??a.ask??-1));
+      let a=assessments.find(a=>a.side===trackedSide)||assessments[0];if(!a)return null;
+      if(trackedSide&&a.side!==trackedSide){const probability=a.model.ok?(trackedSide==='yes'?a.model.yes:1-a.model.yes):null;a={...a,side:trackedSide,ask:null,probability,shownProbability:probability??(rowLastModel?(trackedSide==='yes'?rowLastModel.yes:1-rowLastModel.yes):null),supported:false,highlight:null,agrees:false,gap:null};}
+      const confirming=a.supported&&ready===false;if(confirming)a={...a,supported:false,highlight:null};
+      const confirmingBlue=a.supported&&a.highlight==='ready'&&blueReady===false&&m.close-now>120000;if(confirmingBlue)a={...a,highlight:'model'};
+      const trackingBlue=!(a.supported&&a.highlight==='ready')&&continuingBlue(blueTrack,m,a,now);
+      if(trackingBlue)a={...a,supported:false,highlight:null};
+      return {a,confirming,confirmingBlue,trackingBlue};
+  }
+  // The same selection as the renderer; no historical inference from model percentages.
+  function blueObservation(row,now=Date.now(),model){
+    const m=row?.market;if(!m||row.hidden||row.retained||m.available===false||MatchdayFifteen.isCoinRace(m)||m.open>now||m.close<=now)return null;
+    const selected=cardAssessment(row,now,model);if(!selected)return null;
+    const {a,trackingBlue}=selected,e=a.model,s=row.signal;
+    if(!e.ok||e.version!==modelVersion()||![e.at,m.quoteAt].every(t=>Number.isFinite(t)&&t<=now&&now-t<=12000)||!Number.isFinite(a.ask)||a.ask<=0||a.ask>1||!Number.isFinite(a.probability)||a.probability<=0||a.probability>=1)return null;
+    const confirmed=row.ready===true&&a.supported&&a.highlight==='ready'&&s?.count>=2&&(m.close-now<=120000||s.blueCount>=2)&&s.version===modelVersion()&&[s.at,s.sourceAt,s.quoteAt].every(t=>Number.isFinite(t)&&t<=now&&now-t<=65000);
+    if(!confirmed&&!trackingBlue)return null;
+    const fields=(v,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(v,k)).map(k=>[k,v[k]]));
+    return {at:now,market:fields(m,['id','event','asset','open','close','method','comparison','strike','digits','available','quoteAt','yesAsk','noAsk','yesBid','noBid']),model:fields(e,['ok','version','at','yes','value','sigma','horizon','effective','df']),trackedSide:row.trackedSide,ready:row.ready===true,blueReady:row.blueReady===true,signal:s?fields(s,['count','blueCount','version','at','sourceAt','quoteAt']):null,blueTrack:row.blueTrack?fields(row.blueTrack,['version','modelVersion','contractKey','side','sourceAt','quoteAt']):null,side:a.side,mode:trackingBlue?'tracking':'ready'};
+  }
   function markup(data,now=Date.now(),busy=false,error='',options={}){
     const query=searchKey(options.query),terms=query.split(/\s+/).filter(Boolean);
     const cards=[],favorites=new Set(options.favorites||[]),assets=new Set(options.assetFavorites||[]),held=new Set(options.portfolioReady&&now>=(options.holdingsAt||0)&&now-(options.holdingsAt||0)<=65000?options.enteredEvents||[]:[]),combos=new Set(now>=(options.combosAt||0)&&now-(options.combosAt||0)<=120000?options.comboEvents||[]:[]);
@@ -83,13 +104,8 @@
       if(terms.length){const text=searchKey([m.asset,m.title].join(' '));if(!terms.every(term=>text.includes(term)))continue;}
       const key=MatchdayFifteen.favoriteKey(m),saved=favorites.has(m.id)||assets.has(key),entered=held.has(m.event);
       if(options.view==='favorites'&&!saved||options.view==='entered'&&!entered||options.view==='combos'&&!combos.has(m.event))continue;
-      const assessments=MatchdayFifteen.assess(m,c,now).map(a=>({...a,shownProbability:a.probability??(rowLastModel?(a.side==='yes'?rowLastModel.yes:1-rowLastModel.yes):null)})).sort((a,b)=>Number(b.supported)-Number(a.supported)||(b.shownProbability??b.ask??-1)-(a.shownProbability??a.ask??-1));
-      let a=assessments.find(a=>a.side===trackedSide)||assessments[0];if(!a)continue;
-      if(trackedSide&&a.side!==trackedSide){const probability=a.model.ok?(trackedSide==='yes'?a.model.yes:1-a.model.yes):null;a={...a,side:trackedSide,ask:null,probability,shownProbability:probability??(rowLastModel?(trackedSide==='yes'?rowLastModel.yes:1-rowLastModel.yes):null),supported:false,highlight:null,agrees:false,gap:null};}
-      const confirming=a.supported&&ready===false;if(confirming)a={...a,supported:false,highlight:null};
-      const confirmingBlue=a.supported&&a.highlight==='ready'&&blueReady===false&&m.close-now>120000;if(confirmingBlue)a={...a,highlight:'model'};
-      const trackingBlue=!(a.supported&&a.highlight==='ready')&&continuingBlue(blueTrack,m,a,now);
-      if(trackingBlue)a={...a,supported:false,highlight:null};
+      const selected=cardAssessment({market:m,chart:c,lastModel:rowLastModel,trackedSide,ready,blueReady,blueTrack},now);if(!selected)continue;
+      const {a,confirming,confirmingBlue,trackingBlue}=selected;
       const lastEstimate=a.probability===null&&a.shownProbability!==null,pct=a.shownProbability===null?'—':(a.shownProbability>.99?'>99%':a.shownProbability<.01?'<1%':`~${Math.round(a.shownProbability*100)}%`),latest=c?.points?.filter(p=>p[0]<=now).at(-1)?.[1],other=a.side==='yes'?'no':'yes';
       const reason=trackingBlue?'Tracking':confirming||confirmingBlue?'Confirming':retained?'Market update pending':lastEstimate?'Updating · last estimate':!a.fresh?'Quotes delayed':a.probability===null?a.model.reason:a.highlight==='ready'?'Ready':a.highlight==='model'?`Model gap +${Math.round(a.gap*100)}pp`:'Watching';
       cards.push({id:m.id,title:m.title,saved,entered,close:m.close,confidence:a.fresh&&Number.isFinite(a.probability)?(Number.isFinite(sortConfidence)?sortConfidence:Math.max(1,Math.min(99,Math.round(a.probability*100)))):-1,priority:trackingBlue?2:a.supported?(a.highlight==='ready'?2:1):0,html:`<article data-fifteen-card="${escape(m.id)}" class="fifteen-card${wasTracked?' tracking':''}${a.supported?' supported':''}${trackingBlue?' blue-tracking':''}${a.highlight==='model'?' model-gap':''}${entered?' entered':''}"><div class="fifteen-heading"><button class="fifteen-star${saved?' saved':''}" id="fifteen-star-${escape(m.id)}" data-fifteen-favorite="${escape(m.id)}" data-fifteen-key="${escape(key)}" aria-pressed="${saved}" aria-label="${saved?'Unfavorite':'Favorite'} ${escape(m.title)}">${saved?'★':'☆'}</button><a href="${escape(m.url)}" data-fifteen-market="${escape(m.id)}" target="_blank" rel="noopener" aria-label="Open ${escape(m.title)} on Kalshi">${escape(m.title||m.asset)} <span>↗</span></a><time class="fifteen-countdown" datetime="${new Date(m.close).toISOString()}">${countdown(m.close-now)}</time></div><div class="fifteen-quote"><strong title="${trackedSide?'Tracked direction stays fixed this round; its probability still updates with the asset.':'Currently favored direction'}">${direction(m,a.side)} <b>${cents(a.ask)}</b><small class="fifteen-other">${direction(m,other)} ${cents(m[other+'Ask'])}</small>${entered?'<small class="fifteen-held">ENTERED</small>':''}</strong><span class="${lastEstimate?'last-estimate':''}" title="${escape(lastEstimate?'Last estimate from '+new Date(rowLastModel.at).toLocaleTimeString()+'; feed updating. Not a fresh readiness signal.':a.model.ok?'Estimated chance that the displayed side meets the settlement rule. Uses the asset price, strike, time remaining and recent price movement, not the contract ask. Uncalibrated; fees and slippage excluded.':a.model.reason)}">Model <b>${escape(pct)}</b></span></div>${chartBlock(m,c,now,options.chartViews?.[key])}<div class="fifteen-prices"><span>${(c?.method||m.method)==='average60'?'60s avg':'Asset'} <b>${escape(price(latest,m.digits))}</b></span><span>Strike <b>${escape(price(m.strike,m.digits))}</b></span></div><div class="fifteen-verdict ${a.supported?'agrees':''}" title="${trackingBlue?'Previously confirmed blue; same-side estimate remains at least 95% on fresh data. Current price does not meet the entry screen. Tracking only; excluded from the opportunity badge.':'Fresh data required. Early blue: model ≥95%, gap ≥3pp, two independent checks. Purple: watch candidate. Blue is an uncalibrated screen before fees.'}">${escape(reason)}</div></article>`});
@@ -162,5 +178,5 @@
     const inspect=(now=Date.now())=>[...records.values()].filter(r=>r.market.open<=now&&r.market.close>now).map(r=>({id:r.market.id,asset:r.market.asset,hidden:!!r.hidden,available:r.market.available}));
     return {prepare,snapshot,restore,inspect};
   }
-  globalThis.MatchdayFifteenView=Object.freeze({markup,graph,ema,countdown,createState,readyCount,searchKey,rangeLevels,chartWindow,chartViews,SNAPSHOT_BYTES});
+  globalThis.MatchdayFifteenView=Object.freeze({markup,graph,ema,countdown,createState,readyCount,blueObservation,searchKey,rangeLevels,chartWindow,chartViews,SNAPSHOT_BYTES});
 })();

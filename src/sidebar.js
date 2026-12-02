@@ -30,13 +30,26 @@
     quoteBusy=true;quoteAttempt=Date.now();
     try{const data=await chrome.runtime.sendMessage({type:'matchday:fifteen-quotes',wire:1});if(data?.ok&&data.frame){if(!receiveFifteenWire(data.frame))recoverFifteenWire();}else if(data?.ok&&Array.isArray(data.rows)){acceptFifteen(data);if(fifteenMode&&!settingsOpen)render();}}catch{}finally{quoteBusy=false;}
   }
-  function prepareFifteen(){return fifteenState?.prepare(fifteenData,Date.now())||fifteenData;}
+  function prepareFifteen(at=Date.now()){return fifteenState?.prepare(fifteenData,at)||fifteenData;}
   function updateFifteenBadge(){
     const button=document.querySelector('#sports [data-view="fifteen"]');if(!button)return;
-    const count=globalThis.MatchdayFifteenView?.readyCount?.(prepareFifteen(),Date.now())||0;
+    const at=Date.now(),board=prepareFifteen(at);recordBlue(board,at);
+    const count=globalThis.MatchdayFifteenView?.readyCount?.(board,at)||0;
     let badge=button.querySelector('.fifteen-badge');if(count&&!badge){badge=document.createElement('span');badge.className='fifteen-badge';badge.setAttribute('aria-hidden','true');button.append(badge);}
     if(badge){badge.hidden=!count;badge.textContent=count>99?'99+':String(count);}
     button.setAttribute('aria-label',count?`15m · ${count} ready ${count===1?'opportunity':'opportunities'}`:'15m');
+  }
+  const recordedBlue=new Set(),pendingBlue=new Map();let blueRecording=false,blueRetryAt=0;
+  function recordBlue(board,at=Date.now()){
+    if(document.hidden||!globalThis.MatchdayFifteenView?.blueObservation)return;
+    for(const row of board?.rows||[]){const observation=MatchdayFifteenView.blueObservation(row,at);if(!observation)continue;
+      for(const stage of [...(observation.mode==='ready'?['first']:[]),...(observation.market.close-at<=120000?['final2m']:[])]){const key=[row.market.id,'blue-observation-1',observation.model.version,stage].join('|');if(!recordedBlue.has(key)&&!pendingBlue.has(key))pendingBlue.set(key,{...observation,stage});}
+    }
+    const live=new Set((board?.rows||[]).map(r=>r.market.id));
+    for(const key of recordedBlue)if(!live.has(key.split('|')[0]))recordedBlue.delete(key);
+    for(const [key,o] of pendingBlue)if(at-o.at>300000)pendingBlue.delete(key);
+    if(blueRecording||at<blueRetryAt||!pendingBlue.size)return;blueRecording=true;const batch=[...pendingBlue.entries()].slice(0,80),keys=new Set(batch.map(([key])=>key));
+    chrome.runtime.sendMessage({type:'matchday:blue-observations',rows:batch.map(([,o])=>o)}).then(r=>{if(r?.ok){for(const key of r.recorded||[])if(keys.has(key)){recordedBlue.add(key);pendingBlue.delete(key);}if(batch.some(([key])=>pendingBlue.has(key)))blueRetryAt=Date.now()+5000;}else blueRetryAt=Date.now()+1000;}).catch(()=>{blueRetryAt=Date.now()+1000;}).finally(()=>blueRecording=false);
   }
   const recordedPriceWatches=new Set(),recordingPriceWatches=new Set();
   function recordPriceWatches(board){
@@ -133,7 +146,7 @@
   }
   async function paperReport(download=false){
     try{$('paper-export').disabled=true;let parts,d;if(download){$('paper-status').textContent='Exporting…';const result=await MatchdayPaperExport.read(chrome.runtime);parts=result.parts;d=result.summary;}else{const r=await chrome.runtime.sendMessage({type:'matchday:paper-report',export:false});if(!r?.ok)throw Error();d=r.data;}$('paper-status').textContent=d.error||`Forecasts · ${d.settled}/${d.rounds} markets settled${d.lastAt?' · checked '+new Date(d.lastAt).toLocaleTimeString():''}${d.comparison?.status==='ready'?' · comparison ready':d.comparison?.status==='error'?' · comparison unavailable':''}`;
-      $('paper-calibration').innerHTML=(d.probabilityChecks||[]).map(c=>`<p>${escape(c.model)} · ${escape(c.band)}: predicted ${Math.round(c.predicted*100)}%, observed ${Math.round(c.observed*100)}% · ${c.samples} markets / ${c.windows} time windows</p>`).join('')||'Waiting for confirmed outcomes. Recent, overlapping markets do not validate a win percentage.';
+      $('paper-calibration').innerHTML=(d.blueResults||[]).map(c=>`<p>${escape(c.model)} · Blue ${c.stage==='first'?'first':'final 2m'}: ${c.settled?Math.round(c.winRate*100)+'% · '+c.wins+'/'+c.settled+(c.pending?' · '+c.pending+' pending':''):c.pending+' pending'}${c.settled?' · '+c.settledWindows+' windows':''}</p>`).join('')+(d.probabilityChecks||[]).map(c=>`<p>${escape(c.model)} · ${escape(c.band)}: predicted ${Math.round(c.predicted*100)}%, observed ${Math.round(c.observed*100)}% · ${c.samples} markets / ${c.windows} time windows</p>`).join('')||'Waiting for confirmed outcomes. Recent, overlapping markets do not validate a win percentage.';
       if(download){const url=URL.createObjectURL(new Blob(parts,{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='matchday-paper-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
     }catch{$('paper-status').textContent='Forecast history unavailable · saved data kept';}finally{$('paper-export').disabled=false;}
   }

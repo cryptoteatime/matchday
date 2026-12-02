@@ -435,3 +435,10 @@ test('NBA discovery is opt-in, works immediately after unhide and reuses healthy
  store.matchdayPreferences.hiddenSports=['basketball'];clock+=1000;changed({matchdayPreferences:{newValue:store.matchdayPreferences}},'local');assert.equal((await read()).games.length,0);
  store.matchdayPreferences.hiddenSports=[];clock+=1000;changed({matchdayPreferences:{newValue:store.matchdayPreferences}},'local');assert.equal((await read()).games.length,1);assert.equal(count(),1);
 });
+
+test('blue observations accept only the actual sidebar owner and call the research recorder without feed requests',async()=>{
+ let listener,calls=0;const c=vm.createContext({URL,URLSearchParams,AbortSignal,Date,console,setTimeout,fetch:()=>assert.fail('blue recording must not fetch'),chrome:{storage:{local:{get:async()=>({}),set:async()=>{}},onChanged:{addListener(){}}},action:{},alarms:{create(){},onAlarm:{addListener(){}}},sidePanel:{setPanelBehavior:async()=>{}},runtime:{id:'test',getURL:n=>'chrome-extension://test/'+n,onInstalled:{addListener(){}},onStartup:{addListener(){}},onMessage:{addListener:f=>listener=f}}}});
+ c.importScripts=(...names)=>names.forEach(n=>{vm.runInContext(source(n),c);if(n==='fifteen-history.js')c.MatchdayFifteenHistory={create:()=>({recordBlue:async rows=>{calls++;assert.equal(rows[0].stage,'first');return ['committed'];}})};});vm.runInContext(source('background.js'),c);const message={type:'matchday:blue-observations',rows:[{stage:'first'}]};
+ for(const sender of [{id:'other',url:'chrome-extension://test/sidebar.html'},{id:'test',url:'https://kalshi.com/'},{id:'test',url:'chrome-extension://test/sidebar.html?fake'},{id:'test',url:'chrome-extension://test/sidebar.html',tab:{id:1}}])assert.equal(listener(message,sender,()=>assert.fail('foreign caller accepted')),undefined);
+ const result=await new Promise(r=>listener(message,{id:'test',url:'chrome-extension://test/sidebar.html'},r));assert.equal(result.ok,true);assert.deepEqual([...result.recorded],['committed']);assert.equal(calls,1);
+});
