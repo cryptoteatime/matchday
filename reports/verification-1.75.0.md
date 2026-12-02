@@ -21,4 +21,10 @@ IndexedDB v4 adds only a blue-first marker store, backfilled once. Original roun
 
 ## Actual sidebar
 
-Pre-activation read observed the existing actual 15m sidebar updating normally. New 1.75.0 runtime activation, real v4 migration and automatic History collection remain pending reload. No completed prospective comparison is claimed: the minimum three-day coverage cannot yet exist. Fixture readiness is not live evidence.
+User reloaded the build. A read-only observation of the actual installed side panel showed History → Forecast checks: **Early 4/100 · Late 13/100 · Rounds 2/100**. Its export independently replayed exactly those 17 mature first-blue observations, assigned exclusively from original timestamps. The frozen plan/fingerprint matched, status was collecting, and automatic promotion/production changes were false. No invalid first observations or settlement labels were found in the fresh export. The five-minute maturity guard correctly excludes newer closed rounds from progress counts.
+
+The export contained 5,420 archived markets. Compared with the earlier same-day export, all 5,224 earlier markets, 5,206 original first forecasts, 25,314 anchors and 43 prior blue-stage samples remained intact. A compact proof is retained privately; raw exports and local configuration are excluded from the repository. Metadata last-change time can precede later result writes when progress counts do not change; outcomes were validated against the actual export time.
+
+The background browser connector still exposes top-level tabs rather than extension side panels. The user opened History/Forecast checks and exported through the actual sidebar. Native accessibility supplied read-only panel text; no browser clicks, tab navigation, setting changes, weights, keys or execution controls were used. This verifies installed collection and matching persisted data, not direct connector access to the side panel.
+
+No completed prospective comparison is claimed: minimum three-day coverage cannot yet exist. Full ready-state scoring, delayed-final-outcome completion and a second post-upgrade reload remain unobserved live; fixture coverage is separate.
