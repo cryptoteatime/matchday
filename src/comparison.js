@@ -14,6 +14,9 @@
       const teams=sides.map((s,i)=>MatchdayContext.rollup(names[i],(m.details[s+'_last_games']||[]).filter(r=>Number.isFinite(Date.parse(r.date))&&Date.parse(r.date)<Date.parse(m.start_date)&&typeof r.points==='number'&&typeof r.opponent_points==='number').map(r=>({date:r.date,opponent:typeof r.opponent_name==='string'?r.opponent_name:'Opponent',for:r.points,against:r.opponent_points})),'Recent games only'));
       if(teams.some(t=>t.played))fragments.push({ok:true,teams,notice:'Available recent games; season coverage may be incomplete',sources:[{name:'Kalshi recent-game feed',url:game?.url||'https://kalshi.com',fetchedAt:game?.receivedAt}]});
     }
+    const availability=sport==='basketball'&&globalThis.MatchdayNBAAvailability?.comparison({...m,type:m.type||'basketball_game'},game?.nbaAvailability);if(availability)fragments.unshift(availability);
+    const page=game?.soccerPage;if(page?.players&&Number.isFinite(page.playersAt)&&Date.now()>=page.playersAt&&Date.now()-page.playersAt<=360000)fragments.unshift({ok:true,teams:sides.map((s,i)=>({...empty(names[i]),scope:'Available match data',players:page.players[s]||[]})),sources:[{name:'Sofascore player match stats',url:page.url,fetchedAt:page.playersAt}]});
+    if(page?.lineups&&Number.isFinite(page.lineupsAt)&&Date.now()>=page.lineupsAt&&Date.now()-page.lineupsAt<=6*3600000)fragments.unshift({ok:true,teams:sides.map((s,i)=>({...empty(names[i]),scope:'Available match data',lineup:page.lineups[s]})),sources:[{name:'Sofascore lineups',url:page.url,fetchedAt:page.lineupsAt}]});
     const sources=fragments.flatMap(p=>p.sources||[]),current=names.map(()=>[]);
     if(game){
       sides.forEach((s,i)=>{if(!game.future&&Number.isFinite(game[s+'Score']))current[i].push({name:'Score',value:game[s+'Score']});});
@@ -39,6 +42,7 @@
       const normalize=rows=>(rows||[]).map(row=>({...row,name:sport==='hockey'&&/^shots$/i.test(row.name)?'Shots on goal':sport==='soccer'&&/^shots on goal$/i.test(row.name)?'On target':sport==='soccer'&&/^ball possession$/i.test(row.name)?'Possession':row.name}));
       result.matchStats=mergeStats(current[i],...entries.map(t=>normalize(t.matchStats)));
       for(const key of ['injuries','players']){const value=entries.find(t=>Array.isArray(t[key])&&t[key].length)?.[key];if(value)result[key]=value;}
+      result.availability=entries.find(t=>t.availability)?.availability;
       result.lineup=entries.find(t=>t.lineup)?.lineup||result.lineup;
       const lineup=(game?.soccerStats||game?.soccerEvents)?.lineups?.[sides[i]];
       if(!result.lineup&&Array.isArray(lineup?.players)&&lineup.players.some(p=>p.starter))result.lineup={starters:lineup.players.filter(p=>p.starter).map(p=>({id:p.id,name:p.name,position:typeof p.position==='string'?p.position:''}))};
@@ -47,7 +51,7 @@
     const first=fragments.find(p=>p.ok)||fragments[0]||{},partial=!teams.every(t=>t.historyAvailable),unique=new Map();
     for(const s of sources)if(s?.url&&/^https:\/\//.test(s.url))unique.set(s.url+'|'+s.name,s);
     const soccer=game?.soccerStats||game?.soccerEvents,soccerEvents=(soccer?.events||[]).slice(0,80).map(e=>({time:e.minute||'',text:[soccer.teams?.[e.side],e.kind,...(e.players||[])].filter(Boolean).join(' · ')}));
-    return {...first,ok:true,partial,title:m.title||game?.title,kind:sport==='tennis'?'tennis':first.kind,teams,live:game?.tennisLive||first.live,estimate:game?.winEstimate||first.estimate,notice:first.notice||(partial?'Available match data · history incomplete':null),matchStage:game?.stage||null,start:m.start_date||game?.start,league:m.details?.league||game?.league||'',matchEvents:fragments.find(p=>p.matchEvents?.length)?.matchEvents||game?.hockeyLive?.events||soccerEvents,sources:[...unique.values()]};
+    return {...first,ok:true,partial,sport,title:m.title||game?.title,kind:sport==='tennis'?'tennis':first.kind,teams,live:game?.tennisLive||first.live,estimate:game?.winEstimate||first.estimate,notice:first.notice||(partial?'Available match data · history incomplete':null),matchStage:game?.stage||null,start:m.start_date||game?.start,league:m.details?.league||game?.league||'',matchEvents:fragments.find(p=>p.matchEvents?.length)?.matchEvents||game?.hockeyLive?.events||soccerEvents,sources:[...unique.values()]};
   }
   globalThis.MatchdayComparison=Object.freeze({compose,mergeStats});
 })();

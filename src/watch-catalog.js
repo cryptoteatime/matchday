@@ -7,7 +7,8 @@
     {id:'sportsbite',host:'sportsbite.org',label:'SportsBite'},
     {id:'scorezone',host:'scorezonetv.live',label:'ScoreZone'},
     {id:'corner',host:'strmcrnr.st',label:'StreamCorner'},
-    {id:'sportontv',host:'sportontv.stream',label:'SportOnTV'}
+    {id:'sportontv',host:'sportontv.stream',label:'SportOnTV'},
+    {id:'streameast',host:'streameastol.cx',label:'StreamEast'}
   ];
   const key=s=>String(s||'').replace(/[øłßæœ]/gi,c=>({ø:'o',ł:'l',ß:'ss',æ:'ae',œ:'oe'}[c.toLowerCase()])).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
   const split=value=>{const s=String(value||'').trim(),versus=/\s+(?:vs\.?|v\.?|at|@)\s+/i;return s.split(versus.test(s)?versus:/[–—]/.test(s)?/\s*[–—]\s*/:/\s+-\s+/);};
@@ -24,6 +25,7 @@
     if(p.id==='streamic'&&!(u.pathname==='/'&&/^#[a-z0-9_-]{1,100}$/i.test(u.hash)&&!u.search))return null;
     if(p.id==='sportsbite'&&!/^\/watch\/[a-z0-9_-]{1,200}\/?$/i.test(u.pathname))return null;
     if(p.id==='scorezone'&&!(u.pathname==='/match.html'&&/^\d{1,15}$/.test(u.searchParams.get('id')||'')))return null;
+    if(p.id==='streameast'&&(!/^\/watch\/[a-z0-9-]{1,180}-\d{4}-\d{2}-\d{2}\/?$/.test(u.pathname)||u.search||u.hash))return null;
     if(p.id==='corner'||p.id==='sportontv'){if(u.pathname==='/'&&!u.hash||/token|signature|auth|key=/i.test(u.href))return null;}
     return u.href;
   }
@@ -77,6 +79,18 @@
     }
     return out;
   }
+  function streameast(html,now=Date.now()){
+    if(typeof html!=='string'||html.length>3000000||!html.includes('data-c=')||!html.includes('data-t='))throw Error('StreamEast catalogue unavailable');
+    const out=[],kinds={nba:'basketball',nfl:'nfl',nhl:'hockey',ncaa:'ncaaf',soccer:'soccer',tennis:'tennis'};
+    for(const [,attrs,body] of [...html.matchAll(/<li\b([^>]*)>([\s\S]*?)<\/li>/gi)].slice(0,3000)){
+      const kind=kinds[/\bdata-c=["']([a-z]+)["']/i.exec(attrs)?.[1]],stamp=/\bdata-t=["'](\d{10})["']/.exec(attrs)?.[1],iso=/<time\b[^>]*datetime=["']([^"']+)["']/i.exec(body)?.[1];
+      const start=Date.parse(iso),title=text(/<span\b[^>]*class=["'][^"']*\bname\b[^"']*["'][^>]*>([\s\S]*?)<\/span>/i.exec(body)?.[1]),url=/<a\b[^>]*href=["']([^"']+)["']/i.exec(body)?.[1];
+      if(!kind||!stamp||!/(?:Z|[+-]\d{2}:\d{2})$/i.test(iso||'')||!Number.isFinite(start)||start!==Number(stamp)*1000)continue;
+      const label=text(/<span\b[^>]*class=["'][^"']*\btag\b[^"']*["'][^>]*>([\s\S]*?)<\/span>/i.exec(body)?.[1]),league=({UCL:'Champions League',UEL:'Europa League',NCAA:'NCAA Football'})[label]||label;
+      const e=entry({title,sport:kind,league,start,url},'streameast',now);if(e)out.push(e);
+    }
+    return out;
+  }
   function intent(g){return 'https://fantasticsoda.com/?matchday='+encodeURIComponent(JSON.stringify({title:g.title,sport:g.sport,league:g.league,start:g.start}))+'#/fizz/all';}
   function readIntent(url){try{const u=new URL(url);if(u.origin!=='https://fantasticsoda.com'||u.search.length>1200)return null;const g=JSON.parse(u.searchParams.get('matchday'));if(!g||typeof g.title!=='string'||g.title.length>250||split(g.title).length!==2||!['soccer','nfl','ncaaf','hockey','tennis','basketball'].includes(g.sport)||!Number.isFinite(Date.parse(g.start)))return null;return g;}catch{return null;}}
   function create({fetch:request,storage,now=()=>Date.now()}){
@@ -89,7 +103,7 @@
     async function enrich(active){await ready;for(const {game:g} of active){delete g.extraBroadcast;delete g.extraBroadcasts;}
       const eligible=active.filter(({game:g})=>['soccer','nfl','ncaaf','hockey','tennis','basketball'].includes(g.sport)&&Date.parse(g.start)>now()-6*3600000&&Date.parse(g.start)<now()+36*3600000);
       if(!eligible.length)return;
-      const feeds=[{id:'daddy',url:'https://thedaddy.li/',parse:daddy},{id:'streamic',url:'https://streamic.st/api/getEvents.php',parse:body=>streamic(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(body.trim()),c=>c.charCodeAt(0)))),now())}];
+      const feeds=[{id:'daddy',url:'https://thedaddy.li/',parse:daddy},{id:'streamic',url:'https://streamic.st/api/getEvents.php',parse:body=>streamic(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(body.trim()),c=>c.charCodeAt(0)))),now())},{id:'streameast',url:'https://streameastol.cx/',parse:streameast}];
       if(!flight)flight=Promise.all(feeds.map(async f=>{
         const old=saved.feeds[f.id];if(old&&now()-old.at<(old.failed?30:5)*60000||now()<(old?.blockedUntil||0))return;
         try{const r=await request(f.url,{credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(5000)});if(!r.ok){const error=Error('Catalogue unavailable');if(r.status===429){const retry=r.headers?.get('Retry-After'),seconds=Number(retry);error.blockedUntil=now()+Math.max(30*60000,retry&&Number.isFinite(seconds)?seconds*1000:Date.parse(retry)-now()||0);}throw error;}
@@ -101,5 +115,5 @@
     }
     return {remember,enrich};
   }
-  globalThis.MatchdayWatchCatalog=Object.freeze({SOURCES,source,safeURL,entry,matches,find,findAll,streamic,daddy,intent,readIntent,create});
+  globalThis.MatchdayWatchCatalog=Object.freeze({SOURCES,source,safeURL,entry,matches,find,findAll,streamic,daddy,streameast,intent,readIntent,create});
 })();

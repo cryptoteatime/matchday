@@ -2,6 +2,34 @@ import {test} from'node:test';import assert from'node:assert/strict';import vm f
 const read=n=>readFileSync(new URL('../src/'+n,import.meta.url),'utf8'),fixture=n=>readFileSync(new URL('fixtures/'+n,import.meta.url),'utf8'),now=Date.parse('2026-11-24T18:00:00Z');
 function setup(){const c=vm.createContext({URL,URLSearchParams,AbortSignal,atob,TextDecoder});for(const f of ['livetv.js','tim-streams.js','watch-catalog.js','watch-pages.js','streams.js'])vm.runInContext(read(f),c);return c;}
 const g={id:'game',title:'Bodoe/Glimt vs LASK',league:'Champions League',sport:'soccer',start:'2026-11-24T17:45:00Z',live:true};
+test('observed StreamEast rows preserve UTC kickoff, normalize NHL/soccer names and never promote invalid or college-basketball listings',()=>{
+ const c=setup(),a=c.MatchdayWatchCatalog,at=Date.parse('2026-12-09T00:20:00Z'),html=fixture('streameast-schedule-20261208.html'),rows=a.streameast(html,at);
+ assert.equal(rows.length,2);const hockey={sport:'hockey',league:'NHL',title:'Ottawa at Anaheim',start:'2026-12-09T00:00:00Z',live:true};
+ assert.equal(a.find(hockey,rows,at).url,'https://streameastol.cx/watch/ottawa-senators-vs-anaheim-ducks-2026-12-09');
+ assert.equal(a.find({...hockey,title:'Ottawa at Boston'},rows,at),null);
+ assert.equal(a.find({...hockey,start:'2026-12-10T00:00:00Z'},rows,at),null);
+ assert.equal(a.find({sport:'soccer',league:'Champions League',title:'Lens vs Bodoe/Glimt',start:'2026-12-09T20:00:00Z'},rows,at).label,'StreamEast');
+ const dom=new JSDOM(html+'<iframe src="https://private.invalid/secret-token"></iframe><div>PRIVATE CHAT</div>');
+ assert.equal(c.MatchdayWatchPages.collect(dom.window.document,'https://streameastol.cx/',at).length,2);dom.window.close();
+ assert.equal(a.streameast(html.replace('data-c="nhl"','data-c="ncaab"'),at).length,1);
+ assert.equal(a.streameast(html.replace('1796774400','1796774401'),at).length,1);
+ assert.equal(a.streameast(html.replace('2026-12-09T00:00:00+00:00','2026-12-09T00:00:00'),at).length,1);
+ for(const url of ['https://streameastol.cx/','https://streameastol.cx/watch/game-2026-12-09?token=secret','https://streameastol.cx/player/game','https://streameastol.cx.evil.test/watch/game-2026-12-09'])assert.equal(a.safeURL(url,'streameast'),null);
+ assert.doesNotMatch(JSON.stringify(rows),/secret-token|PRIVATE|iframe/);
+});
+test('StreamEast automatic catalogue uses existing cache/cooldown persistence and remains an alternative below established providers',async()=>{
+ const c=setup(),a=c.MatchdayWatchCatalog,store={},at=Date.parse('2026-12-09T00:20:00Z'),storage={get:async()=>structuredClone(store),set:async v=>Object.assign(store,structuredClone(v))},calls=[];
+ const game={sport:'hockey',league:'NHL',title:'Ottawa at Anaheim',start:'2026-12-09T00:00:00Z',live:true};
+ const request=async(url,opt)=>{calls.push({url,opt});return url==='https://streameastol.cx/'?{ok:true,text:async()=>fixture('streameast-schedule-20261208.html')}:{ok:false,status:503};};
+ const active=[{game:{...game}}];await a.create({fetch:request,storage,now:()=>at}).enrich(active);
+ assert.equal(active[0].game.extraBroadcast.label,'StreamEast');assert.equal(calls.length,3);assert.ok(calls.every(c=>c.opt.credentials==='omit'&&c.opt.redirect==='error'));
+ await a.create({fetch:async()=>assert.fail('fresh catalogues survive restart'),storage,now:()=>at+60000}).enrich(active);
+ const currentStart=new Date().toISOString(),alternatives=c.MatchdayStreams.alternatives({...active[0].game,start:currentStart,extraBroadcasts:active[0].game.extraBroadcasts.map(e=>({...e,start:currentStart}))});
+ assert.ok(alternatives.matched.some(e=>e.label==='StreamEast'));assert.ok(c.MatchdayStreams.alternatives(game).directories.some(e=>e.label==='StreamEast'));
+ const denied=a.create({fetch:async()=>({ok:false,status:429,headers:{get:()=> '3600'}}),storage,now:()=>at+31*60000});await denied.enrich(active);
+ assert.ok(store.matchdayWatchCatalog.feeds.streameast.blockedUntil>at+31*60000);
+ await a.create({fetch:async()=>assert.fail('cooldown survives restart'),storage,now:()=>at+32*60000}).enrich(active);
+});
 test('recorded DaddyLive and Streamic schedules match Bodo variants, reject basketball and retain only public listing metadata',()=>{
  const a=setup().MatchdayWatchCatalog,d=a.daddy(fixture('daddy-schedule-20261124.html'),now),raw=JSON.parse(fixture('streamic-metadata-20261124.json'));raw[0]._embeds=[{embed:'https://private.invalid/secret-token/video.m3u8'}];
  const s=a.streamic(raw,now);assert.ok(d.length>2);assert.equal(a.find(g,d,now).url,'https://thedaddy.li/watch.php?id=163');assert.equal(a.find(g,s,now).url,'https://streamic.st/#pItlFEBk');assert.doesNotMatch(JSON.stringify(s),/secret-token|m3u8|embeds/);
@@ -38,8 +66,8 @@ test('automatic sources cache, omit credentials, decode Unicode and persist cool
  const c=setup(),a=c.MatchdayWatchCatalog,store={},calls=[];let time=now;
  const storage={get:async()=>structuredClone(store),set:async v=>Object.assign(store,structuredClone(v))};const raw=[{id:'unicode',title:'Bodø/Glimt - LASK',category:'pilkanozna',startTime:Date.parse(g.start)/1000,_embeds:[{embed:'secret-token'}]}];
  const request=async(url,opt)=>{calls.push({url,opt});return {ok:true,text:async()=>url.includes('streamic')?Buffer.from(JSON.stringify(raw)).toString('base64'):fixture('daddy-schedule-20261124.html')};};
- let engine=a.create({fetch:request,storage,now:()=>time}),games=[{game:{...g}}];await engine.enrich(games);assert.ok(games[0].game.extraBroadcast);assert.equal(calls.length,2);assert.ok(calls.every(c=>c.opt.credentials==='omit'&&c.opt.redirect==='error'));assert.doesNotMatch(JSON.stringify(store),/secret-token|embeds/);
- assert.equal(store.matchdayWatchCatalog.feeds.streamic.entries[0].teams[0],'Bodø/Glimt');await engine.enrich(games);assert.equal(calls.length,2);
+ let engine=a.create({fetch:request,storage,now:()=>time}),games=[{game:{...g}}];await engine.enrich(games);assert.ok(games[0].game.extraBroadcast);assert.equal(calls.length,3);assert.ok(calls.every(c=>c.opt.credentials==='omit'&&c.opt.redirect==='error'));assert.doesNotMatch(JSON.stringify(store),/secret-token|embeds/);
+ assert.equal(store.matchdayWatchCatalog.feeds.streamic.entries[0].teams[0],'Bodø/Glimt');await engine.enrich(games);assert.equal(calls.length,3);
  const learned={title:g.title,sport:g.sport,start:Date.parse(g.start),url:'https://fantasticsoda.com/#/fizz/match/learned'};await engine.remember('soda',[learned]);const previous=store.matchdayWatchCatalog.learned[0].seenAt;time+=60000;await engine.remember('soda',[learned]);assert.ok(store.matchdayWatchCatalog.learned[0].seenAt>previous);await engine.enrich(games);assert.equal(games[0].game.extraBroadcast.label,'Fantastic Soda');
  time+=6*60000;let denied=0;engine=a.create({fetch:async()=>{denied++;return {ok:false,status:429,headers:{get:()=> '3600'}};},storage,now:()=>time});await engine.enrich(games);assert.equal(denied,2);await a.create({fetch:async()=>{throw Error('must not retry');},storage,now:()=>time}).enrich(games);assert.ok(store.matchdayWatchCatalog.feeds.daddy.blockedUntil>time);
 });

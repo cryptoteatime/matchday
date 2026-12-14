@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const BASE='https://api.elections.kalshi.com/trade-api/v2',VERSION='asset-distance-2',WATCH_VERSION='price-watch-2';
+  const BASE='https://api.elections.kalshi.com/trade-api/v2',VERSION='asset-distance-3',WATCH_VERSION='price-watch-2';
   const number=v=>(typeof v==='number'||typeof v==='string'&&v.trim()!=='')&&Number.isFinite(Number(v))?Number(v):null;
   const activity=(m,at,previous={})=>Object.fromEntries([['volume','volume_fp'],['volume24h','volume_24h_fp'],['openInterest','open_interest_fp']].flatMap(([key,field])=>{const value=number(m[field]);return value!==null&&value>=0?[[key,value],[key+'At',at]]:Number.isFinite(previous[key])&&Number.isFinite(previous[key+'At'])&&previous[key+'At']<=at?[[key,previous[key]],[key+'At',previous[key+'At']]]:[];}));
   const assetAliases=Object.freeze({'2YRRATE':'US2Y','5YRRATE':'US5Y','10YRRATE':'US10Y','30YRRATE':'US30Y'});
@@ -57,6 +57,33 @@
   function betaFraction(a,b,x){let c=1,d=1-(a+b)*x/(a+1);d=1/(Math.abs(d)<1e-30?1e-30:d);let h=d;for(let m=1;m<=150;m++){const k=2*m;for(const [i,aa] of [m*(b-m)*x/((a+k-1)*(a+k)),-(a+m)*(a+b+m)*x/((a+k)*(a+k+1))].entries()){d=1+aa*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+aa/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;const delta=d*c;h*=delta;if(i===1&&Math.abs(delta-1)<3e-12)return h;}}return h;}
   function beta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const f=Math.exp(logGamma(a+b)-logGamma(a)-logGamma(b)+a*Math.log(x)+b*Math.log1p(-x));return x<(a+1)/(a+b+2)?f*betaFraction(a,b,x)/a:1-f*betaFraction(b,a,1-x)/b;}
   function student(z,df){if(z===0)return .5;const tail=.5*beta(df/(df+z*z),df/2,.5);return z>0?1-tail:tail;}
+  // Final-minute crypto settlements include already observed raw RTI values.
+  // Their remaining mean is conditional on the current raw index, not the
+  // trailing average's current level. Fade in over the preceding minute to
+  // avoid a formula-only jump at 60 seconds; never smooth adverse live inputs.
+  // Keep the existing uncertainty as a floor.
+  function settlementEstimate(m,base,raw,now=Date.now()) {
+    if(!base?.ok||m?.method!=='average60'||base.horizon>=120&&m.close-now>60000)return base;
+    const evidence={version:'final-minute-average-1',applied:false,ready:false,baselineYes:base.yes,baselineSigma:base.predictiveSigma};
+    const unavailable=()=>base.horizon>60&&m.close-now>60000?base:{...base,settlement:evidence};
+    if(!Number.isInteger(base.horizon)||base.horizon<1||base.horizon>=120||!raw||raw.asset!==m.asset||raw.source!=='Kalshi CF raw index'||raw.at!==base.at||!Number.isFinite(raw.observedAt)||raw.observedAt<raw.at||raw.observedAt>now||now-raw.at>12000||!Number.isFinite(raw.value)||raw.value<=0||!Array.isArray(raw.tail)||raw.tail.length<60||raw.tail.length>61)return unavailable();
+    const tail=raw.tail;
+    if(tail.some((p,i)=>!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)||!Number.isInteger(p[0])||p[0]>raw.at||raw.at-p[0]>60000||p[1]<=0||i&&p[0]-tail[i-1][0]!==1000)||tail.at(-1)[0]!==raw.at||tail.at(-1)[1]!==raw.value)return unavailable();
+    const vols=(raw.volatility||[]).filter(v=>[60,300,1800].includes(v.seconds)&&Number.isInteger(v.count)&&v.count>=Math.min(v.seconds*.5,600)&&v.count<=v.seconds&&Number.isFinite(v.rms)&&v.rms>=0);
+    if(!vols.length||!(base.predictiveSigma>0)||!(base.effective>=1)||!(base.df>=1))return unavailable();
+    const h=base.horizon,lookup=new Map(tail);let knownSum=0,known=0,varianceWeight=0;
+    // Exact exclusive-end settlement window [close-60s, close).
+    for(let second=h-60;second<h;second++)if(second<=0){const value=lookup.get(raw.at+second*1000);if(!Number.isFinite(value))return unavailable();knownSum+=value;known++;}
+    for(let step=1;step<h;step++)varianceWeight+=(Math.min(60,h-step)/60)**2;
+    const center=(knownSum+(60-known)*raw.value)/60,perSecondSigma=Math.max(...vols.map(v=>v.rms));
+    const volatility=base.forecastSettings?.volatility??1;
+    const transition=Math.max(0,Math.min(1,(120-h)/60)),rawSigma=perSecondSigma*Math.sqrt(varianceWeight)*Math.sqrt(1+1/base.effective)*volatility;
+    const predictiveSigma=base.predictiveSigma+transition*(Math.max(base.predictiveSigma,rawSigma)-base.predictiveSigma),forecastMean=base.value+transition*(center-base.value);
+    const tick=10**-m.digits,boundary=m.strike+(['greater','less_or_equal'].includes(m.comparison)?tick/2:-tick/2);
+    const above=student((forecastMean-boundary)/predictiveSigma,base.df),yes=['less','less_or_equal'].includes(m.comparison)?1-above:above;
+    const temperature=base.forecastSettings?.temperature??1,adjusted=temperature===1?yes:1/(1+Math.exp(-Math.log(yes/(1-yes))/temperature));
+    return {...base,yes:Math.max(.005,Math.min(.995,adjusted)),predictiveSigma,settlement:{...evidence,applied:true,ready:true,rawAt:raw.at,observedAt:raw.observedAt,rawValue:raw.value,knownSamples:known,knownSum,futureSamples:60-known,conditionalMean:center,forecastMean,transition,perSecondSigma,varianceWeight,volatility:vols.map(v=>({...v}))}};
+  }
   const estimateCache=new WeakMap();
   function estimate(m,c,now=Date.now()) {
     const controls=globalThis.MatchdayForecastControls,config=controls?.get('fifteen')||{volatility:1,temperature:1},version=controls?.version(VERSION,'fifteen')||VERSION;
@@ -65,7 +92,7 @@
     if(!c||c.event!==m.event||c.method!==m.method||!Array.isArray(c.points))return fail('Asset data unavailable');
     const points=c.points.filter(p=>p[0]<=now),last=points.at(-1);if(!last||now-last[0]<0||now-last[0]>12000||now-c.receivedAt<0||now-c.receivedAt>15000)return fail('Asset data delayed');
     const horizon=(m.close-last[0])/1000;if(horizon<=0||m.close<=now||now<m.open)return fail('Round closed');
-    const cacheKey=[m.event,m.method,m.comparison,m.strike,m.digits,m.open,m.close,last[0],last[1],points.length,version].join('|'),cached=estimateCache.get(c);
+    const cacheKey=[m.event,m.method,m.comparison,m.strike,m.digits,m.open,m.close,last[0],last[1],points.length,version,Number(m.close-now<=60000),c.rawIndex?.at,c.rawIndex?.value].join('|'),cached=estimateCache.get(c);
     if(cached?.key===cacheKey)return cached.result;
     const recent=points.filter(p=>p[0]>=last[0]-1800000);if(recent.length<600||last[0]-recent[0][0]<600000)return fail('Gathering price history');
     const latest=recent.filter(p=>p[0]>=last[0]-600000);for(let i=1;i<latest.length;i++)if(latest[i][0]-latest[i-1][0]>5000)return fail('Price history has gaps');
@@ -87,14 +114,14 @@
     const sd=rs=>{if(rs.length<20)return 0;const mean=rs.reduce((sum,r)=>sum+r.delta,0)/rs.length;return Math.sqrt(rs.reduce((sum,r)=>sum+(r.delta-mean)**2,0)/(rs.length-1));},oldSigma=Math.max(sd(returns),sd(returns.filter(r=>r.at>=last[0]-600000))),oldAbove=cdf((last[1]-boundary)/Math.max(oldSigma,tick/2)),baselineYes=['less','less_or_equal'].includes(m.comparison)?1-oldAbove:oldAbove;
     const adjusted=controls?controls.probability(yes,config.temperature):yes;
     const result={ok:true,baselineYes:Math.max(.005,Math.min(.995,baselineYes)),yes:Math.max(.005,Math.min(.995,adjusted)),value:last[1],at:last[0],sigma,predictiveSigma,effective,df,horizon,observations:returns.length,calibrated:false,version,...(controls?.custom('fifteen')?{forecastSettings:{...config}}:{}),source:c.source};
-    estimateCache.set(c,{key:cacheKey,result});return result;
+    const settled=settlementEstimate(m,result,c.rawIndex,now);estimateCache.set(c,{key:cacheKey,result:settled});return settled;
   }
   function assess(m,c,now=Date.now(),model=estimate(m,c,now)) {
     const fresh=now-m.quoteAt>=0&&now-m.quoteAt<=12000;
     const available=offers(m,now);if(!available.length&&m.open<=now&&m.close>now)available.push({side:'yes',ask:null});
     return available.map(offer=>{const probability=model.ok?(offer.side==='yes'?model.yes:1-model.yes):null;
       const direction=['less','less_or_equal'].includes(m.comparison)?-1:1,sideDirection=offer.side==='yes'?direction:-direction;
-      const agrees=fresh&&offer.ask!==null&&model.ok&&probability>offer.ask&&sideDirection*(model.value-m.strike)>0;
+      const agrees=model.settlement?.ready!==false&&fresh&&offer.ask!==null&&model.ok&&probability>offer.ask&&sideDirection*((model.settlement?.forecastMean??model.value)-m.strike)>0;
       const late=m.close-now<=120000&&offer.ask>=.92-1e-9&&offer.ask<=.99+1e-9;
       // Screening thresholds, not fitted probabilities or a claim of net edge.
       const gap=probability===null||offer.ask===null?null:probability-offer.ask;
@@ -119,7 +146,7 @@
 
   function create({fetch:request,storage,now=Date.now}) {
     let cache={},cooldown=0,requests=[],failures={},write=Promise.resolve(),nextRequestAt=0,pacingMs=200,lastLimitedAt=0,readResumeAt=0;let cacheRevision=0,persistedRevision=0,cacheWrites=Promise.resolve();const flights=new Map(),reads=new Map();
-    let lastBoard=null,streaming=false,quotePollAt=0,cryptoSample=null;let indicatorHistory;const quotes=new Map(),stagedQuotes=new Map(),values=new Map(),rawValues=new Map(),overlays=new WeakMap(),marketStates=new Map();
+    let lastBoard=null,streaming=false,quotePollAt=0,cryptoSample=null;let indicatorHistory;const rawSummaries=new Map(),rawOverlays=new WeakMap();const quotes=new Map(),stagedQuotes=new Map(),values=new Map(),rawValues=new Map(),overlays=new WeakMap(),marketStates=new Map();
     function mergeStates(states=[]){if(!Array.isArray(states))return;for(const s of states){
       if(!s||!valid(s.id)||!valid(s.event)||!s.id.startsWith(s.event+'-')||!Number.isFinite(s.at)||s.at>now()||!Number.isFinite(s.open)||s.close-s.open!==900000||s.close<=now()||typeof s.available!=='boolean')continue;
       const known=marketStates.get(s.id)||lastBoard?.rows.find(r=>r.market.id===s.id)?.market;if(known&&(known.event!==s.event||known.open!==s.open||known.close!==s.close))continue;
@@ -129,6 +156,14 @@
     const fresh=t=>Number.isFinite(t)&&now()>=t&&now()-t<=12000;
     const timely=t=>Number.isFinite(t)&&t<=now()+1000&&now()-t<=12000;
     function flushQuote(id){const q=stagedQuotes.get(id);if(q&&q.quoteAt<=now()){if(q.quoteAt>(quotes.get(id)?.quoteAt||0))quotes.set(id,q);stagedQuotes.delete(id);}}
+    function rawIndex(asset,time=now()){
+      const all=rawValues.get(asset),last=all?.findLast(p=>p[0]<=time);if(!last||!fresh(last[0]))return null;
+      const cached=rawSummaries.get(asset);if(cached?.points===all&&cached.at===last[0])return cached.value;
+      const points=all.filter(p=>p[0]<=time),end=points.at(-1);if(!end||!fresh(end[0]))return null;
+      const returns=[];for(let i=1;i<points.length;i++){const dt=points[i][0]-points[i-1][0];if(dt===1000)returns.push({at:points[i][0],delta:points[i][1]-points[i-1][1]});}
+      const value={asset,source:'Kalshi CF raw index',at:end[0],observedAt:end[2]??time,value:end[1],tail:points.slice(-61).map(p=>p.slice(0,2)),volatility:[60,300,1800].map(seconds=>{const a=returns.filter(r=>r.at>end[0]-seconds*1000);return {seconds,count:a.length,rms:a.length?Math.sqrt(a.reduce((s,r)=>s+r.delta*r.delta,0)/a.length):null};})};
+      rawSummaries.set(asset,{points:all,at:end[0],value});return value;
+    }
     function overlay(row){
       let {market:m,chart:c}=row;flushQuote(m.id);const q=quotes.get(m.id);if(q&&fresh(q.quoteAt)&&q.quoteAt>m.quoteAt)m={...m,...q};
       const state=marketStates.get(m.id);if(state&&state.event===m.event&&state.open===m.open&&state.close===m.close)m={...m,available:state.available,marketStatus:state.status,availabilityAt:state.at};
@@ -140,7 +175,9 @@
           const gaps=[...(c.historyGaps||displayHistory(c.points).historyGaps),...displayHistory([c.points.at(-1),...tail]).historyGaps].filter(g=>g[1]>=now()-3600000);
           c={...c,points,...displayHistory(history,240,gaps),...(globalThis.MatchdayFifteenIndicators?{indicatorPoints:MatchdayFifteenIndicators.minuteCloses([...(c.indicatorPoints||[]),...tail]),indicatorGaps:[...(c.indicatorGaps||c.historyGaps||[]),...displayHistory([c.points.at(-1),...tail]).historyGaps]}:{}),receivedAt:Math.max(c.receivedAt,last[2]),source:'Kalshi live CF average'};overlays.set(base,{ticks,lastAt:last[0],chart:c});}
       }
-      return {...row,market:m,chart:indicatorHistory?.attach(m,c)||c};
+      c=indicatorHistory?.attach(m,c)||c;
+      const raw=m.method==='average60'?rawIndex(m.asset):null;if(c&&raw){const previous=rawOverlays.get(c);if(previous?.raw===raw)c=previous.chart;else{const base=c;c={...c,rawIndex:raw};rawOverlays.set(base,{raw,chart:c});}}
+      return {...row,market:m,chart:c};
     }
     // Recorder-only inputs: never alter chart estimates, highlights or orders.
     function researchBoard(board){
@@ -148,15 +185,8 @@
       return {...board,rows:(board?.rows||[]).map(row=>{
         const m=row.market;if(m.method!=='average60')return row;
         if(m.asset!=='BTC'&&btc?.market.open===m.open&&btc?.market.close===m.close&&btc.chart)row={...row,btcReference:{market:btc.market,chart:btc.chart}};
-        if(!summaries.has(m.asset)){
-          const points=(rawValues.get(m.asset)||[]).filter(p=>p[0]<=time),last=points.at(-1);let rawIndex=null;
-          if(last&&fresh(last[0])){
-            const returns=[];for(let i=1;i<points.length;i++){const dt=points[i][0]-points[i-1][0];if(dt>=900&&dt<=1100)returns.push({at:points[i][0],delta:points[i][1]-points[i-1][1]});}
-            rawIndex={asset:m.asset,source:'Kalshi CF raw index',at:last[0],observedAt:time,value:last[1],tail:points.slice(-61).map(p=>p.slice()),volatility:[60,300,1800].map(seconds=>{const a=returns.filter(r=>r.at>last[0]-seconds*1000);return {seconds,count:a.length,rms:a.length?Math.sqrt(a.reduce((s,r)=>s+r.delta*r.delta,0)/a.length):null};})};
-          }
-          summaries.set(m.asset,rawIndex);
-        }
-        const rawIndex=summaries.get(m.asset);return rawIndex?{...row,rawIndex}:row;
+        if(!summaries.has(m.asset))summaries.set(m.asset,rawIndex(m.asset,time));
+        const raw=summaries.get(m.asset);return raw?{...row,rawIndex:raw}:row;
       })};
     }
     function snapshot(){if(!lastBoard)return null;return {...lastBoard,rows:lastBoard.rows.filter(r=>r.market.close>now()).map(overlay),streaming};}
@@ -176,7 +206,7 @@
         if(raw.type!=='value'||raw.id!==d.index_id||!timely(at)||value===null||value<=0||number(window.window_end_ts_exclusive)!==at||number(window.window_start_ts_ms)!==at-60000||number(window.window_size)!==60)return false;
         const old=values.get(asset)||[];if(at<=(old.at(-1)?.[0]||0))return false;
         values.set(asset,[...old,[at,value,time]].filter(p=>p[0]>=time-3600000).slice(-3601));
-        const spot=number(raw.value);if(spot!==null&&spot>0){const prior=rawValues.get(asset)||[];if(at>(prior.at(-1)?.[0]||0))rawValues.set(asset,[...prior,[at,spot]].filter(p=>p[0]>=time-1800000).slice(-1801));}
+        const spot=number(raw.value);if(spot!==null&&spot>0){const prior=rawValues.get(asset)||[];if(at>(prior.at(-1)?.[0]||0))rawValues.set(asset,[...prior,[at,spot,time]].filter(p=>p[0]>=time-1800000).slice(-1801));}
       }else return false;
       for(const [id] of quotes)if(!lastBoard.rows.some(r=>r.market.id===id&&r.market.close>time))quotes.delete(id);
       return true;
@@ -287,5 +317,5 @@
     async function book(ticker){if(!valid(ticker))throw Error('Invalid book ticker');const r=await resource('book:'+ticker,'/markets/'+encodeURIComponent(ticker)+'/orderbook?depth=1',5000,(d,at)=>{const result={ticker,at};for(const side of ['yes','no']){const levels=d.orderbook_fp?.[side+'_dollars'];if(!Array.isArray(levels))throw Error('Incomplete book');const parsed=levels.map(p=>{const price=number(p?.[0]),size=number(p?.[1]);if(price===null||price<=0||price>=1||size===null||size<=0)throw Error('Invalid bid');return [price,size];}).sort((a,b)=>a[0]-b[0]);const best=parsed.at(-1);result[side+'Bid']=best?.[0]??null;result[side+'BidSize']=best?.[1]??null;}return result;});await persist();return r.data;}
     return {read,refreshQuotes,result,results,book,ready,ingest,snapshot,researchBoard,setStreaming:value=>{streaming=value===true;},status:()=>({pacingMs,requestsLastMinute:requests.filter(t=>now()>=t&&now()-t<60000).length,cooldownUntil:cooldown,retrying:Object.values(failures).filter(t=>t>now()).length,cryptoSample})};
   }
-  globalThis.MatchdayFifteen=Object.freeze({market,offers,chart,estimate,assess,priceWatch,advancePriceWatch,create,favoriteKey,isCoinRace,displayHistory,student,VERSION,WATCH_VERSION});
+  globalThis.MatchdayFifteen=Object.freeze({market,offers,chart,estimate,assess,priceWatch,advancePriceWatch,create,favoriteKey,isCoinRace,displayHistory,student,settlementEstimate,VERSION,WATCH_VERSION});
 })();

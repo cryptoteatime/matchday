@@ -28,3 +28,11 @@ The export contained 5,420 archived markets. Compared with the earlier same-day 
 The background browser connector still exposes top-level tabs rather than extension side panels. The user opened History/Forecast checks and exported through the actual sidebar. Native accessibility supplied read-only panel text; no browser clicks, tab navigation, setting changes, weights, keys or execution controls were used. This verifies installed collection and matching persisted data, not direct connector access to the side panel.
 
 No completed prospective comparison is claimed: minimum three-day coverage cannot yet exist. Full ready-state scoring, delayed-final-outcome completion and a second post-upgrade reload remain unobserved live; fixture coverage is separate.
+
+## December 4 offline follow-up
+
+The original actual-sidebar export now contains a completed three-date blue timing comparison. The shipped replay validator reproduced its frozen inputs and scores. Details and personal results remain in ignored local research reports. No extension reload, production setting change or model adjustment was required.
+
+The offline `review-blue.js` reader now also computes original-ask-to-confirmed-settlement quote returns, normalized to one contract per observation. Costs and payouts use the same settled-only sample; pending/invalid outcomes and 100-cent quotes do not contribute. Early/late first Ready, final-two-minute Ready/Tracking and model versions remain separate. This is quote research with unmeasured fees, slippage and fills; it contains no entry or exit execution or exit simulation.
+
+Current verification: all 564 tests passed. New regressions check original held-side prices, winning/losing arithmetic, pending denominators, exact two-minute boundary, model and overlapping-stage separation, 100-cent exclusion, invalid/future outcomes, stale quotes and source immutability. Independent sums over the saved actual-sidebar export matched every return cohort's counts, quoted costs and confirmed payouts. All `src/` and installed files remain unchanged. No packaging or live UI change was made; a new sidebar return display was not added or claimed.

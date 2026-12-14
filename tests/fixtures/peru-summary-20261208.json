@@ -1,0 +1,99 @@
+{
+  "header": {
+    "id": "401936454",
+    "competitions": [
+      {
+        "id": "401936454",
+        "date": "2026-12-08T23:00Z",
+        "status": {
+          "displayClock": "61'",
+          "period": 2,
+          "type": {
+            "id": "26",
+            "name": "STATUS_SECOND_HALF",
+            "state": "in",
+            "completed": false,
+            "description": "Second Half",
+            "detail": "61'",
+            "shortDetail": "61'",
+            "statusPrimary": "61'"
+          },
+          "displayPeriod": "2nd"
+        },
+        "competitors": [
+          {
+            "homeAway": "home",
+            "score": "0",
+            "team": {
+              "id": "2685",
+              "displayName": "Universitario",
+              "location": "Universitario",
+              "shortDisplayName": "Universitario"
+            }
+          },
+          {
+            "homeAway": "away",
+            "score": "0",
+            "team": {
+              "id": "2680",
+              "displayName": "Alianza Lima",
+              "location": "Alianza Lima",
+              "shortDisplayName": "Alianza Lima"
+            }
+          }
+        ]
+      }
+    ],
+    "league": {
+      "slug": "per.1"
+    }
+  },
+  "boxscore": {
+    "teams": [
+      {
+        "team": {
+          "id": "2685"
+        },
+        "statistics": [
+          {
+            "name": "possessionPct",
+            "displayValue": "39.2",
+            "label": "Possession"
+          },
+          {
+            "name": "totalShots",
+            "displayValue": "0",
+            "label": "SHOTS"
+          },
+          {
+            "name": "shotsOnTarget",
+            "displayValue": "0",
+            "label": "ON GOAL"
+          }
+        ]
+      },
+      {
+        "team": {
+          "id": "2680"
+        },
+        "statistics": [
+          {
+            "name": "possessionPct",
+            "displayValue": "60.8",
+            "label": "Possession"
+          },
+          {
+            "name": "totalShots",
+            "displayValue": "7",
+            "label": "SHOTS"
+          },
+          {
+            "name": "shotsOnTarget",
+            "displayValue": "1",
+            "label": "ON GOAL"
+          }
+        ]
+      }
+    ]
+  }
+}

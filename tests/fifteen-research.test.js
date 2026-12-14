@@ -10,6 +10,13 @@ const market=(over={})=>({id:'KXBTC15M-26NOV300115-00',event:'KXBTC15M-26NOV3001
 const chart=(m,end=at,fn=(s)=>100+s*.001)=>({event:m.event,method:m.method,source:'Kalshi asset chart',receivedAt:end,points:Array.from({length:1801},(_,i)=>[end-(1800-i)*1000,fn(i-1800)])});
 const plain=x=>JSON.parse(JSON.stringify(x));
 
+test('signal-time indicator capture uses the same chart values without sampling gates, requests or model changes',()=>{
+ const c=setup(),m=market({volume:500,volumeAt:at,bookAt:at,yesBidSize:10,noBidSize:50}),history=Array.from({length:7201},(_,n)=>[at-(7200-n)*1000,102+.1*Math.sin(n/100)]),own={...chart(m,at,s=>102+.1*Math.sin((7200+s)/100)),indicatorPoints:c.MatchdayFifteenIndicators.minuteCloses(history),indicatorGaps:[]},e=c.MatchdayFifteen.estimate(m,own,at),before=JSON.stringify(own),snap=c.MatchdayFifteenResearch.blueIndicators(m,own,at,e);
+ assert.equal(snap.at,at);assert.equal(snap.sourceAt,e.at);assert.equal(snap.chartMatched,true);assert.deepEqual(plain(snap.ema.values),plain(c.MatchdayFifteenIndicators.series(own,at).lines.map(line=>line.get(at))));assert.equal(snap.stochRsi.k,c.MatchdayFifteenIndicators.stochSeries(own,at).at(-1)[1]);assert.equal(snap.liquidity.volume,500);assert.ok(JSON.stringify(snap).length<6144);assert.equal(JSON.stringify(own),before);assert.deepEqual(plain(c.MatchdayFifteen.estimate(m,own,at)),plain(e));
+ const missing=c.MatchdayFifteenResearch.blueIndicators(m,{...own,event:'foreign'},at,e);assert.equal(missing.chartMatched,false);assert.equal(missing.ema,null);assert.equal(missing.stochRsi,null);assert.equal(missing.liquidity.volume,500);
+ const staleVolume=c.MatchdayFifteenResearch.blueIndicators({...m,volumeAt:at+1},own,at,e);assert.equal(staleVolume.liquidity.volume,null);assert.equal(snap.liquidity.volume,500);
+});
+
 test('records short/long momentum, deceleration and observed range position using only available past prices',()=>{
  const {MatchdayFifteenResearch:r}=setup(),m=market(),c=chart(m,at,s=>s<=-30?101+(s+30)*.002:101-(s+30)*.001),before=JSON.stringify(c),f=r.capture(m,c,at);
  assert.equal(f.version,'motion-1');assert.equal(f.sourceAt,at);assert.equal(f.seconds,300);assert.equal(f.momentum.length,3);
@@ -74,7 +81,7 @@ test('records contract activity and aligned BTC co-movement without treating it 
 });
 
 test('research-only directional shadow is bounded, settlement-oriented and never changes live estimates',()=>{
- const c=setup(),r=c.MatchdayFifteenResearch,m=market(),own=chart(m,at,s=>100+.0002*s+.02*Math.sin(s/25)),model=c.MatchdayFifteen.estimate(m,own,at),features=r.capture(m,own,at),before=plain(model),shadow=r.shadow(m,features,model);
+ const c=setup(),r=c.MatchdayFifteenResearch,m=market(),own=chart(m,at,s=>100+.0002*s+.02*Math.sin(s/25)),model={...c.MatchdayFifteen.estimate(m,own,at),version:r.SHADOW.modelVersion},features=r.capture(m,own,at),before=plain(model),shadow=r.shadow(m,features,model);
  assert.ok(shadow);assert.equal(shadow.production,false);assert.equal(shadow.calibrated,false);assert.equal(shadow.prospective,false);assert.equal(r.SHADOW.automaticPromotion,false);assert.ok(shadow.yes>model.yes);assert.ok(Math.abs(shadow.meanShift)<=.5*model.predictiveSigma+1e-12);assert.equal(shadow.horizon,(m.close-model.at)/1000);assert.deepEqual(plain(model),before);
  const mixed=plain(features);mixed.momentum[0].delta=-1;assert.equal(r.shadow(m,mixed,model).yes,model.yes);assert.equal(r.shadow(m,features,{...model,at:at-1000}),null);assert.equal(r.shadow(m,features,{...model,version:'other'}),null);
 });

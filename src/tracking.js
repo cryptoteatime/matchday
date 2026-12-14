@@ -49,8 +49,10 @@
     if(!main||!/^\/portfolio\/?$/.test(location.pathname)||all.length>200||doc.documentElement.hasAttribute('data-matchday-blocked-page'))return result;
     const account=main.querySelector('a[href="/account/sub-accounts"]')?.getAttribute('aria-label');
     result.account=/^Sub-account (\d+)$/.exec(account||'')?.[1]||null;
-    // Existing tracking belongs to the primary account; never reconcile another sub-account.
-    if(result.account!=='0'){result.eventTickers=[];return result;}
+    // Non-primary snapshots identify which read-only API account to poll. They
+    // are not allowed to clear the primary account's positions from page DOM.
+    if(!/^(?:[0-9]|[1-5][0-9]|6[0-3])$/.test(result.account||'')){result.eventTickers=[];return result;}
+    if(result.account!=='0')return result;
     if(location.search)return result;
     const selected=main.querySelector('[role="tab"][aria-selected="true"]');
     const search=main.querySelector('input[aria-label="Search positions"]');

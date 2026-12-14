@@ -9,6 +9,7 @@
     ordered.forEach((s,i)=>{
       const tags=[s.modelVersion+'|first',s.modelVersion+'|phase|'+MatchdayPredictionLog.stagePhase(record.game,s)],anchor=MatchdayPredictionLog.stageAnchor(record.game,s);
       if(anchor)tags.push(s.modelVersion+'|anchor|'+anchor);
+      if(s.forecast?.winnerResearch?.researchOnly){const version=s.forecast.winnerResearch.version;tags.push(version+'|first',version+'|phase|'+MatchdayPredictionLog.stagePhase(record.game,s));if(anchor)tags.push(version+'|anchor|'+anchor);}
       const state=s.inputs?.hockeyAppliedState;
       if(record.game.sport==='hockey'&&state&&s.inputs?.used?.some(v=>v==='observed power play'||v==='observed empty net'))tags.push(s.modelVersion+'|strength|'+MatchdayPredictionLog.stagePhase(record.game,s)+'|'+[state.homeGoalie,state.homeSkaters,state.awayGoalie,state.awaySkaters].join(','));
       for(const tag of tags)if(!seen.has(tag)){seen.add(tag);keep.add(i);}

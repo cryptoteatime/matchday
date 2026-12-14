@@ -1,0 +1,26 @@
+# Matchday 1.77.17 verification
+
+2026-12-11. Investigation found that new unfollowed soccer fixtures with no primary live board could drop before Sofascore discovery. Past-kickoff pregame boards also blocked independent source checks. Both now remain independently checkable without claiming live from scheduled time; explicit primary finish and real pauses remain protected. The existing six-hour bound, caches, original timestamps and provider deadlines remain.
+
+Actual public Sofascore listed Western Sydney Wanderers vs Newcastle Jets, with event metadata verifying A-League Women and the exact 08:00 UTC kickoff. Kalshi called its away side Newcastle United Jets Women. Directory aliases are provisional only; removing the women suffix requires the target women's league and independently verified women's source competition before linking/capturing. Youth qualifiers, ordered opponents, event ID and kickoff checks remain. Added the observed Adelaide/Adelaide United alias. Prioritized matches no longer starve colder work; priority breaks ties within the two-minute attempt bucket.
+
+Confirmed pitch XI and General player table data flow into existing Compare sections: names/jerseys, goals, assists, minutes, position, rating and available passing/tackle/duel values. A blank statistic stays unknown. XI is static match evidence, with its original source time, not season regular-starter history or model input. Live player data retains the existing score/minute/freshness gates. No new API, timer or key is required. Source collection continues in the single guarded minimized popup.
+
+Focused parser/discovery/background/Compare checks: 54 passed. Final package: 658 public tests passed, including rendered XI/player-field and Min / goal assertions. Personal overlay suite: 176 passed. Source-only privacy audit passed for 255 indexed files. Loaded version 1.77.17 observed in Brave; forecast/API fingerprint matched the pre-update fingerprint. The actual All sidebar retained cards and existing Min / goal, with its source lookup cooldowns intact. Installed automatic discovery and actual XI/player Compare observations are recorded below. No live weights, API settings, history or order controls changed.
+
+
+## Actual installed verification
+
+Observed ordinary scheduled directory refresh and match captures after reload, without injecting a link/capture, clearing a cooldown, forcing a source job or manually opening either target match for the collector. Previously saved negative-lookup deadlines remained intact. The collector stayed minimized and unfocused.
+
+Adelaide vs Macarthur was automatically linked to the source’s Adelaide United vs Macarthur FC. At minute 37–38 the live card showed 0–0, on-target 0–2, shots 7–6 and possession 33%–67%. The source saved both complete XIs and 22 live player rows. In the actual sidebar, opened Compare, expanded Lineup and Player match stats, and observed the named XI plus Bart Vriends’ minutes, goals, rating, passes, tackles and duels. Both sides retained separate compact expandable sections and named Sofascore source links. A later actual score advance to 0–1 at 39′ withheld the older player table from that different score, preserving the same-score gate.
+
+Western Sydney Wanderers vs Newcastle United Jets Women automatically recovered from missing/delayed primary data. Its actual card showed 1–2 at 60′, ~30 minutes left, shots 10–9, on-target 2–4, possession 60%–40%, Min / goal ~20.0 and existing Stats + pace forecasts. Its actual Compare showed both Lineup and Player match stats sections. A subsequent read confirmed delayed=false, minute 61, both XIs containing 11 names, and 11/12 player rows including a substitute. The verified source competition and exact kickoff resolved the names safely.
+
+Corrected the existing XI tooltip when a confirmed source lineup is available: it points to Compare and distinguishes unavailable season starter comparison. It retains XI — instead of inventing a returning-starter count. No model arithmetic or weights changed.
+
+The forecast/API fingerprint matched before and after these live checks. Removed the temporary read-only storage listener, closed the inspector and task management tab, and restored the actual All game list on the user’s working tab. All eight original model/local-configuration hashes remain unchanged.
+
+Limits: no claim of every league or player field being covered. Sofascore missing tables remain missing; General data is collected, not every individual player profile or unreported injury. Confirmed pitch lineup is not season regular-starter history. Explicit finish/pause protection, malformed/ambiguous identity rejection, cold unentered discovery and restart failure cases also have fixture coverage; not every case occurred live in this observation window.
+
+Final tooltip-only refinement passed the full 658-test package again and the rebuilt 176-test personal suite. Reloaded the final build; the actual card tooltip now says “Confirmed lineup in Compare; season starter comparison unavailable.” Its persisted lineup data survived that reload. All 84 installed build-file hashes match the private build manifest. Final public index/package audit passed; no credentials or private edition files were packaged.

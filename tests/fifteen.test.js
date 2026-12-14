@@ -1,9 +1,10 @@
 import {test} from 'node:test';
+import {withSettlementRaw} from './helpers/settlement-raw.js';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 const read=n=>readFileSync(new URL('../src/'+n,import.meta.url),'utf8');
-function setup(){const c=vm.createContext({URL,URLSearchParams,AbortSignal,Date,console,setTimeout});vm.runInContext(read('fifteen.js'),c);vm.runInContext(read('fifteen-indicators.js'),c);vm.runInContext(read('fifteen-view.js'),c);return c;}
+function setup(){const c=vm.createContext({URL,URLSearchParams,AbortSignal,Date,console,setTimeout});vm.runInContext(read('fifteen.js'),c);vm.runInContext(read('fifteen-indicators.js'),c);vm.runInContext(read('fifteen-view.js'),c);const f=c.MatchdayFifteen;c.MatchdayFifteen={...f,chart:(m,...args)=>withSettlementRaw(f.chart(m,...args),m.asset)};return c;}
 const at=Date.parse('2026-11-27T15:14:00Z'),close=at+60000,open=close-900000;
 const native=(over={})=>({ticker:'KXBTC15M-26NOV271015-15',event_ticker:'KXBTC15M-26NOV271015',market_type:'binary',status:'active',result:'',open_time:new Date(open).toISOString(),close_time:new Date(close).toISOString(),floor_strike:100,custom_strike:{round_digits:'2'},strike_type:'greater_or_equal',title:'BTC price up in next 15 mins?',yes_ask_dollars:'.95',no_ask_dollars:'.06',rules_primary:'If the simple average of the sixty seconds of CF Benchmarks BRTI is at least the starting value',rules_secondary:'60 RTI prices, rounded to the nearest 2 decimal places.',...over});
 function points(end=at,value=102){return Array.from({length:1801},(_,i)=>[end-(1800-i)*1000,value+.35*Math.sin((i-1800)/27)+.15*Math.sin((i-1800)/7)]);}

@@ -1,0 +1,11 @@
+# Matchday 1.77.21 verification
+
+2026-12-13. Final activation of the dedicated Sofascore hub/match-tab transport after the actual Brave popup-redirection and missing-reader cases documented in verification-1.77.20.md. Increment the installed reader version so reused owned pages load the final reader once after extension reload. No forecast, keys, account/execution settings, caches or archives changed.
+
+One dedicated minimized normal window contains one directory hub and up to 12 reusable match tabs. League expansion is restricted to collapsed football-tournament disclosures under a valid background-worker nonce. Public expansion counters and their original probe time permit inspection without attaching a debugger to the source page. Failed receiving-reader recovery is scoped to complete owned pages and limited once per ten minutes across restarts. Moved/restored/foreign pages stop automation.
+
+Final source package: 671 tests passed. Rebuilt personal overlay: 176 tests passed. All eight protected model/local configuration hashes and all 84 installed build hashes matched. Browser settings fingerprint after installed 1.77.21 activation exactly matched the existing value `2e598bfe6147d3b7ad3afc32fa282dff9935647ae13e4e40334ed02dd395ae4d`. No orders, cashout, keys, weights, source cache or archive reset.
+
+Installed 1.77.21 observed enabled in Brave. The retained dedicated normal source window stayed minimized/unfocused while ordinary source scheduling added individual live match tabs and retired finished ones. Window 181338290 contained only Sofascore; no Sofascore remained in the user's working window after cleanup of the prior stray/duplicate pages. Source team stats and confirmed-lineup availability were observed in the actual sidebar (Modena–Catanzaro); exact original freshness was retained when the observation became older.
+
+The initial hub reader was missing. A scoped owned-tab reload recovered its message connection; an invalid diagnostic nonce was rejected without any source controls. Normal directory retries retain their existing deadline. Final automatic expansion counters and actual current player capture remain pending while waiting for that deadline; no manual click/forged lookup or deadline reset was used.

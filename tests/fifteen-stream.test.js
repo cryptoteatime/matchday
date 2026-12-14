@@ -1,4 +1,5 @@
 import {test} from 'node:test';
+import {withSettlementRaw} from './helpers/settlement-raw.js';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
@@ -30,7 +31,7 @@ test('streamed quotes and exact 60-second crypto averages update the board, save
  clock+=13000;await feed.read();assert.ok(calls.some(u=>u.includes('?tickers=')),'quiet/stale quotes get REST repair');assert.equal(f.estimate(feed.snapshot().rows[0].market,feed.snapshot().rows[0].chart,clock).ok,false,'old chart cannot claim fresh readiness');
 });
 test('badge counts only confirmed fresh blue cards, excluding purple, wrong direction, expiry and stale data',()=>{
- const c=context(),f=c.MatchdayFifteen,v=c.MatchdayFifteenView,m=f.market(native(),at),chart=t=>({event:m.event,method:'average60',receivedAt:t,points:Array.from({length:1801},(_,i)=>[t-(1800-i)*1000,102+.1*Math.sin(i/25)])}),state=v.createState();
+ const c=context(),f=c.MatchdayFifteen,v=c.MatchdayFifteenView,m=f.market(native(),at),chart=t=>withSettlementRaw({event:m.event,method:'average60',receivedAt:t,points:Array.from({length:1801},(_,i)=>[t-(1800-i)*1000,102+.1*Math.sin(i/25)])}),state=v.createState();
  let b=state.prepare({rows:[{market:m,chart:chart(at)}]},at);assert.equal(v.readyCount(b,at),0);b=state.prepare({rows:[{market:{...m,quoteAt:at+5000},chart:chart(at+5000)}]},at+5000);assert.equal(v.readyCount(b,at+5000),1);assert.match(v.markup(b,at+5000),/tracking supported\"/);
  assert.equal(v.readyCount(b,at+20000),0);assert.equal(v.readyCount(b,m.close),0);assert.equal(v.readyCount({...b,rows:b.rows.map(r=>({...r,trackedSide:'no'}))},at+5000),0);
  const purple={...b,rows:b.rows.map(r=>({...r,market:{...r.market,close:at+300000,strike:101.5,yesAsk:.7},blueReady:false}))};assert.equal(v.readyCount(purple,at+5000),0);

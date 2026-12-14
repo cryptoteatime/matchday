@@ -24,7 +24,7 @@ test('sidebar observations retain the model with additional stats, distinguish o
  assert.notEqual(r.records[0].snapshots[0].forecast.total,r.records[0].snapshots[1].forecast.total);
 });
 test('paused, delayed, conflicting, stale, unsupported and transition estimates do not become fresh predictions',()=>{
- const a=setup();for(const patch of [{live:false},{paused:true},{delayed:true},{extended:true},{scoreConflict:true},{receivedAt:initial-66000},{receivedAt:initial+1},{sport:'basketball'},{total:null},{id:'../bad'}])assert.equal(a.capture(game(initial,patch),initial),null);
+ const a=setup();for(const patch of [{live:false},{paused:true},{delayed:true},{extended:true},{scoreConflict:true},{receivedAt:initial-66000},{receivedAt:initial+1},{sport:'golf'},{total:null},{id:'../bad'}])assert.equal(a.capture(game(initial,patch),initial),null);
  const tennis=game(initial,{sport:'tennis',winEstimate:{at:initial,probability:.91,format:'three',serve:[.6,.65],sample:100}});
  assert.equal(a.capture(tennis,initial).snapshot.forecast.displayedFirst,90);
  for(const patch of [{paused:true},{transition:true},{staleScore:true},{at:initial-66000},{probability:NaN}])assert.equal(a.capture({...tennis,winEstimate:{...tennis.winEstimate,...patch}},initial),null);
@@ -94,4 +94,9 @@ test('committed sports outcomes notify research without waiting for it; failed w
  const live={milestone_id:'soccer',details:{status:'closed',home_regulation_score:2,away_regulation_score:1}};
  await e.settle(new Map([['soccer',live]]));assert.equal((await e.exportData()).summary.verified,1);assert.equal(calls,1);assert.equal(h.store.matchdayPredictionLog.records[0].outcome.state,'verified');release();
  const f=harness(),bad=f.a.create({...f.options,storage:{get:f.options.storage.get,set:async v=>{if(v.matchdayPredictionLog.records.some(r=>r.outcome))throw Error('quota');return f.options.storage.set(v);}},onResultsUpdated:()=>assert.fail('uncommitted result notified')});await bad.record([game()]);await assert.rejects(bad.settle(new Map([['soccer',live]])),/save predictions/);
+});
+
+test('composite soccer research keeps original per-source times and rejects stats from a different score',()=>{
+ const a=setup(),wrong={ok:true,at:initial,source:'wrong score',observation:{home:2,away:1},stats:{home:{shots:20,onTarget:10,possession:60},away:{shots:2,onTarget:1,possession:40}}},old={ok:true,at:initial-500000,source:'old',stats:{home:{shots:1},away:{shots:1}}};
+ const g=game(initial,{soccerStats:{ok:true,at:initial,parts:[wrong,old],stats:wrong.stats}}),s=a.capture(g,initial).snapshot;assert.equal(s.inputs.stats.onTarget,undefined);assert.equal(s.inputs.stats.shots.at,old.at);assert.equal(s.inputs.stats.shots.stale,true);assert.ok(!s.inputs.used.includes('shots and on-target shots'));
 });

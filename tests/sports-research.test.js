@@ -71,3 +71,10 @@ test('incremental result notifications read only changed IDs and reproduce a ful
  const full=harness(all),expected=await full.make().check();assert.equal(s.protocols.tennis.cohortSha256,expected.protocols.tennis.cohortSha256);assert.deepEqual(JSON.parse(JSON.stringify(s.protocols.tennis.result)),JSON.parse(JSON.stringify(expected.protocols.tennis.result)));
  const restarted=await h.make({records:async()=>structuredClone(all)}).check();assert.equal(restarted.protocols.tennis.cohortSha256,s.protocols.tennis.cohortSha256);
 });
+
+test('sports replay tolerates only arithmetic roundoff and adds offline confidence bands without changing frozen plans',async()=>{
+ const rows=plan.protocols.flatMap(fixtures),h=harness(rows),state=await h.make().check(),original={schema:1,exportedAt:clock+1000,records:rows,sportsComparisons:JSON.parse(JSON.stringify(state))};
+ const noisy=structuredClone(original);noisy.sportsComparisons.protocols.soccer.result.stages[2].current.logLoss+=Number.EPSILON;
+ const r=await reviewSports(noisy),soccer=r.reports.find(r=>r.sport==='soccer');assert.equal(soccer.status,'ready');assert.ok(soccer.calibration.some(s=>s.groups.some(g=>g.bands.some(b=>b.matches>0))));assert.equal(r.productionChanged,false);assert.equal(r.automaticPromotion,false);
+ for(const mutate of [s=>s.counts.matches++,s=>s.result.stages[0].current.matches++,s=>s.result.stages[0].current.brier+=.001,s=>s.fingerprint='changed',s=>s.cohortSha256='changed',s=>s.result.productionChanged=true]){const changed=structuredClone(original);mutate(changed.sportsComparisons.protocols.soccer);await assert.rejects(reviewSports(changed));}
+});

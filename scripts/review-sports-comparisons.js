@@ -3,6 +3,18 @@ import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {plan,extract,coverage,score,digest,canonical} from './lib/sports-research.js';
 const same=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
+// Only score arithmetic may differ by a few browser/Node floating-point units.
+// Hashes, source evidence, configuration, integer counts and decisions stay exact.
+function sameScores(a,b){
+ if(a===b)return true;
+ if(typeof a==='number'&&typeof b==='number')return Number.isFinite(a)&&Number.isFinite(b)&&!Number.isInteger(a)&&!Number.isInteger(b)&&Math.abs(a-b)<=64*Number.EPSILON*Math.max(1,Math.abs(a),Math.abs(b));
+ if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+ const keys=Object.keys(a);return keys.length===Object.keys(b).length&&keys.every(k=>Object.hasOwn(b,k)&&sameScores(a[k],b[k]));
+}
+export function calibrationBands(rows,p){
+ const mean=a=>a.length?a.reduce((s,n)=>s+n,0)/a.length:null;
+ return p.stages.map(stage=>({stage,groups:['current','alternate'].map(model=>({model,bands:[[0,.6],[.6,.7],[.7,.8],[.8,.9],[.9,.95],[.95,1.000000001]].map(([minimum,maximum])=>{const a=rows.filter(r=>r.stage===stage&&r[model].probabilities&&Math.max(...r[model].probabilities)>=minimum&&Math.max(...r[model].probabilities)<maximum);return {minimum,maximum:Math.min(1,maximum),matches:a.length,dates:new Set(a.map(r=>r.day)).size,predicted:mean(a.map(r=>Math.max(...r[model].probabilities))),observed:mean(a.map(r=>Number(r[model].probabilities.indexOf(Math.max(...r[model].probabilities))===r.outcome.winner)))};})}))}));
+}
 export async function reviewSports(data,{diagnostic=false}={}){
  if(data.schema!==1||!Array.isArray(data.records)||!Number.isFinite(data.exportedAt))throw Error('Expected dated sports export');
  const reports=[];
@@ -26,9 +38,9 @@ export async function reviewSports(data,{diagnostic=false}={}){
    if(!same(replay.map(({firstAt,...r})=>r),rows.map(({firstAt,...r})=>r)))throw Error('Sealed sports evidence does not reproduce');
    const ids=new Set(rows.map(r=>r.id)),retained=data.records.filter(r=>ids.has(r.game?.id));
    if(retained.length){const actual=extract(retained,p,{exportedAt:state.completedAt,futureStartAtOrAfter:plan.futureStartAtOrAfter}).rows,byId=new Map(rows.map(r=>[r.id+'|'+r.stage,r]));for(const r of actual)if(!same(r,byId.get(r.id+'|'+r.stage)))throw Error('Retained sports source changed');for(const r of rows)if(retained.some(x=>x.game.id===r.id)&&!actual.some(x=>x.id===r.id&&x.stage===r.stage))throw Error('Retained sports source is missing');}
-   const c=coverage(rows,p);if(!c.enough||!same(c.counts,state.counts))throw Error('Sports coverage gate failed');result=score(rows,p);if(!same(result,state.result))throw Error('Saved sports scores do not match replay');
+   const c=coverage(rows,p);if(!c.enough||!same(c.counts,state.counts))throw Error('Sports coverage gate failed');result=score(rows,p);if(!sameScores(result,state.result))throw Error('Saved sports scores do not match replay');
   }
-  reports.push({sport:p.sport,status:diagnostic?'retrospective diagnostic':'ready',counts:coverage(rows,p).counts,result,...(state?.cohortSha256?{cohortSha256:state.cohortSha256}:{})});
+  reports.push({sport:p.sport,status:diagnostic?'retrospective diagnostic':'ready',counts:coverage(rows,p).counts,result,calibration:['soccer','tennis'].includes(p.sport)?calibrationBands(rows,p):undefined,...(state?.cohortSha256?{cohortSha256:state.cohortSha256}:{})});
  }
  return {schema:1,experiment:plan.id,exportedAt:data.exportedAt,diagnostic,reports,automaticPromotion:false,productionChanged:false};
 }

@@ -5,6 +5,10 @@
   function collect(doc,url,now=Date.now()){
     const u=new URL(url),p=C.source(u.hostname);if(!p)return [];
     const rows=[];
+    if(p.id==='streameast'){
+      const html=Array.from(doc.querySelectorAll('li.row[data-c][data-t]')).slice(0,350).map(n=>n.outerHTML).join('');
+      if(html)try{rows.push(...C.streameast(html,now));}catch{}
+    }
     if(p.id==='soda')for(const card of doc.querySelectorAll('#matches-list .fizz-card[data-match-id]')){
       const id=card.getAttribute('data-match-id'),title=card.getAttribute('title'),date=card.querySelector('.match-time')?.textContent?.trim(),kind=emojiSport(card.querySelector('.fizz-thumb-fallback span')?.textContent);
       if(!/^[a-z0-9_-]{1,200}$/i.test(id||'')||!date||!/^[A-Z][a-z]{2} \d{1,2}, \d{4}, \d{1,2}:\d{2} [AP]M$/.test(date)||!kind)continue;

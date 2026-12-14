@@ -24,6 +24,12 @@ Hide basketball, follow games in a native side panel, and inspect sports and 15-
 
 This is a visual filter, not an account restriction or hard block. Mobile apps remain accessible. New Kalshi layouts and provider changes can require parser updates.
 
+StreamEast is available in the stream dropdown, with matched game links when its public schedule can be read. Existing provider priority is unchanged.
+
+For live soccer matches, Matchday automatically finds links in Sofascore's public daily/live listings, checks both teams and kickoff, then reads available shots, possession and player match stats in one dedicated minimized window. One directory hub expands the football league sections. Separate match tabs stay outside your working tab strip and are reused without reloading the same match. The collector retains at most 12 match tabs, retires finished matches, closes when no eligible games remain, preserves cached data across reloads, and stops controlling a window you restore or use. Missing listings or statistics remain gaps; existing feeds continue as fallbacks.
+
+Sports scores and their existing background enrichments warm automatically after reload and update without an open sidebar. Shared score reads run about every fifteen seconds; slow sports sources do not block 15m monitoring. Existing caches, provider limits and browser-alarm fallback remain in use.
+
 The 15m view has a local asset search that works within All, Favorites, Entered and Combos. Names and symbols filter instantly; Escape clears the search. Each chart shows a compact Stoch RSI strip with a blue %K value and blue/pink %K/%D lines. −/+ timeframe choices are remembered per asset. Stoch RSI uses 14/14/3/3 on one-minute closes from available observations, with a provisional current minute and a new warm-up after gaps; insufficient or flat RSI ranges show —. A separate two-hour minute-close cache provides warm-up before the visible hour. Missing lead-in loads from a validated prior-round Kalshi chart in the background, using the existing rate limits and persistent retry state. Premium, EQ and Discount use the selected visible range and sit outside the price plot. These display tools do not change model probabilities.
 
 ## Install
@@ -91,9 +97,11 @@ In 15m, green entered cards lead, then blue/purple screens and remaining cards. 
 
 Custom forecasts have distinct model IDs and recorded numeric settings. They cannot inherit an old model's confirmed 15m blue state and are excluded from frozen default-model comparison cohorts. First forecasts and existing anchors remain unchanged. Settings reuse cached inputs and subsequent normal updates; applying a profile does not reset feeds or force new provider requests.
 
-Blue research records the first confirmed Ready observation and, separately, the first fresh blue observation in the final two minutes. Each saves its original side, ask/bid, model probability, time remaining and feed timestamps. Late Tracking observations are labeled separately from Ready. Recording covers the active sidebar watchlist across sports and filters; closed-sidebar gaps and older activations are not reconstructed. **Settings → History → Forecast checks** shows confirmed-outcome rates by model and cohort. Export history for `node scripts/review-blue.js history.json report.json`; prices are observed asks, not fills.
+Blue research records the first confirmed Ready observation and, separately, the first fresh blue observation in the final two minutes. Each saves its original side, ask/bid, model probability, time remaining and feed timestamps. Late Tracking observations are labeled separately from Ready. Since 1.77.6 the background observer uses the same watchlist qualification with no sidebar required, while visible sidebar recording still covers sports/search/list filters. Capture origin distinguishes background from sidebar observations. Both paths preserve the original first/late records; older missed activations are never reconstructed. **Settings → History → Forecast checks** shows confirmed-outcome rates by model and cohort. Export history for `node scripts/review-blue.js history.json report.json`; prices are observed asks, not fills.
 
 An automatic prospective review compares **first blue before 2 minutes** with **first blue inside the final 2 minutes** as mutually exclusive groups. The frozen [protocol](reports/blue-timing-plan-1.json) starts with rounds opening December 2, 2026 at 2:15 PM ET. It requires 100 mature rounds across at least 24 hours and three dates, plus 100 markets from 30 rounds on three dates in each group. Selection uses observations, then waits for every selected settlement. Results stay in History; collection continues and weights never promote automatically. The timing groups differ in asset, price and screening conditions, so their rates do not prove that waiting improves a trade. Replay a completed export with `node scripts/read-blue-comparison.js history.json comparison.json`.
+
+Signal-time EMA, Stoch RSI and contract-volume warnings have a separate [prospective offline protocol](reports/blue-indicator-plan-1.json), checked automatically by the background worker. Progress/results appear under **History → Forecast checks → Signal indicators**. The review waits for enough distinct mature rounds and every selected settlement, then compares caught losses with rejected winners and original-price gross returns on held-out data. Early/late/follow-up observations stay separate. No additional feed requests, alarms or live-weight changes. For independent local review, use **Export checks**, then `node scripts/review-blue-indicators.js export-checks.json NEW-report.json`. See [forecast research](docs/FORECASTING.md) for the fixed coverage and validation rules.
 
 Hover or focus a forecast field for a short explanation. Tooltips also clarify the relevant settings and pace values.
 
@@ -102,6 +110,8 @@ See [docs/FORECASTING.md](docs/FORECASTING.md) for formulas, parameter scope and
 ## Optional connections
 
 Keyless sources work without registration. Feeds can lag, disagree, rate-limit or lack coverage. Successful receipt time is not proof of an up-to-date score.
+
+NBA Compare includes automatically refreshed ESPN availability reports. Enabled NBA games share one league-wide read cached for two minutes, with original report/note times and persistent backoff across reloads. An open comparison updates its availability section without resetting history, scroll or collapsed reports. Missing reports remain unknown, conflicting statuses are marked uncertain, and older reports are marked cached. This context does not change forecast weights.
 
 | Connection | Purpose | Setup |
 | --- | --- | --- |

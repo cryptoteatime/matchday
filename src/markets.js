@@ -29,6 +29,13 @@
       (!Number.isFinite(Date.parse(m.close_time))||Date.parse(m.close_time)>now)&&
       (!Number.isFinite(Date.parse(m.open_time))||Date.parse(m.open_time)<=now);
   }
+  function completed(m,events,now=Date.now()) {
+    const ticker=mainTicker(m),event=events.get(ticker),markets=event?.markets;
+    // Only the complete outright winner event proves retirement. An expired
+    // quote, missing listing, suspended book or settled half/total does not.
+    if(!valid(ticker)||event?.event_ticker!==ticker||event.mutually_exclusive!==true||!Number.isFinite(Date.parse(m.start_date))||Date.parse(m.start_date)>now||!Array.isArray(markets)||markets.length<2||markets.length>3||m.type?.startsWith('soccer_')&&markets.length!==3)return false;
+    return new Set(markets.map(r=>r?.ticker)).size===markets.length&&markets.filter(r=>r?.result==='yes').length===1&&markets.every(r=>typeof r?.ticker==='string'&&r.ticker.startsWith(ticker+'-')&&r.status==='finalized'&&['yes','no'].includes(r.result)&&Number.isFinite(Date.parse(r.settlement_ts))&&Date.parse(r.settlement_ts)>=Date.parse(m.start_date)&&Date.parse(r.settlement_ts)<=now);
+  }
   function summarize(m,events,comboEvents,now=Date.now()) {
     const main=mainTicker(m),links=[];
     for(const ticker of extraTickers(m)) {
@@ -46,5 +53,5 @@
     const mode=preferences.marketMode||'expanded';
     return mode==='all'||(mode==='combos'?game.comboEligible===true:(game.sport==='tennis'&&game.mainMarketOpen===true)||Array.isArray(game.marketKinds)&&game.marketKinds.length>0);
   }
-  globalThis.MatchdayMarkets=Object.freeze({related,extraTickers,summarize,include});
+  globalThis.MatchdayMarkets=Object.freeze({related,extraTickers,summarize,include,completed});
 })();

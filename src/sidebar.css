@@ -307,6 +307,13 @@ article.fifteen-card.supported.model-gap { border-color:#b5a2ff; box-shadow:inse
 
 .prediction-sport h3 { margin:10px 0 2px; font-size:14px; font-weight:600; }
 .prediction-sport .prediction-metric span { color:#aaa7b6; }
+.stage-history { margin:8px 0; }
+.stage-history summary { cursor:pointer; padding:5px 0; color:#c9c6d4; }
+.stage-history table { width:100%; border-collapse:collapse; font-size:12px; font-variant-numeric:tabular-nums; }
+.stage-history th,.stage-history td { padding:6px 3px; text-align:right; border-bottom:1px solid #292932; }
+.stage-history th:first-child,.stage-history td:first-child { text-align:left; }
+.stage-history th { color:#aaa7b6; font-weight:500; }
+.stage-history small { display:block; color:#9996a6; font-size:11px; }
 
 #fifteen-search-row { padding:0 18px 10px; }
 #fifteen-search { display:block; width:100%; min-width:0; height:29px; padding:4px 9px; border:1px solid #303039; border-radius:6px; background:#121216; color:#ededf0; font:inherit; font-size:12px; }
@@ -339,3 +346,8 @@ article.fifteen-card.supported.model-gap { border-color:#b5a2ff; box-shadow:inse
 .stoch-value { color:#68bdff; font-weight:500; font-variant-numeric:tabular-nums; display:inline-block; min-width:2ch; }
 .fifteen-rsi path.stoch-k { stroke:#68bdff; }
 .fifteen-rsi path.stoch-d { stroke:var(--pink); opacity:.8; }
+
+.nba-availability { margin: 12px 0; }
+.nba-availability .availability-status { font-size: 9px; float: right; margin-left: 4px; }
+.availability-status.is-out { color: #ff5370; }.availability-status.is-uncertain { color: #ffd166; }.availability-status.is-available { color: #49dfaa; }
+.nba-availability small { color: #8b8b98; font-size: 9px; }

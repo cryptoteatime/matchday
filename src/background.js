@@ -1,16 +1,23 @@
-importScripts('updates.js','forecast-controls.js','sidebar-check.js','sports-research-plan.js','sports-research.js','research-candidate.js','research-math.js','research-review.js','blue-review.js','fifteen-indicators.js','fifteen-research.js','fifteen-history.js','paper-export.js','fifteen.js','fifteen-view.js','fifteen-wire.js','fifteen-stream.js','fifteen-bridge.js','soccer-events.js','sports.js','soccer-model.js','hockey-model.js','prediction-log.js','prediction-archive.js','forecast.js','feed-checks.js','settings.js','tennis.js','markets.js','tracking.js','tennis-context.js','context.js','live-backup.js','additional-feeds.js','hockey-feed.js','comparison.js','streams.js','polymarket-streams.js','portfolio.js','tim-streams.js','livetv.js','atp-streams.js','watch-catalog.js');
-const updates=MatchdayUpdates.create({storage:chrome.storage.local,fetch:(...args)=>fetch(...args),version:chrome.runtime.getManifest?.().version||'1.75.0'});
+importScripts('score-cache.js','updates.js','forecast-controls.js','sidebar-check.js','sports-research-plan.js','sports-research.js','research-candidate.js','research-math.js','research-review.js','blue-review.js','fifteen-indicators.js','fifteen-research.js','fifteen-history.js','blue-indicator-plan.js','blue-indicator-math.js','blue-indicator-review.js','paper-export.js','fifteen.js','fifteen-view.js','blue-observer.js','fifteen-wire.js','fifteen-stream.js','fifteen-bridge.js','soccer-events.js','soccer-coverage.js','sports.js','soccer-model.js','hockey-model.js','winner-research.js','prediction-log.js','prediction-archive.js','forecast.js','feed-checks.js','settings.js','tennis.js','markets.js','tracking.js','tennis-context.js','context.js','live-backup.js','additional-feeds.js','hockey-feed.js','comparison.js','nba-availability.js','streams.js','polymarket-streams.js','portfolio.js','tim-streams.js','livetv.js','atp-streams.js','watch-catalog.js','sofascore.js','sofa-window.js');
+const updates=MatchdayUpdates.create({storage:chrome.storage.local,fetch:(...args)=>fetch(...args),version:chrome.runtime.getManifest?.().version||'1.76.0'});
 const sidebarCheck=typeof chrome.runtime.getContexts==='function'?MatchdaySidebarCheck.broker(chrome.runtime):null;
 const fifteen=MatchdayFifteen.create({fetch:(url,options)=>portfolio.marketData?portfolio.marketData(url,options):fetch(url,options),storage:chrome.storage.local});
-let researchReview,blueReview;
-const fifteenHistory=MatchdayFifteenHistory.create({onResultsUpdated:changedIds=>{researchReview?.check();blueReview?.check({changedIds});},onBlueUpdated:changedIds=>blueReview?.check({changedIds}),storage:chrome.storage.local});
+let researchReview,blueReview,blueIndicatorReview;
+const fifteenHistory=MatchdayFifteenHistory.create({onResultsUpdated:changedIds=>{researchReview?.check();blueReview?.check({changedIds});blueIndicatorReview?.check({changedIds});},onBlueUpdated:changedIds=>{blueReview?.check({changedIds});blueIndicatorReview?.check({changedIds});},storage:chrome.storage.local});
 researchReview=MatchdayResearchReview.create({storage:chrome.storage.local,records:()=>fifteenHistory.comparisonRecords(),candidate:MatchdayResearchCandidate,evidence:fifteenHistory.comparisonEvidence});
 researchReview.check().catch(()=>{});
 blueReview=MatchdayBlueReview.create({storage:chrome.storage.local,records:ids=>fifteenHistory.blueRecords(ids),evidence:fifteenHistory.comparisonEvidence});
 blueReview.check().catch(()=>{});
+blueIndicatorReview=MatchdayBlueIndicatorReview.create({storage:chrome.storage.local,records:ids=>fifteenHistory.blueRecords(ids,{openAtOrAfter:MatchdayBlueIndicatorPlan.futureOpenAtOrAfter}),evidence:fifteenHistory.comparisonEvidence});
+blueIndicatorReview.check().catch(()=>{});
+const blueObserver=MatchdayBlueObserver.create({storage:chrome.storage.local,record:rows=>fifteenHistory.recordBlue(rows,{observer:'background'})});
+let blueFlight,blueAttempt=0,sharedBoardFlight,sharedBoard,sharedBoardAt=0;
+function readBlueBoard(){if(sharedBoard&&Date.now()>=sharedBoardAt&&Date.now()-sharedBoardAt<=1000)return Promise.resolve(fifteen.snapshot?.()||sharedBoard);if(!sharedBoardFlight)sharedBoardFlight=Promise.resolve().then(()=>fifteen.read()).then(data=>{sharedBoard=data;sharedBoardAt=Date.now();return data;}).finally(()=>{sharedBoardFlight=undefined;});return sharedBoardFlight;}
+async function blueTick(){if(blueFlight)return blueFlight;if(Date.now()-blueAttempt<4500)return;blueAttempt=Date.now();blueFlight=(async()=>{await MatchdayForecastControls.ready;const data=await readBlueBoard();fifteenStream.watch(data.rows,{until:Date.now()+45000}).catch(()=>{});await blueObserver.observe(data);return data;})().catch(()=>{}).finally(()=>{blueFlight=undefined;});return blueFlight;}
+
 let historyFlight,lastFullScan=0,monitorFlight,priceLease=0;
 async function ensureMonitor(prices=false){if(prices)priceLease=Date.now()+45000;if(!chrome.offscreen?.createDocument||!chrome.runtime.getContexts)return;if(monitorFlight)return monitorFlight;monitorFlight=(async()=>{const url=chrome.runtime.getURL('monitor.html'),contexts=await chrome.runtime.getContexts({contextTypes:['OFFSCREEN_DOCUMENT'],documentUrls:[url]});if(!contexts.length)await chrome.offscreen.createDocument({url:'monitor.html',reasons:['WORKERS'],justification:'Run shared read-only price streaming and forecast collection without a visible sidebar.'});})().catch(()=>{}).finally(()=>monitorFlight=undefined);return monitorFlight;}
-function historyTick(){if(historyFlight)return historyFlight;historyFlight=(async()=>{await MatchdayForecastControls.ready;blueReview?.retryDue().catch(()=>{});if(Date.now()-lastFullScan<30000)return;lastFullScan=Date.now();const board=await fifteen.read();await fifteenHistory.observe(fifteen.researchBoard(board));fifteenHistory.resolve(t=>fifteen.result(t),typeof fifteen.results==='function'?ids=>fifteen.results(ids):undefined).catch(()=>{});})().catch(()=>{}).finally(()=>historyFlight=undefined);return historyFlight;}
+function historyTick(){if(historyFlight)return historyFlight;historyFlight=(async()=>{await MatchdayForecastControls.ready;blueReview?.retryDue().catch(()=>{});blueIndicatorReview?.retryDue().catch(()=>{});if(Date.now()-lastFullScan<30000)return;lastFullScan=Date.now();const board=await readBlueBoard();await fifteenHistory.observe(fifteen.researchBoard(board));fifteenHistory.resolve(t=>fifteen.result(t),typeof fifteen.results==='function'?ids=>fifteen.results(ids):undefined).catch(()=>{});})().catch(()=>{}).finally(()=>historyFlight=undefined);return historyFlight;}
 let sportsResearch;
 const predictionLog=MatchdayPredictionLog.create({onResultsUpdated:changedIds=>sportsResearch?.check({changedIds}),storage:chrome.storage.local,version:chrome.runtime.getManifest?.().version||'unknown'});
 sportsResearch=MatchdaySportsResearch.create({storage:chrome.storage.local,records:ids=>predictionLog.researchRecords(ids)});
@@ -20,6 +27,18 @@ const forecasts=MatchdayForecast.create({storage:chrome.storage.local});
 const feedChecks=MatchdayFeedChecks.create({fetch:(...args)=>fetch(...args),storage:chrome.storage.local});
 const liveBackup = MatchdayLiveBackup.create({fetch:(...args)=>fetch(...args),storage:chrome.storage.local,historyResource:comparisons.resource});
 const hockeyFeed=MatchdayHockeyFeed.create({resource:comparisons.resource,liveBackup,storage:chrome.storage.local});
+const soccerCoverage=MatchdaySoccerCoverage.create({storage:chrome.storage.local,keyless:async m=>{
+  const parts=[];try{const r=await liveBackup.timeline(m);if(r)parts.push(r);}catch{}
+  if(!MatchdaySoccerCoverage.complete(MatchdaySoccerCoverage.merge(parts,Date.now()),Date.now()))try{
+    const r=await comparisons.resource('kalshi-events',m.id,BASE+'/live_data/milestone/'+m.id+'/game_stats',{ttl:120000,maxStale:360000,parse:text=>MatchdaySoccerEvents.kalshi(m,{},JSON.parse(text),Date.now())});
+    if(r.data)parts.push({...r.data,at:r.at,stale:Boolean(r.stale)});
+  }catch{}
+  return parts;
+},backup:m=>comparisons.soccerMatchStats(m),publish:async(entry,data)=>{
+  const current=cache?.games.find(g=>g.id===entry.game.id&&g.start===entry.game.start&&g.live&&!g.extended);if(!current)return;
+  const merged=MatchdaySoccerCoverage.merge([data,current.soccerStats],Date.now());if(merged)publishSupplements([{...entry,game:{...entry.game,soccerStats:merged}}],['soccerStats']);
+}});
+const nbaAvailability=MatchdayNBAAvailability.create({resource:comparisons.resource});
 const additionalFeeds=MatchdayAdditionalFeeds.create({storage:chrome.storage.local,resource:comparisons.resource,liveBackup});
 const broadcasts = MatchdayStreams.create({fetch:(...args)=>fetch(...args),storage:chrome.storage.local});
 const polymarketStreams=MatchdayPolymarketStreams.create({fetch:(...args)=>fetch(...args),storage:chrome.storage.local});
@@ -27,20 +46,27 @@ const timStreams=MatchdayTimStreams.create({fetch:(...args)=>fetch(...args),stor
 const atpStreams=MatchdayATPStreams.create({storage:chrome.storage.local});
 const watchCatalog=MatchdayWatchCatalog.create({fetch:(...args)=>fetch(...args),storage:chrome.storage.local});
 const liveTv=MatchdayLiveTV.create({fetch:(...args)=>fetch(...args),storage:chrome.storage.local});
+const sofaHost=MatchdaySofaWindow.create({storage:chrome.storage.local,tabs:chrome.tabs,windows:chrome.windows,runtime:chrome.runtime});
+const sofaPages=MatchdaySofascore.create({storage:chrome.storage.local,tabs:sofaHost,runtime:chrome.runtime,publish:()=>{
+  const entries=[];let scoreChanged=false;for(const m of discovery){const game=cache?.games.find(g=>g.id===m.id&&g.start===m.start_date);if(!game)continue;const before=JSON.stringify([game.score,game.elapsedMinutes,game.delayed,game.scoreSourceAt]);if(attachSofascore(m,game))entries.push({milestone:m,game});if(before!==JSON.stringify([game.score,game.elapsedMinutes,game.delayed,game.scoreSourceAt]))scoreChanged=true;}
+  if(entries.length)publishSupplements(entries,['soccerStats','soccerPage']);
+  if(scoreChanged&&cache){cache={...cache,fetchedAt:Math.max(Date.now(),cache.fetchedAt+1)};scoreRecovery.remember(cache);chrome.runtime.sendMessage?.({type:'matchday:scores-updated',...cache}).catch(()=>{});updateBadge(cache).catch(()=>{});}
+}});
+function attachSofascore(m,game){const score=sofaPages.scoreForGame(m,game);if(score)Object.assign(game,score);const page=sofaPages.forGame(m,game);if(!page)return Boolean(score);game.soccerPage=page;if(page.statsData){const merged=MatchdaySoccerCoverage.merge([game.soccerStats,page.statsData],Date.now());if(merged)game.soccerStats=merged;}return true;}
 const portfolio=MatchdayPortfolio.create({fetch:(...args)=>fetch(...args),storage:chrome.storage.local,bootstrap:async()=>{
   const response=await fetch(chrome.runtime.getURL('portfolio.local.json'),{credentials:'omit',cache:'no-store'});
   return response.ok?response.json():null;
 }});
 let fifteenPush;
 const fifteenWire=MatchdayFifteenWire.publisher();
-function publishFifteen(data){const frame=fifteenWire.encode({...data,checkedAt:Date.now()});chrome.runtime.sendMessage?.({type:'matchday:fifteen-wire',frame}).catch(()=>{});return frame;}
+function publishFifteen(data){blueObserver.observe(data).catch(()=>{});const frame=fifteenWire.encode({...data,checkedAt:Date.now()});chrome.runtime.sendMessage?.({type:'matchday:fifteen-wire',frame}).catch(()=>{});return frame;}
 const PriceSocket=MatchdayFifteenBridge.background({chrome,ensure:()=>ensureMonitor(true)});
 const fifteenStream=MatchdayFifteenStream.create({Socket:PriceSocket,auth:()=>portfolio.streamAuth?.(),rules:chrome.declarativeNetRequest,extensionId:chrome.runtime.id,storage:chrome.storage.local,onStatus:s=>fifteen.setStreaming?.(s.connected&&s.quotes),onData:message=>{
   const accepted=fifteen.ingest?.(message);if(!accepted)return false;
   if(!fifteenPush)fifteenPush=setTimeout(()=>{fifteenPush=undefined;const data=fifteen.snapshot?.();if(data)publishFifteen(data);},1000);
   return true;
 }});
-MatchdayPaperExport.listen({runtime:chrome.runtime,exportData:async()=>{const data=await fifteenHistory.report(true);data.summary.comparison=await researchReview.status({includeEvidence:true});data.summary.blueComparison=await blueReview.status({includeEvidence:true});data.summary.feed={...fifteen.status?.(),stream:{...fifteenStream.status(),bridge:PriceSocket.status?.()}};return data;}});
+MatchdayPaperExport.listen({runtime:chrome.runtime,exportData:async mode=>{if(mode==='checks'){const data=MatchdayPaperExport.checks(await fifteenHistory.comparisonRecords());data.summary.blueIndicatorComparison=await blueIndicatorReview.status();return data;}const data=await fifteenHistory.report(true);data.summary.comparison=await researchReview.status({includeEvidence:true});data.summary.blueComparison=await blueReview.status({includeEvidence:true});data.summary.blueIndicatorComparison=await blueIndicatorReview.status({includeEvidence:true});data.summary.feed={...fifteen.status?.(),stream:{...fifteenStream.status(),bridge:PriceSocket.status?.()}};return data;}});
 chrome.webRequest?.onSendHeaders.addListener(d=>fifteenStream.observeHandshake(d),{urls:['wss://external-api-ws.kalshi.com/trade-api/ws/v2'],types:['websocket']},['requestHeaders','extraHeaders']);
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(console.error);
 const BASE = 'https://api.elections.kalshi.com/trade-api/v2';
@@ -49,11 +75,13 @@ let milestoneInventory = [];
 let discoveryAt = 0;
 const discoveryTimes=new Map();
 let cache;
+const scoreRecovery=MatchdayScoreCache.create({storage:chrome.storage.local});
 let inFlight;
 let forcedFlight;
 let marketInventory=new Map(),comboEvents=new Set(),marketsAt=0;
 let combosAt=0,comboSuccessAt=0,comboFlight;
 let fifteenHoldings={enteredEvents:[],holdingsAt:0,portfolioReady:false,configured:false};
+function displayFifteenHoldings(s){fifteenHoldings={enteredEvents:s.ok?s.eventTickers||[]:fifteenHoldings.enteredEvents,holdingsAt:s.ok?s.at:fifteenHoldings.holdingsAt,portfolioReady:s.ok===true,configured:s.configured===true};}
 function fifteenMetadata(){return {...fifteenHoldings,comboEvents:Date.now()-comboSuccessAt<120000?[...comboEvents]:[],combosAt:comboSuccessAt};}
 let rateLimitUntil=0;
 // Retain public match metadata for followed games across partial lists and
@@ -105,9 +133,20 @@ async function applyApiHoldings(snapshot,active) {
     await chrome.storage.local.set(changes);
   });
 }
-async function clearFinished(lives) {
-  const finished=new Set([...lives].filter(([,live])=>MatchdayTracking.confirmedFinished(live)).map(([id])=>id));
+// Extra account reads affect sports markers only. Default portfolio snapshots,
+// 15m metadata and the personal edition's execution account remain primary.
+async function sportsHoldings(primary,options={}){
+  if(typeof portfolio.syncAll==='function')return portfolio.syncAll({...options,primary});
+  const saved=await chrome.storage.local.get('matchdaySportsSubaccount'),account=saved.matchdaySportsSubaccount;
+  if(!Number.isInteger(account)||account<1||account>63||typeof portfolio.syncAccount!=='function')return primary;
+  const extra=await portfolio.syncAccount(account,options);
+  if(!primary?.ok||!extra?.ok)return {ok:false};
+  return {ok:true,at:Math.min(primary.at,extra.at),eventTickers:[...new Set([...primary.eventTickers,...extra.eventTickers])],accounts:[0,account]};
+}
+async function clearFinished(lives,settledIds=[]) {
+  const finished=new Set([...settledIds,...[...lives].filter(([,live])=>MatchdayTracking.confirmedFinished(live)).map(([id])=>id)]);
   if(!finished.size) return;
+  for(const id of finished)trackedGames.delete(id);
   await changeTracking(async()=>{
     const stored=await chrome.storage.local.get(['matchdayFavorites','matchdayTracking','matchdayPositionSeen']);
     const favorites=Array.isArray(stored.matchdayFavorites)?stored.matchdayFavorites:[];
@@ -165,7 +204,9 @@ async function marketAvailability(now,matches) {
   for(let i=0;i<ids.length;i+=50) {
     if(i>0) await new Promise(resolve=>setTimeout(resolve,200));
     const batch=new Set(ids.slice(i,i+50));
-    const params=new URLSearchParams({tickers:[...batch].join(','),with_nested_markets:'true',status:'open',limit:'200'});
+    // Include settled winner events in this existing read; open-only results
+    // cannot retire stale live widgets retained for entered/exited games.
+    const params=new URLSearchParams({tickers:[...batch].join(','),with_nested_markets:'true',limit:'200'});
     const cursors=new Set();
     for(let page=0;page<20;page++) {
       const data=await get('/events?'+params);
@@ -208,7 +249,7 @@ function refreshCombos(now){
   })().catch(()=>{}).finally(()=>{comboFlight=undefined;});
 }
 // Score polling never waits for optional history or stream discovery.
-const extraFields=['scoringPrior','redCardStrength','tennisPrior','broadcast','polyBroadcast','timBroadcast','liveTvBroadcast','atpBroadcast','extraBroadcast','extraBroadcasts','soccerStats','soccerPersonnel','hockeyLive'];
+const extraFields=['scoringPrior','redCardStrength','tennisPrior','broadcast','polyBroadcast','timBroadcast','liveTvBroadcast','atpBroadcast','extraBroadcast','extraBroadcasts','soccerStats','soccerPersonnel','soccerPage','hockeyLive','nbaAvailability'];
 const priorFields=new Set(['scoringPrior','redCardStrength','tennisPrior']);
 const supplements=new Map(),auxiliaryFlights=new Map();
 const supplementTTL=field=>field==='hockeyLive'?25000:priorFields.has(field)||field==='soccerPersonnel'?6*3600000:120000;
@@ -257,6 +298,7 @@ function enrichInBackground(active,prefs,track,favorites,force) {
   const run=(fields,operation)=>{
     const key=fields[0];if(auxiliaryFlights.has(key))return auxiliaryFlights.get(key);
     const entries=work.filter(({game})=>{
+      if(key==='nbaAvailability'&&game.sport!=='basketball')return false;
       const needed=fields[0]==='scoringPrior'?(game.sport==='tennis'?['tennisPrior']:game.sport==='soccer'?['scoringPrior','redCardStrength']:['scoringPrior']):fields;
       const saved=supplements.get(game.id);if(saved?.start!==game.start)return true;
       return !needed.every(field=>{const item=saved.fields[field];return item&&Date.now()-item.at>=0&&Date.now()-item.at<(item.value===undefined?Math.min(120000,supplementTTL(field)):supplementTTL(field));});
@@ -266,6 +308,7 @@ function enrichInBackground(active,prefs,track,favorites,force) {
   const ordered=entries=>[...entries].sort((a,b)=>Number(track.entered.includes(b.game.id))-Number(track.entered.includes(a.game.id))||Number(favorites.includes(b.game.id))-Number(favorites.includes(a.game.id))||Number(b.game.live)-Number(a.game.live));
   Promise.allSettled([
     run(['scoringPrior','redCardStrength','tennisPrior'],entries=>forecasts.enrich(entries.filter(({game})=>game.sport!=='basketball'&&game.live&&!game.delayed&&!game.extended&&!game.scoreConflict),{priority:[...track.entered,...favorites],lookup:async(m,sport)=>{const primary=await comparisons.compare(comparisonMilestone(m),sport);if(primary.ok&&!primary.partial&&!primary.sources?.some(s=>s.stale))return primary;try{const backup=await liveBackup.compare(m);return backup?.ok?MatchdayComparison.compose(m,undefined,backup,primary):primary;}catch{return primary;}}})),
+    run(['nbaAvailability'],entries=>nbaAvailability.enrich(entries)),
     run(['broadcast'],entries=>broadcasts.enrich(entries)),
     run(['polyBroadcast'],entries=>polymarketStreams.enrich(entries)),
     run(['timBroadcast'],entries=>timStreams.enrich(entries)),
@@ -313,7 +356,7 @@ function updateBackupInBackground(matches,options){
   }).catch(()=>{}).finally(()=>{backupFlight=undefined;});
 }
 async function load(force=false) {
-  await Promise.all([supplementsReady,trackedReady,MatchdayForecastControls.ready]);
+  await Promise.all([supplementsReady,trackedReady,MatchdayForecastControls.ready,sofaPages.ready]);
   const now = Date.now();
   if (!force && cache && now - cache.fetchedAt < 12000) return cache;
   const holdings=portfolio.sync({force});
@@ -337,7 +380,7 @@ async function load(force=false) {
     }catch(error){if(!milestoneInventory.length&&!trackedGames.size)throw error;}
   }
   const lives = new Map();
-  const holdingsSnapshot=await holdings;
+  const holdingsSnapshot=await sportsHoldings(await holdings,{force});
   const ownedEvents=new Set(holdingsSnapshot?.ok?holdingsSnapshot.eventTickers:[]),followedIds=new Set([...track.entered,...track.exited,...(followed.matchdayFavorites||[])]);
   // Keep the normal 24-hour shortlist, plus every held combo/direct game's milestone.
   const knownMilestones=new Map(milestoneInventory.map(m=>[m.id,m]));
@@ -352,8 +395,10 @@ async function load(force=false) {
     ids.slice(i, i + 100).forEach(id => params.append('milestone_ids', id));
     try {
       const data = await get('/live_data/batch?' + params);
-      if (!Array.isArray(data.live_datas)) throw new Error('Kalshi returned an unreadable scoreboard.');
-      data.live_datas.forEach(l => lives.set(l.milestone_id, l));
+      // Kalshi represents an empty batch (e.g. unmatched historical IDs) as null.
+      // It is neither a failed feed nor evidence that a followed game finished.
+      if (data?.live_datas!==null&&!Array.isArray(data?.live_datas)) throw new Error('Kalshi returned an unreadable scoreboard.');
+      (data.live_datas||[]).forEach(l => lives.set(l.milestone_id, l));
     }catch(error){scoreError=error;}
   }
   await clearFinished(lives);
@@ -366,7 +411,10 @@ async function load(force=false) {
   if(prefs.liveBackup)boards=deferBackup?await liveBackup.cached(backupMatches,boards,backupOptions):await liveBackup.enrich(backupMatches,boards,backupOptions);
   for(const m of discovery){
     const current=boards.get(m.id);if(current===null||current&&(current.live||current.paused||current.future)&&(lives.has(m.id)||current.scoreSource==='ESPN'))continue;
-    if(!followedIds.has(m.id)&&!MatchdayMarkets.related(m).some(t=>ownedEvents.has(t)))continue;
+    // Missing primary data must not hide a newly started soccer fixture before
+    // the independent source collector has had a chance to verify it.
+    const pendingSoccer=current?.sport==='soccer'&&!current.future&&Date.parse(m.start_date)>=now-6*3600000;
+    if(!pendingSoccer&&!followedIds.has(m.id)&&!MatchdayMarkets.related(m).some(t=>ownedEvents.has(t)))continue;
     const previous=trackedGames.get(m.id)?.game;
     if(!previous||previous.start!==m.start_date){
       if(current&&!current.future)boards.set(m.id,{...current,paused:true,pauseLabel:'DATA DELAYED',delayed:true,remaining:null,score:'',total:null,homeScore:null,awayScore:null,stage:'Waiting for a live scoreboard'});
@@ -375,12 +423,15 @@ async function load(force=false) {
     const future=Date.parse(m.start_date)>now;
     boards.set(m.id,{...previous,retained:true,future,delayed:!future,remaining:null,paused:!future&&!previous.live,pauseLabel:!future&&!previous.live?'DATA DELAYED':previous.pauseLabel,scoreNote:'Last known score; current match update unavailable.'});
   }
+  for(const m of discovery){const g=boards.get(m.id);if(g)attachSofascore(m,g);}
   const active=discovery.map(m=>({milestone:m,game:boards.get(m.id)})).filter(({game})=>game&&(game.live||game.paused||game.future));
   for(const {milestone:m,game} of active){const found=MatchdayStreams.kalshi(m,lives.get(m.id));if(found)game.kalshiBroadcast=found;}
   await applyApiHoldings(holdingsSnapshot,active);
   for(const {game} of active)applySupplements(game);
   if(scoreError&&!active.some(({game})=>game.scoreSource==='ESPN'||game.retained))throw scoreError;
   try{await marketAvailability(now,active.map(x=>x.milestone));}catch(error){if(!marketInventory.size&&!scoreError&&!active.some(({game})=>game.retained))throw error;}
+  const settledIds=active.filter(({milestone})=>MatchdayMarkets.completed(milestone,marketInventory,now)).map(({milestone})=>milestone.id);
+  if(settledIds.length){await clearFinished(lives,settledIds);const done=new Set(settledIds);for(let i=active.length-1;i>=0;i--)if(done.has(active[i].milestone.id))active.splice(i,1);}
   enrichInBackground(active,prefs,track,followed.matchdayFavorites||[],force);
   await historyReady;
   const stored=await chrome.storage.local.get(['matchdayPreferences','matchdayTracking']);
@@ -392,7 +443,7 @@ async function load(force=false) {
     const data=lives.get(m.id);
     if(game)applySupplements(game);
     if(game) Object.assign(game,MatchdayMarkets.summarize(m,marketInventory,comboEvents,now));
-    if(game) game.comparisonAvailable=MatchdayContext.supports(m,game.sport);
+    if(game) game.comparisonAvailable=MatchdayContext.supports(m,game.sport)||Boolean(MatchdayLiveBackup.plan(m));
     if(game?.sport==='soccer'&&data)game.soccerEvents=MatchdaySoccerEvents.kalshi(m,data.details||{},null,now);
     if(game?.sport==='tennis'&&(game.live||game.paused))game.tennisLive=MatchdayTennis.liveStats(m,data?.details||{},now);
     if(game?.sport==='tennis'&&(game.live||game.paused)&&!hidden.includes('tennis')){
@@ -405,7 +456,9 @@ async function load(force=false) {
   for(const id of Object.keys(tennisHistory)) if(!liveIds.has(id)||now-tennisHistory[id].seenAt>1800000) delete tennisHistory[id];
   await chrome.storage.local.set({matchdayTennisHistory:tennisHistory}).catch(()=>{});
   games.forEach(applySupplements);
+  for(const {milestone,game} of active)attachSofascore(milestone,game);
   cache = { games, fetchedAt: Date.now(),portfolioStatus:portfolio.status(),marketsCheckedAt:marketsAt, missing: discovery.filter(m => !lives.has(m.id) && Date.parse(m.start_date) < now).length };
+  scoreRecovery.remember(cache);
   // Share completed score reads with the sidebar, including background-alarm reads.
   if(chrome.runtime.sendMessage)Promise.resolve(chrome.runtime.sendMessage({type:'matchday:scores-updated',...cache})).catch(()=>{});
   // Persist in an independent serialized queue; score refreshes never wait for
@@ -413,6 +466,8 @@ async function load(force=false) {
   const recordable=games.filter(g=>!hidden.includes(g.sport)&&(entered.includes(g.id)||MatchdayMarkets.include(g,preferences)));
   if(deferBackup)updateBackupInBackground(backupMatches,backupOptions);
   updateHockeyInBackground(active,prefs,track,followed.matchdayFavorites||[]);
+  sofaPages.tick(active,{hidden,priority:[...entered,...(followed.matchdayFavorites||[])]}).catch(()=>{});
+  if(prefs.liveBackup)soccerCoverage.tick(active,{hidden,priority:[...entered,...(followed.matchdayFavorites||[])]});
   predictionLog.record(recordable,{milestones:discovery}).then(()=>predictionLog.settle(lives,{checkedIds:predictionChecks})).catch(()=>{});
   return cache;
 }
@@ -427,7 +482,9 @@ async function updateBadge(data) {
   await chrome.action.setTitle({title:`Matchday · ${count} live ${count === 1 ? 'game' : 'games'} · Soccer, NFL, NCAA Football, Hockey & Tennis`});
 }
 function beginRead(force=false) {
-  if (!inFlight) inFlight = load(force).then(async data => { await updateBadge(data); return data; }).finally(() => { inFlight = undefined; });
+  if (!inFlight) inFlight = load(force).then(async data => { await updateBadge(data).catch(()=>{}); return data; }).catch(async error => {
+    const last=await scoreRecovery.recover(error,cache);if(!last)throw error;return {...last,portfolioStatus:portfolio.status()};
+  }).finally(() => { inFlight = undefined; });
   return inFlight;
 }
 function readScores(force=false) {
@@ -448,10 +505,18 @@ async function refreshBadge() {
     await chrome.action.setTitle({title:'Matchday · Live scores temporarily unavailable'});
   }
 }
+let sportsFlight,lastSportsAttempt=-Infinity;
+function sportsTick(){
+  if(sportsFlight)return sportsFlight;
+  const now=Date.now();if(now-lastSportsAttempt<15000||cache&&now-cache.fetchedAt>=0&&now-cache.fetchedAt<15000)return Promise.resolve();
+  lastSportsAttempt=now;
+  sportsFlight=refreshBadge().catch(()=>{}).finally(()=>{sportsFlight=undefined;});
+  return sportsFlight;
+}
 // A 30-second browser alarm keeps tennis observations across sidebar/worker restarts.
 chrome.alarms.create('matchday:live-count', {periodInMinutes:.5});
 chrome.alarms.create('matchday:updates',{periodInMinutes:720});
-chrome.alarms.onAlarm.addListener(alarm => {if(alarm.name==='matchday:updates')updates.check().catch(()=>{}); if(alarm.name === 'matchday:live-count'){refreshBadge();sportsResearch.retryDue().catch(()=>{});}if(alarm.name==='matchday:fifteen-history'){ensureMonitor();historyTick();} });
+chrome.alarms.onAlarm.addListener(alarm => {if(alarm.name==='matchday:updates')updates.check().catch(()=>{}); if(alarm.name === 'matchday:live-count'){refreshBadge();sportsResearch.retryDue().catch(()=>{});}if(alarm.name==='matchday:fifteen-history'){ensureMonitor();historyTick();blueTick();} });
 chrome.alarms.clear?.('matchday:paper-exits');
 chrome.alarms.create('matchday:fifteen-history',{periodInMinutes:.5});
 chrome.runtime.onInstalled.addListener(()=>{refreshBadge();ensureMonitor();historyTick();updates.check().catch(()=>{});});
@@ -464,11 +529,11 @@ chrome.storage.onChanged.addListener((changes,area) => {
 });
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if(sidebarCheck?.handle(message,sender,respond))return true;
-  if(sender.id===chrome.runtime.id&&sender.url===chrome.runtime.getURL('monitor.html')&&message?.type==='matchday:monitor-tick'){historyTick().then(()=>respond({ok:true}));return true;}
+  if(sender.id===chrome.runtime.id&&sender.url===chrome.runtime.getURL('monitor.html')&&message?.type==='matchday:monitor-tick'){sportsTick();Promise.allSettled([historyTick(),blueTick()]).then(()=>respond({ok:true}));return true;}
   const ownSidebar = sender.id === chrome.runtime.id && sender.url === chrome.runtime.getURL('sidebar.html');
   if(ownSidebar&&message?.type==='matchday:updates'){(message.check===true?updates.check({force:true}):updates.read()).then(data=>respond({ok:true,...data})).catch(()=>respond({ok:false}));return true;}
   if(ownSidebar&&message?.type==='matchday:fifteen-watch'){
-    if(message.visible===false){priceLease=0;fifteenStream.stop();ensureMonitor();respond({ok:true});return;}
+    if(message.visible===false){priceLease=0;ensureMonitor();respond({ok:true});return;}
     ensureMonitor(true);
     fifteenStream.watch(fifteen.snapshot()?.rows||[],{until:priceLease}).then(()=>respond({ok:true})).catch(()=>respond({ok:false}));return true;
   }
@@ -482,11 +547,15 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if(ownSidebar&&message?.type==='matchday:fifteen'){
     ensureMonitor(true);
     if(message.combos===true)refreshCombos(Date.now());
-    const holdings=portfolio.sync({maxAge:5000}).then(s=>{fifteenHoldings={enteredEvents:s.ok?s.eventTickers||[]:fifteenHoldings.enteredEvents,holdingsAt:s.ok?s.at:fifteenHoldings.holdingsAt,portfolioReady:s.ok===true,configured:s.configured===true};return s;}).catch(()=>{fifteenHoldings.portfolioReady=false;return {ok:false};});
+    const holdings=portfolio.sync({maxAge:5000}).then(s=>{
+      if(typeof portfolio.syncAll==='function')sportsHoldings(s,{maxAge:25000}).then(display=>{displayFifteenHoldings(display);chrome.runtime.sendMessage?.({type:'matchday:fifteen-meta',...fifteenMetadata()}).catch(()=>{});}).catch(()=>{fifteenHoldings.portfolioReady=false;});
+      else displayFifteenHoldings(s);
+      return s;
+    }).catch(()=>{fifteenHoldings.portfolioReady=false;return {ok:false};});
     Promise.allSettled([holdings,comboFlight]).then(()=>chrome.runtime.sendMessage?.({type:'matchday:fifteen-meta',...fifteenMetadata()})).catch(()=>{});
     fifteen.read().then(data=>{if(Date.now()<priceLease)fifteenStream.watch(data.rows,{until:priceLease}).catch(()=>{});respond(message.wire===1?{ok:true,frame:publishFifteen(data),meta:fifteenMetadata()}:{ok:true,...data,meta:fifteenMetadata()});fifteenHistory.observe(fifteen.researchBoard(data)).catch(()=>{});}).catch(e=>respond({ok:false,message:/^(Price feed|Matchday scan|Quotes delayed|Incomplete market)/.test(e.message)?e.message:'Couldn’t update 15m prices. Waiting for fresh data.'}));return true;
   }
-  if(ownSidebar&&message?.type==='matchday:paper-report'){fifteenHistory.report(message.export===true).then(async data=>{const target=message.export?data.summary:data;target.comparison=await researchReview.status({includeEvidence:message.export===true});target.blueComparison=await blueReview.status({includeEvidence:message.export===true});if(message.export&&data.summary)data.summary.feed={...fifteen.status?.(),stream:{...fifteenStream.status(),bridge:PriceSocket.status?.()}};respond({ok:true,data});}).catch(()=>respond({ok:false}));return true;}
+  if(ownSidebar&&message?.type==='matchday:paper-report'){fifteenHistory.report(message.export===true).then(async data=>{const target=message.export?data.summary:data;target.comparison=await researchReview.status({includeEvidence:message.export===true});target.blueComparison=await blueReview.status({includeEvidence:message.export===true});target.blueIndicatorComparison=await blueIndicatorReview.status({includeEvidence:message.export===true});if(message.export&&data.summary)data.summary.feed={...fifteen.status?.(),stream:{...fifteenStream.status(),bridge:PriceSocket.status?.()}};respond({ok:true,data});}).catch(()=>respond({ok:false}));return true;}
   if(ownSidebar&&message?.type==='matchday:prediction-report'){
     (async()=>{if(message.check===true){await predictionLog.retryResults();await readScores(true);}const data=await (message.export===true?predictionLog.exportData():predictionLog.report());data.sportsComparisons=await sportsResearch.status();return data;})().then(data=>respond({ok:true,data})).catch(()=>respond({ok:false,message:'Prediction history could not be read. Existing data has been kept.'}));return true;
   }
@@ -503,6 +572,10 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
     fifteenStream.stop();
     portfolio.disconnect().then(status=>{cache=undefined;respond({ok:true,status});}).catch(()=>respond({ok:false,status:{message:'Couldn’t disconnect. Try again.'}}));return true;
   }
+  if(message?.type==='matchday:sofa-permit'){sofaPages.permit(sender,message.nonce).then(ok=>respond({ok})).catch(()=>respond({ok:false}));return true;}
+  if(message?.type==='matchday:sofa-page'){sofaPages.receive(message.data,sender,message.nonce).then(ok=>respond({ok})).catch(()=>respond({ok:false}));return true;}
+  if(message?.type==='matchday:sofa-lookup'){sofaPages.lookup(message.data,sender,message.nonce).then(ok=>respond({ok})).catch(()=>respond({ok:false}));return true;}
+  if(message?.type==='matchday:sofa-done'){sofaPages.done(sender,message.nonce).then(ok=>respond({ok})).catch(()=>respond({ok:false}));return true;}
   if(message?.type==='matchday:watch-listings'){
     let u;try{u=new URL(sender.url||'');}catch{return;}
     if(sender.id!==chrome.runtime.id||sender.frameId!==0||u.protocol!=='https:'||!MatchdayWatchCatalog.source(u.hostname))return;
@@ -536,10 +609,13 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
       const cached=cache?.games.find(g=>g.id===message.gameId)||trackedGames.get(message.gameId)?.game;
       if(!milestone)return {ok:false,message:'This game is no longer available. Refresh the list.'};
       const game={...(cached||MatchdaySports.normalize(milestone,undefined))},sport=MatchdaySports.sportOf(milestone),fragments=[];
+      const availability=sport==='basketball'?nbaAvailability.get(milestone).then(value=>{if(value){game.nbaAvailability=value;publishSupplements([{milestone,game}],['nbaAvailability']);}}).catch(()=>{}):Promise.resolve();
       let primary;try{primary=await comparisons.compare(comparisonMilestone(milestone),sport,{details:true});}catch{}if(primary)fragments.push(primary);
       if(!primary?.ok||primary.partial||primary.sources?.every(s=>s.stale))try{const history=await liveBackup.compare(milestone);if(history)fragments.push(history);}catch{}
       if(sport==='soccer')try{const timeline=await liveBackup.timeline(milestone);if(timeline?.ok){game.soccerStats=timeline;if(!timeline.stale)fillSoccerStats(milestone,timeline);}}catch{}
       if(sport==='hockey')try{const data=await hockeyFeed.get(milestone,{details:true});if(data){game.hockeyLive=data;if(!data.stale&&game.live)publishSupplements([{milestone,game}],['hockeyLive']);}}catch{}
+      await availability;
+      attachSofascore(milestone,game);
       let combined=MatchdayComparison.compose(milestone,game,...fragments);
       try{combined=await additionalFeeds.enrich(milestone,sport,combined);}catch{}
       return MatchdayComparison.compose(milestone,game,combined,...fragments);
@@ -558,9 +634,26 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   }
   if(message?.type==='matchday:positions') {
     let source;try{source=new URL(sender.url||sender.tab?.url);}catch{return;}
-    if(sender.id!==chrome.runtime.id||sender.frameId!==0||source.protocol!=='https:'||!/^(?:www\.|pro\.|trade\.)?kalshi\.com$/i.test(source.hostname)||!/^\/portfolio\/?$/.test(source.pathname)||message.account!=='0'||message.evidence!=='portfolio-contracts'||!Array.isArray(message.eventTickers))return;
+    if(sender.id!==chrome.runtime.id||sender.frameId!==0||source.protocol!=='https:'||!/^(?:www\.|pro\.|trade\.)?kalshi\.com$/i.test(source.hostname)||!/^\/portfolio\/?$/.test(source.pathname)||typeof message.account!=='string'||!/^(?:[0-9]|[1-5][0-9]|6[0-3])$/.test(message.account)||message.evidence!=='portfolio-contracts'||!Array.isArray(message.eventTickers))return;
     // Old content scripts and a game URL with leftover holdings DOM are never entry evidence.
     if(sender.tab?.url){try{const tabSource=new URL(sender.tab.url);if(tabSource.origin!==source.origin||!/^\/portfolio\/?$/.test(tabSource.pathname))return;}catch{return;}}
+    const account=Number(message.account);
+    if(typeof portfolio.syncAccount==='function'){
+      portfolio.ready.then(async()=>{
+        if(!portfolio.configured())return false;
+        const previous=(await chrome.storage.local.get('matchdaySportsSubaccount')).matchdaySportsSubaccount;
+        if(account>0&&previous!==account)await chrome.storage.local.set({matchdaySportsSubaccount:account});
+        const data=await readScores(),snapshot=await sportsHoldings(await portfolio.sync());
+        await applyApiHoldings(snapshot,data.games.map(game=>({game,milestone:discovery.find(m=>m.id===game.id)})).filter(e=>e.milestone));
+        return true;
+      }).then(handled=>{
+        if(handled||account!==0){respond({ok:handled});return;}
+        legacyPositionSnapshot();
+      }).catch(()=>respond({ok:false}));return true;
+    }
+    if(account!==0)return;
+    legacyPositionSnapshot();return true;
+    function legacyPositionSnapshot(){
     const validTicker=t=>typeof t==='string'&&/^KX[A-Z0-9]+-[A-Z0-9-]+$/.test(t);
     const tickers=new Set(message.eventTickers.slice(0,200).filter(validTicker));
     const observedAt=Number.isFinite(message.observedAt)&&message.observedAt>0&&message.observedAt<=Date.now()+5000?message.observedAt:0;
@@ -589,7 +682,8 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
       if(complete&&(!sync||observedAt>=sync.at))changes.matchdayPositionSync={at:observedAt,eventTickers:[...tickers]};
       if(JSON.stringify(tracking)!==JSON.stringify(MatchdayTracking.normalize(stored.matchdayTracking)))changes.matchdayTracking=tracking;
       await chrome.storage.local.set(changes);
-    }))).then(()=>respond({ok:true})).catch(()=>respond({ok:false}));return true;
+    }))).then(()=>respond({ok:true})).catch(()=>respond({ok:false}));
+    }
   }
   if (message?.type !== 'matchday:scores') return;
   if (!ownSidebar) return;

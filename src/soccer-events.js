@@ -50,6 +50,9 @@
     return stats;
   }
   function pickStats(data,now=Date.now()) {
+    // Composite backups retain each original source time; a fresh fragment
+    // must not re-age an older stat from another provider.
+    data=data.filter(Boolean).flatMap(d=>Array.isArray(d.parts)?d.parts.slice(0,6):[d]);
     const rows={};
     for(const key of statKeys){
       const candidates=data.filter(d=>d?.ok&&d.stats&&Number.isFinite(d.at)).map((d,index)=>({home:statValue(key,d.stats.home?.[key]),away:statValue(key,d.stats.away?.[key]),source:d.source,at:d.at,stale:Boolean(d.stale||now-d.at>360000),index})).filter(r=>r.home!==null||r.away!==null);

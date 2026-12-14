@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  // Recorder-only measurements, never imported by the sidebar or live models.
+  // Recorder-only measurements; the sidebar captures new blue events, never model inputs.
   const VERSION='motion-1',STEP=30000,finite=Number.isFinite;
   const SHADOW=Object.freeze({version:'momentum-shadow-1',modelVersion:'asset-distance-2',gain:.25,decaySeconds:30,maxSigmaShift:.5,frozenAt:1796019976000,futureOpenAtOrAfter:1796021100000,automaticPromotion:false});
   const SHADOW_PLAN=[SHADOW.version,SHADOW.modelVersion,SHADOW.gain,SHADOW.decaySeconds,SHADOW.maxSigmaShift,SHADOW.futureOpenAtOrAfter].join('|');
@@ -85,6 +85,32 @@
     const slope=older&&sourceAt-older[0]<=120000&&[1,2].every(i=>finite(older[i]))?[1,2].map(i=>(last[i]-older[i])*60000/(sourceAt-older[0])):null;
     return {...base,available:true,k:last[1],d:last[2],zone:last[1]<=20?'low':last[1]>=80?'high':'middle',direction:after>0?'up':after<0?'down':null,previousAt:contiguous?prior[0]:null,previous:contiguous?prior.slice(1):null,slopesPerMinute:slope,slopeAt:slope?older[0]:null,crossover:cross,crossoverBetween:cross?[prior[0],sourceAt]:null};
   }
+  const BLUE_INDICATORS='blue-indicators-1';
+  const blueKeys=['at','sourceAt','quoteAt','id','modelVersion','method','comparison','strike','digits','value'];
+  // Scalar allowlists keep chart tapes and unrelated local fields out of messages/exports.
+  const fields=(v,keys)=>v&&Object.fromEntries(keys.filter(k=>Object.hasOwn(v,k)).filter(k=>v[k]===null||['string','boolean'].includes(typeof v[k])||finite(v[k])||Array.isArray(v[k])&&v[k].length<=4&&v[k].every(n=>n===null||finite(n))).map(k=>[k,v[k]]));
+  const emaKeys=['version','sourceAt','values','slopesPerMinute','distanceToStrike','side','boundarySide','warmupSeconds','eligible','compactHistory'];
+  const stochKeys=['version','parameters','scale','sourceAt','receivedAt','historyStartAt','minuteSamples','basis','available','k','d','zone','direction','previousAt','previous','slopesPerMinute','slopeAt','crossover','crossoverBetween'];
+  const liquidityKeys=['source','depthAt','depthFresh','volume','volumeAt','volume24h','volume24hAt','openInterest','openInterestAt','quoteAt','quotesFresh','yesSpread','noSpread','yesBidSize','noBidSize','underlyingVolume','volumeDelta','volumeSeconds','previousVolumeAt'];
+  function readBlueIndicators(v,b){
+    try{
+    if(!v||v.version!==BLUE_INDICATORS||JSON.stringify(v).length>6144||blueKeys.some(k=>v[k]!==b[k])||!finite(v.at)||!finite(v.sourceAt)||v.sourceAt>v.at||v.at-v.sourceAt>12000||!finite(v.quoteAt)||v.quoteAt>v.at||v.at-v.quoteAt>12000)return null;
+    const out={version:BLUE_INDICATORS,...fields(v,blueKeys),receivedAt:finite(v.receivedAt)?v.receivedAt:null,chartMatched:v.chartMatched===true,ema:null,stochRsi:null,liquidity:null};
+    if(out.receivedAt!==null&&(out.receivedAt>v.at||v.at-out.receivedAt>15000))return null;
+    if(out.chartMatched&&out.receivedAt===null)return null;
+    const e=fields(v.ema,emaKeys),s=fields(v.stochRsi,stochKeys),l=fields(v.liquidity,liquidityKeys);
+    if(out.chartMatched&&e&&e.version==='ema-strike-1'&&e.sourceAt===v.sourceAt&&Array.isArray(e.values)&&e.values.length===2&&e.values.every(n=>finite(n)&&n>0)&&Array.isArray(e.distanceToStrike)&&e.distanceToStrike.length===2&&e.distanceToStrike.every((n,i)=>n===e.values[i]-v.strike)&&finite(e.warmupSeconds)&&e.warmupSeconds>=0&&(!Array.isArray(e.slopesPerMinute)||e.slopesPerMinute.length===2))out.ema=e;
+    if(out.chartMatched&&s&&s.version==='stoch-rsi-1'&&s.sourceAt===v.sourceAt&&s.receivedAt===v.receivedAt&&JSON.stringify(s.parameters)==='[14,14,3,3]'&&s.scale===100&&(!s.available||[s.k,s.d].every(n=>finite(n)&&n>=0&&n<=100))&&['previousAt','slopeAt'].every(k=>s[k]==null||finite(s[k])&&s[k]<=v.sourceAt)&&(!s.crossoverBetween||s.crossoverBetween.length===2&&s.crossoverBetween.every(finite)&&s.crossoverBetween[0]<=s.crossoverBetween[1]&&s.crossoverBetween[1]<=v.sourceAt))out.stochRsi=s;
+    if(l&&l.source==='Kalshi contract'&&l.quoteAt===v.quoteAt&&['volumeAt','volume24hAt','openInterestAt','depthAt','previousVolumeAt'].every(k=>l[k]==null||finite(l[k])&&l[k]<=v.at)&&['volume','volume24h','openInterest','yesBidSize','noBidSize','volumeDelta','volumeSeconds'].every(k=>l[k]==null||finite(l[k])&&l[k]>=0))out.liquidity=l;
+    return JSON.parse(JSON.stringify(out));
+    }catch{return null;}
+  }
+  function blueIndicators(m,c,at,e){
+    const b={at,sourceAt:e.at,quoteAt:m.quoteAt,id:m.id,modelVersion:e.version,method:m.method,comparison:m.comparison,strike:m.strike,digits:m.digits,value:e.value};
+    const points=pointsOf(m,c,at),matched=!!points&&points.at(-1)[0]===e.at&&points.at(-1)[1]===e.value;
+    const safe=fn=>{try{return fn();}catch{return null;}},tick=10**-m.digits,boundary=m.strike+(['greater','less_or_equal'].includes(m.comparison)?tick/2:-tick/2);
+    return readBlueIndicators({version:BLUE_INDICATORS,...b,receivedAt:matched?c.receivedAt:null,chartMatched:matched,ema:matched?safe(()=>emaSignal(m,c,points,boundary)):null,stochRsi:matched?safe(()=>stochSignal(c,points)):null,liquidity:liquidity(m,at)},b);
+  }
   function capture(m,c,at,raw,reference){
     const points=pointsOf(m,c,at);if(!points)return null;
     const [sourceAt,value]=points.at(-1),tick=10**-m.digits,boundary=m.strike+(['greater','less_or_equal'].includes(m.comparison)?tick/2:-tick/2),sign=['less','less_or_equal'].includes(m.comparison)?-1:1;
@@ -116,5 +142,5 @@
     journal.samples.push({bucket,...features,model:probability?{version:sample.version,yes:sample.yes,sourceAt:sample.sourceAt}:null,shadow:sample?.research?.shadow||null,quotes:sample?{at:sample.quoteAt,yesAsk:quote(sample.yesAsk),noAsk:quote(sample.noAsk),yesBid:quote(sample.yesBid),noBid:quote(sample.noBid),fresh:finite(sample.quoteAt)&&features.at>=sample.quoteAt&&features.at-sample.quoteAt<=12000}:null});
     journal.samples.sort((a,b)=>a.bucket-b.bucket);
   }
-  globalThis.MatchdayFifteenResearch=Object.freeze({capture,record,shadow,SHADOW,SHADOW_PLAN,EMA_PLAN,EMA_PLAN_KEY,VERSION,STEP});
+  globalThis.MatchdayFifteenResearch=Object.freeze({capture,record,shadow,blueIndicators,readBlueIndicators,SHADOW,SHADOW_PLAN,EMA_PLAN,EMA_PLAN_KEY,VERSION,STEP});
 })();

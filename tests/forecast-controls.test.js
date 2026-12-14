@@ -1,4 +1,5 @@
 import {test} from 'node:test';
+import {settlementRaw} from './helpers/settlement-raw.js';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
@@ -8,7 +9,7 @@ const at=Date.parse('2026-12-01T15:00Z');
 function setup(controls=true){const c=vm.createContext({});for(const name of [...(controls?['forecast-controls.js']:[]),'sports.js','soccer-events.js','soccer-model.js','hockey-model.js','tennis.js','fifteen.js','fifteen-indicators.js','fifteen-view.js','prediction-log.js'])vm.runInContext(read(name),c);return c;}
 const sport=(name,patch={})=>({id:name,sport:name,title:'Home vs Away',start:new Date(at-3600000).toISOString(),live:true,total:2,homeScore:1,awayScore:1,remaining:1800,elapsedMinutes:60,receivedAt:at,scoringPrior:{home:2,away:1},...patch});
 const tennis=()=>({id:'demo-tennis',format:'three',sets:[0,0],games:[3,1],points:[15,0],server:0,counts:[{won:24,lost:9},{won:12,lost:15}],prior:{serve:[.61,.59]}});
-function asset(){const m={id:'KXBTC15M-DEMO-15',event:'KXBTC15M-DEMO',open:at-840000,close:at+60000,comparison:'greater_or_equal',method:'average60',strike:100,digits:2,quoteAt:at,yesAsk:.9,noAsk:.11};const c={event:m.event,method:m.method,receivedAt:at,points:Array.from({length:1801},(_,i)=>[at-(1800-i)*1000,100.3+.35*Math.sin((i-1800)/27)+.15*Math.sin((i-1800)/7)])};return {m,c};}
+function asset(){const m={id:'KXBTC15M-DEMO-15',event:'KXBTC15M-DEMO',asset:'BTC',open:at-840000,close:at+60000,comparison:'greater_or_equal',method:'average60',strike:100,digits:2,quoteAt:at,yesAsk:.9,noAsk:.11};const c={event:m.event,method:m.method,receivedAt:at,points:Array.from({length:1801},(_,i)=>[at-(1800-i)*1000,100.3+.35*Math.sin((i-1800)/27)+.15*Math.sin((i-1800)/7)])};c.rawIndex=settlementRaw(m.asset,at,c.points.at(-1)[1]);return {m,c};}
 test('forecast settings reject malformed values and preserve exact defaults without credentials or side effects',async()=>{
  const c=setup(),f=c.MatchdayForecastControls;await f.ready;
  assert.equal(f.get('fifteen').temperature,1);assert.equal(f.version('asset-distance-2','fifteen'),'asset-distance-2');
@@ -44,7 +45,7 @@ test('changing a 15m profile cannot inherit confirmed blue or a last estimate fr
  const c=setup(),f=c.MatchdayForecastControls,{m,c:chart}=asset(),state=c.MatchdayFifteenView.createState();
  // Place the strike well below the source so the original screen qualifies.
  m.strike=98;let r=state.prepare({rows:[{market:m,chart}],checkedAt:at},at).rows[0];assert.equal(r.ready,false);
- const nextAt=at+1000,nextChart={...chart,receivedAt:nextAt,points:[...chart.points,[nextAt,chart.points.at(-1)[1]]]},market={...m,quoteAt:nextAt};
+ const nextAt=at+1000,nextChart={...chart,rawIndex:settlementRaw(m.asset,nextAt,chart.points.at(-1)[1]),receivedAt:nextAt,points:[...chart.points,[nextAt,chart.points.at(-1)[1]]]},market={...m,quoteAt:nextAt};
  r=state.prepare({rows:[{market,chart:nextChart}],checkedAt:nextAt},nextAt).rows[0];assert.equal(r.ready,true);assert.ok(r.blueTrack);
  f.set({fifteen:{temperature:1.05,volatility:1}});
  r=state.prepare({rows:[{market,chart:nextChart}],checkedAt:nextAt},nextAt).rows[0];assert.equal(r.ready,false);assert.equal(r.blueTrack,null);assert.match(r.lastModel.version,/custom/);

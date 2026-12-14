@@ -2,7 +2,7 @@
   'use strict';
   const KEY='matchdayPredictionLog',SCHEMA=1,INTERVAL=120000,DAY=86400000;
   const LIMITS={games:160,snapshots:72,bytes:1800000};
-  const sports=['soccer','tennis','hockey','nfl','ncaaf'];
+  const sports=['soccer','tennis','hockey','nfl','ncaaf','basketball'];
   const validId=id=>typeof id==='string'&&/^[a-z0-9_-]{1,100}$/i.test(id);
   const finite=n=>typeof n==='number'&&Number.isFinite(n);
   const count=n=>['number','string'].includes(typeof n)&&String(n).trim()!==''&&Number.isInteger(Number(n))&&Number(n)>=0&&Number(n)<=10000?Number(n):null;
@@ -14,7 +14,7 @@
       const sets=s.inputs?.board?.sets;if(!Array.isArray(sets)||sets.length!==2||!sets.every(Number.isInteger))return 'set-unknown';
       const target=s.forecast.format==='five'?3:2;return sets.every(n=>n===target-1)?'deciding-set':`set-${sets[0]+sets[1]+1}`;
     }
-    const duration=game.sport==='soccer'?90:60,elapsed=s.inputs?.elapsedMinutes??(finite(s.inputs?.remainingSeconds)?duration-s.inputs.remainingSeconds/60:null);
+    const duration=game.sport==='soccer'?90:game.sport==='basketball'?48:60,elapsed=s.inputs?.elapsedMinutes??(finite(s.inputs?.remainingSeconds)?duration-s.inputs.remainingSeconds/60:null);
     return !finite(elapsed)?'clock-unknown':elapsed>=duration?'added-time':elapsed<duration/3?'early':elapsed<duration*2/3?'middle':'late';
   }
   function stageAnchor(game,s) {
@@ -22,8 +22,8 @@
       const b=s.inputs?.board;if(!b||!Array.isArray(b.sets)||!Array.isArray(b.games)||b.sets.length!==2||b.games.length!==2||![...b.sets,...b.games].every(n=>Number.isInteger(n)&&n>=0))return null;
       const games=b.games[0]+b.games[1];return [0,4,8,12].includes(games)?`${stagePhase(game,s)} · ${games} games`:null;
     }
-    const duration=game.sport==='soccer'?90:60,elapsed=s.inputs?.elapsedMinutes??(finite(s.inputs?.remainingSeconds)?duration-s.inputs.remainingSeconds/60:null);
-    const target=(game.sport==='soccer'?[5,15,30,45,60,75,85,90]:[5,15,30,45,55]).find(n=>finite(elapsed)&&elapsed>=n&&elapsed<n+2);
+    const duration=game.sport==='soccer'?90:game.sport==='basketball'?48:60,elapsed=s.inputs?.elapsedMinutes??(finite(s.inputs?.remainingSeconds)?duration-s.inputs.remainingSeconds/60:null);
+    const target=(game.sport==='soccer'?[5,15,30,45,60,75,85,90]:game.sport==='basketball'?[5,12,24,36,44]:[5,15,30,45,55]).find(n=>finite(elapsed)&&elapsed>=n&&elapsed<n+2);
     return target===undefined?null:`minute-${target}`;
   }
   function capture(g,now=Date.now()) {
@@ -58,12 +58,13 @@
         const h=g.hockeyLive;inputs.hockey=Object.fromEntries(['ok','source','at','stale','live','remaining','intermission','homeScore','awayScore','shots','state','stateSource','stateAt'].filter(k=>h[k]!==undefined).map(k=>[k,safeClone(h[k])]));
       }
       if(g.sport==='soccer'){
-        const data=g.soccerLiveData||[g.soccerEvents,g.soccerStats],rows=globalThis.MatchdaySoccerEvents?.pickStats(data.filter(Boolean),now)||{};
+        const data=(g.soccerLiveData||[g.soccerEvents,g.soccerStats]).filter(Boolean).flatMap(d=>Array.isArray(d.parts)?d.parts:[d]).filter(d=>!d.observation||d.observation.home===g.homeScore&&d.observation.away===g.awayScore),rows=globalThis.MatchdaySoccerEvents?.pickStats(data,now)||{};
         inputs.stats=Object.fromEntries(['onTarget','shots','xg','possession'].filter(k=>rows[k]).map(k=>[k,{...pair(rows[k]),at:finite(rows[k].at)?rows[k].at:null,stale:rows[k].stale===true}]));
         inputs.redCards=Object.fromEntries(['home','away'].map(side=>[side,(g.redCards?.[side]||[]).slice(0,5).map(c=>({player:label(c.player),time:label(c.time),affectsPlayers:c.affectsPlayers!==false}))]));
         inputs.personnel=e?.personnel?safeClone(e.personnel):null;
       }
       modelVersion=e?'soccer-1':p.hockeyEstimate?'hockey-1':'pace-1';
+      const winner=globalThis.MatchdayWinnerResearch?.estimate(g,p);if(winner)forecast.winnerResearch=winner;
     }
     const controls=globalThis.MatchdayForecastControls;if(controls?.custom(g.sport)){if(g.sport!=='tennis')modelVersion=controls.version(modelVersion,g.sport);inputs.forecastSettings={...controls.get(g.sport)};}
     return {game:{id:g.id,start:g.start,title:label(g.title),sport:g.sport,league:label(g.league),homeIndex:[0,1].includes(g.homeIndex)?g.homeIndex:null},snapshot:{at:now,modelVersion,forecast,inputs}};
@@ -106,13 +107,13 @@
         }else return null; // Do not confuse aggregate/extra-time goals with regulation.
       }
     }else{
-      const period=count(record.game.sport==='hockey'?d.period??d.current_period:d.quarter),end=record.game.sport==='hockey'?3:4;
+      const period=count(record.game.sport==='hockey'?d.period??d.current_period:record.game.sport==='basketball'?d.period??d.quarter:d.quarter),end=record.game.sport==='hockey'?3:4;
       if(period===null||period<end)return null;
-      if(period>end||/overtime|shootout|\bOT\b/i.test(status))return {...base,state:'excluded',reason:'Overtime final; regulation total not verified'};
       home=count(d.home_points??d.home_score??d.home_goals);away=count(d.away_points??d.away_score??d.away_goals);
+      if(period>end||/overtime|shootout|\bOT\b/i.test(status))return {...base,state:'excluded',reason:'Overtime final; regulation total not verified',...(home!==null&&away!==null?{researchWinner:{scope:'completed-match',winner:home>away?'home':home<away?'away':'draw'}}:{})};
     }
     if(home===null||away===null)return null;
-    return {...base,scope:'regulation',home,away,total:home+away,winner:home>away?'home':home<away?'away':'draw'};
+    return {...base,scope:'regulation',home,away,total:home+away,winner:home>away?'home':home<away?'away':'draw',...(record.game.sport!=='soccer'?{researchWinner:{scope:'completed-match',winner:home>away?'home':home<away?'away':'draw'}}:{})};
   }
   function summary(log,error=null) {
     const records=log.records||[],rows=[];
@@ -123,10 +124,30 @@
       const brier=winner.length?winner.reduce((s,r)=>s+(r.forecast.first-(r.outcome.winner===0?1:0))**2,0)/winner.length:soccer.length?soccer.reduce((s,r)=>s+['home','draw','away'].reduce((v,k)=>v+(r.forecast.probabilities[k]-(r.outcome.winner===k?1:0))**2,0),0)/soccer.length:null;
       if(matches.length)rows.push({sport,modelVersion,matches:matches.length,totalMatches:totals.length,totalMAE:totals.length?totals.reduce((s,r)=>s+Math.abs(r.snapshots[0].forecast.total-r.outcome.total),0)/totals.length:null,brier});
     }
-    return {schema:SCHEMA,startedAt:log.startedAt,updatedAt:log.updatedAt,games:records.length,snapshots:records.reduce((n,r)=>n+r.snapshots.length,0),verified:records.filter(r=>r.outcome?.state==='verified').length,excluded:records.filter(r=>r.outcome?.state==='excluded').length,pending:records.filter(r=>!r.outcome).length,trimmedGames:log.trimmedGames||0,trimmedSnapshots:log.trimmedSnapshots||0,metrics:rows,error};
+    return {schema:SCHEMA,startedAt:log.startedAt,updatedAt:log.updatedAt,games:records.length,snapshots:records.reduce((n,r)=>n+r.snapshots.length,0),verified:records.filter(r=>r.outcome?.state==='verified').length,excluded:records.filter(r=>r.outcome?.state==='excluded').length,pending:records.filter(r=>!r.outcome).length,trimmedGames:log.trimmedGames||0,trimmedSnapshots:log.trimmedSnapshots||0,metrics:rows,stageMetrics:stageMetrics(records),error};
+  }
+  function stageMetrics(records){
+    const groups=new Map(),labels={soccer:[30,45,60,75,85],hockey:[15,30,45,55],nfl:[15,30,45,55],ncaaf:[15,30,45,55],basketball:[12,24,36,44]};
+    for(const r of records){const o=r.outcome,primary=o?.state==='verified'&&o.source==='Kalshi'&&o.scope===(r.game.sport==='tennis'?'completed-match':'regulation'),research=o?.source==='Kalshi'&&['verified','excluded'].includes(o.state)&&o.researchWinner?.scope==='completed-match'&&['home','draw','away'].includes(o.researchWinner.winner);if(!primary&&!research)continue;
+      const seen=new Set();for(const s of [...r.snapshots].sort((a,b)=>a.at-b.at)){
+        const stage=stageAnchor(r.game,s),wanted=r.game.sport==='tennis'?['set-1 · 4 games','set-2 · 4 games','deciding-set · 4 games'].includes(stage):(labels[r.game.sport]||[]).some(n=>stage==='minute-'+n);
+        if(!wanted||!finite(s.at)||s.at>=o.at||s.at<Date.parse(r.game.start)||!finite(s.inputs?.receivedAt)||s.at-s.inputs.receivedAt<0||s.at-s.inputs.receivedAt>65000)continue;
+        const tag=s.modelVersion+'|'+stage,key=r.game.sport+'|'+tag,g=groups.get(key)||{sport:r.game.sport,modelVersion:s.modelVersion,stage,matches:0,totalErrors:[],bias:[],winnerScores:[],researchScores:[],coverage:{stats:0,history:0,providerTimeUnknown:0}},f=s.forecast||{};
+        const add=(p,arr,winner=r.game.sport==='tennis'?o.winner:['home','draw','away'].indexOf(o.winner))=>{if(!p||p.some(v=>!finite(v)||v<0||v>1)||Math.abs(p.reduce((a,b)=>a+b,0)-1)>1e-6||!Number.isInteger(winner)||winner<0||winner>=p.length)return;arr.push({won:Number(p.indexOf(Math.max(...p))===winner),confidence:Math.max(...p),brier:p.length===2?(p[0]-Number(winner===0))**2:p.reduce((sum,v,i)=>sum+(v-Number(winner===i))**2,0)});};
+        if(primary&&!seen.has(tag)){seen.add(tag);g.matches++;
+          if(f.scope===o.scope&&finite(f.total)&&finite(o.total)){g.totalErrors.push(Math.abs(f.total-o.total));g.bias.push(f.total-o.total);}
+          if(f.scope===o.scope)add(r.game.sport==='tennis'?[f.first,1-f.first]:f.probabilities&&['home','draw','away'].map(k=>f.probabilities[k]),g.winnerScores);
+          if(Object.keys(s.inputs.stats||{}).length||s.inputs.hockey)g.coverage.stats++;if(s.inputs.history||s.inputs.historyUsed)g.coverage.history++;if(s.inputs.providerTimeUnknown)g.coverage.providerTimeUnknown++;
+        }
+        const v=f.winnerResearch,winnerTag=v?.version+'|'+stage;if(research&&v?.researchOnly===true&&v.scope==='completed-match'&&!seen.has(winnerTag)&&(!g.researchVersion||g.researchVersion===v.version)){seen.add(winnerTag);g.researchVersion=v.version;add(['home','draw','away'].map(k=>v.probabilities?.[k]),g.researchScores,['home','draw','away'].indexOf(o.researchWinner.winner));}
+        groups.set(key,g);
+      }
+    }
+    const avg=a=>a.length?a.reduce((s,n)=>s+n,0)/a.length:null,stats=a=>({matches:a.length,accuracy:avg(a.map(v=>v.won)),meanConfidence:avg(a.map(v=>v.confidence)),brier:avg(a.map(v=>v.brier))});
+    return [...groups.values()].map(g=>({sport:g.sport,modelVersion:g.modelVersion,stage:g.stage,matches:g.matches,totalMatches:g.totalErrors.length,totalMAE:avg(g.totalErrors),totalBias:avg(g.bias),winner:stats(g.winnerScores),researchWinner:{...stats(g.researchScores),version:g.researchVersion||null,researchOnly:true},coverage:g.coverage}));
   }
   function create({storage,now=()=>Date.now(),version='unknown',onResultsUpdated,archive=globalThis.MatchdayPredictionArchive?.create({now})}={}) {
-    let log,durableLog,queue=Promise.resolve(),lastError=null;const pendingHistory=new Map(),knownFinals=new Set();
+    let log,durableLog,queue=Promise.resolve(),lastError=null,reportCache;const pendingHistory=new Map(),knownFinals=new Set();
     const ready=storage.get(KEY).then(v=>{
       const saved=v[KEY];if(saved&&saved.schema!==SCHEMA)throw Error('Prediction log version is unsupported');
       log=saved||{schema:SCHEMA,startedAt:now(),updatedAt:null,records:[],trimmedGames:0,trimmedSnapshots:0};
@@ -151,6 +172,7 @@
       while(JSON.stringify(log).length*2>LIMITS.bytes&&log.records.length>1){const row=log.records.shift();if(archive&&!row.outcome)pendingHistory.set(row.game.id,row);log.trimmedGames++;}
     };
     async function save(changed){
+      reportCache=undefined;
       if(archive)try{await archive.put(changed);}catch{log=safeClone(durableLog);lastError='Couldn’t save the prediction archive. Existing saved history was retained.';throw Error(lastError);}
       prune();log.updatedAt=now();try{await storage.set({[KEY]:safeClone(log)});durableLog=safeClone(log);lastError=null;}catch{log=safeClone(durableLog);lastError='Couldn’t save predictions. Export the log to keep a copy.';throw Error(lastError);}
     }
@@ -193,9 +215,9 @@
     // pending; it must never queue behind slow/full browser storage.
     async function dueIds(){await ready;return [...new Map([...log.records,...pendingHistory.values()].map(r=>[r.game.id,r])).values()].filter(r=>!r.outcome&&now()-r.snapshots.at(-1).at<7*DAY&&now()>=(r.nextCheckAt||0)).sort((a,b)=>(a.lastCheckAt||0)-(b.lastCheckAt||0)).slice(0,20).map(r=>r.game.id);}
     function retryResults(){return enqueue(()=>{for(const r of [...log.records,...pendingHistory.values()])if(!r.outcome&&now()-r.snapshots.at(-1).at<7*DAY)r.nextCheckAt=0;});}
-    function report(){return enqueue(()=>({...summary(log,lastError),archive:archive?.status()||null}));}
+    function report(){return enqueue(async()=>{if(!reportCache){const records=await researchRecords();reportCache={...summary({...log,records},lastError),archive:archive?.status()||null};}return safeClone({...reportCache,error:lastError});});}
     async function researchRecords(ids){
-      const records=new Map();if(archive)for(const row of await archive.records(ids))records.set(row.game.id,row);
+      const records=new Map();if(typeof archive?.records==='function')for(const row of await archive.records(ids))records.set(row.game.id,row);
       for(const row of log.records.filter(r=>!Array.isArray(ids)||ids.includes(r.game.id)))records.set(row.game.id,archive?MatchdayPredictionArchive.merge(records.get(row.game.id),row,false):row);
       return safeClone([...records.values()]);
     }
@@ -204,5 +226,5 @@
     });}
     return {record,settle,dueIds,retryResults,report,exportData,researchRecords:ids=>enqueue(()=>researchRecords(ids))};
   }
-  globalThis.MatchdayPredictionLog=Object.freeze({capture,result,summary,create,stageAnchor,stagePhase,LIMITS});
+  globalThis.MatchdayPredictionLog=Object.freeze({capture,result,summary,stageMetrics,create,stageAnchor,stagePhase,LIMITS});
 })();

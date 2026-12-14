@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Matchday \u2014 Kalshi Focus",
-  "version": "1.75.0",
+  "version": "1.78.0",
   "minimum_chrome_version": "120",
   "description": "Hide basketball on Kalshi. A simple sidebar for Soccer, NFL, NCAA Football, Hockey, Tennis and optional NBA scores, favorites and upcoming games.",
   "permissions": [
@@ -39,7 +39,9 @@
     "https://strmcrnr.st/*",
     "https://sportontv.stream/*",
     "https://v1.hockey.api-sports.io/*",
-    "https://v1.american-football.api-sports.io/*"
+    "https://v1.american-football.api-sports.io/*",
+    "https://streameastol.cx/*",
+    "https://www.sofascore.com/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -105,7 +107,8 @@
         "https://sportsbite.org/*",
         "https://scorezonetv.live/*",
         "https://strmcrnr.st/*",
-        "https://sportontv.stream/*"
+        "https://sportontv.stream/*",
+        "https://streameastol.cx/*"
       ],
       "js": [
         "livetv.js",
@@ -122,6 +125,21 @@
       ],
       "js": [
         "sidebar-check-page.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "https://www.sofascore.com/football/match/*",
+        "https://www.sofascore.com/",
+        "https://www.sofascore.com/football",
+        "https://www.sofascore.com/football/2*",
+        "https://www.sofascore.com/football/"
+      ],
+      "js": [
+        "sofascore.js",
+        "sofascore-page.js"
       ],
       "run_at": "document_idle",
       "all_frames": false

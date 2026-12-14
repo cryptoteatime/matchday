@@ -1,0 +1,23 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
+const source=n=>fs.readFileSync(new URL('../src/'+n,import.meta.url),'utf8');
+test('verified Peru Liga 1 matchup maps its live shots and possession with exact opponent, kickoff and home/away proof',()=>{
+ const c=vm.createContext({URL,URLSearchParams,Date});for(const n of ['context.js','sports.js','live-backup.js','soccer-events.js'])vm.runInContext(source(n),c);
+ const data=JSON.parse(fs.readFileSync(new URL('fixtures/peru-summary-20261208.json',import.meta.url))),m={id:'peru',type:'soccer_tournament_multi_leg',title:'Universitario vs Alianza Lima',start_date:'2026-12-08T23:00:00Z',details:{league:'Peru Liga 1'}},board={league:'per.1',events:[{id:data.header.id,date:m.start_date,competitions:data.header.competitions}]};
+ assert.equal(c.MatchdayLiveBackup.plan(m).path,'soccer/per.1');const match=c.MatchdayLiveBackup.matchEvent(m,board);assert.ok(match);
+ const stats=c.MatchdaySoccerEvents.espn(m,match,data,Date.parse('2026-12-09T00:31:00Z'));assert.equal(stats.stats.home.shots,0);assert.equal(stats.stats.away.shots,7);assert.equal(stats.stats.home.onTarget,0);assert.equal(stats.stats.away.onTarget,1);assert.equal(stats.stats.home.possession,39.2);
+ assert.equal(c.MatchdayLiveBackup.matchEvent({...m,title:'Universitario vs Another'},board),null);assert.equal(c.MatchdayLiveBackup.matchEvent({...m,start_date:'2026-12-09T23:00:00Z'},board),null);assert.equal(c.MatchdayLiveBackup.matchEvent(m,{...board,league:'col.1'}),null);
+ const playing={...m,details:{...m.details,main_game_event_ticker:'KXPERLIGA1GAME-26DEC08UNIALI'}};
+ const comp=match.competition;comp.status={period:2,displayClock:"86'",type:{state:'in',name:'STATUS_IN_PROGRESS'}};
+ for(const time of ["45'+2'",'45′+2′',"45+2'"]){comp.details=[{id:'red',redCard:true,team:{id:match.home.team.id},clock:{displayValue:time}}];const g=c.MatchdayLiveBackup.board(playing,match,Date.parse('2026-12-09T00:54:00Z')).game;assert.equal(g.redCards.home[0].time,"45+2'");assert.ok(Number.isFinite(c.MatchdaySports.scoringPace(g,null,Date.parse('2026-12-09T00:54:00Z')).projected));}
+ comp.details[0].clock.displayValue='unknown';const unknown=c.MatchdayLiveBackup.board(playing,match,Date.parse('2026-12-09T00:54:00Z')).game;assert.equal(c.MatchdaySports.scoringPace(unknown,null,Date.parse('2026-12-09T00:54:00Z')).projected,null);
+});
+test('fresh page player stats appear in existing comparison sections without becoming season history or starter evidence',()=>{
+ let clock=Date.now();const c=vm.createContext({URL,Date:class extends Date{static now(){return clock;}}});for(const n of ['context.js','sports.js','comparison.js'])vm.runInContext(source(n),c);
+ const m={title:'Universitario vs Alianza Lima',start_date:new Date(clock-3600000).toISOString(),details:{league:'Peru Liga 1'}},g={sport:'soccer',live:true,homeIndex:0,homeScore:0,awayScore:0,url:'https://kalshi.com/markets/m/m/m',receivedAt:clock,soccerPage:{url:'https://www.sofascore.com/football/match/alianza-lima-universitario-de-deportes/fWslW',playersAt:clock,players:{home:[{name:'Williams Riveros',goals:0,minutes:67,rating:'7.3'}],away:[{name:'Fernando Gaibor',goals:0,minutes:67,rating:'7.4'}]}}};
+ let d=c.MatchdayComparison.compose(m,g);assert.equal(d.teams[0].players[0].name,'Williams Riveros');assert.equal(d.teams[1].players[0].minutes,67);assert.equal(d.teams[0].historyAvailable,false);assert.equal(d.teams[0].lineup,undefined);assert.ok(d.sources.some(s=>s.name==='Sofascore player match stats'));
+ clock+=360001;d=c.MatchdayComparison.compose(m,g);assert.equal(d.teams[0].players,undefined);
+});
+test('Sofascore confirmed XI and player fields compose in matchup order without inventing season regulars',()=>{
+ const clock=Date.now(),c=vm.createContext({URL,Date});for(const n of ['context.js','sports.js','comparison.js'])vm.runInContext(source(n),c);
+ const starters=Array.from({length:11},(_,n)=>({name:'Home '+n,number:n+1})),m={title:'Away at Home'},g={sport:'soccer',homeIndex:1,soccerPage:{url:'https://www.sofascore.com/football/match/home-away/x',lineupsAt:clock,lineups:{home:{starters}},playersAt:clock,players:{away:[{name:'Away scorer',goals:1,assists:0,details:[{name:'Accurate passes',value:'8/13 (62%)'}]}]}}};const d=c.MatchdayComparison.compose(m,g);assert.equal(d.teams[0].players[0].name,'Away scorer');assert.equal(d.teams[1].lineup.starters.length,11);assert.equal(d.teams[1].regulars,undefined);assert.equal(d.teams[1].historyAvailable,false);assert.ok(d.sources.some(s=>s.name==='Sofascore lineups'));
+});

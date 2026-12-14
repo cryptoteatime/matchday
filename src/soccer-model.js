@@ -60,7 +60,8 @@
     let goals=pace.redCardAdjustment?[pace.redCardAdjustment.homeRemaining,pace.redCardAdjustment.awayRemaining].map(v=>v*remaining/cardHorizon):rates.map(v=>v*remaining);
     // Accept only fresh same-score observations when the provider reports a score.
     const data=(game.soccerLiveData||[game.soccerEvents,game.soccerStats]).filter(d=>fresh(d,now,360000)&&(!d.observation||d.observation.home===game.homeScore&&d.observation.away===game.awayScore));
-    const rows=globalThis.MatchdaySoccerEvents?.pickStats(data,now)||{},used=[];
+    const statData=data.flatMap(d=>Array.isArray(d.parts)?d.parts:[d]).filter(d=>fresh(d,now,360000)&&(!d.observation||d.observation.home===game.homeScore&&d.observation.away===game.awayScore));
+    const rows=globalThis.MatchdaySoccerEvents?.pickStats(statData,now)||{},used=[];
     const pair=key=>rows[key]&&!rows[key].stale&&sides.every(s=>Number.isFinite(rows[key][s]));
     const sot=pair('onTarget'),shots=pair('shots'),xg=pair('xg');
     if(xg||sot||shots){
