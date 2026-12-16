@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Matchday \u2014 Kalshi Focus",
-  "version": "1.78.3",
+  "version": "1.78.5",
   "minimum_chrome_version": "120",
   "description": "Hide basketball on Kalshi. A simple sidebar for Soccer, NFL, NCAA Football, Hockey, Tennis and optional NBA scores, favorites and upcoming games.",
   "permissions": [
@@ -78,10 +78,15 @@
         "visibility.js",
         "filter.js",
         "tracking.js",
-        "position-watch.js"
+        "position-watch.js",
+        "soccer-caution.js",
+        "soccer-caution-page.js",
+        "context.js",
+        "league-ranks-page.js"
       ],
       "css": [
-        "filter.css"
+        "filter.css",
+        "soccer-caution-page.css"
       ],
       "run_at": "document_start",
       "all_frames": true,

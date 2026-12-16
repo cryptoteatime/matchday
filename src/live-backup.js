@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const ROOT='https://site.api.espn.com/apis/site/v2/sports/';
-  const soccer={'Peru Liga 1':'per.1','Peruvian Liga 1':'per.1','Europa League':'uefa.europa','Conference League':'uefa.europa.conf','Saudi Pro League':'ksa.1','Australia A League':'aus.1','Bundesliga 2':'ger.2','Belgian Pro League':'bel.1','Liga MX':'mex.1','Argentina Primera Division':'arg.1','Ecuador LigaPro':'ecu.1','Liga Portugal':'por.1',EPL:'eng.1','English Premier League':'eng.1',Championship:'eng.2','La Liga':'esp.1','La Liga 2':'esp.2','Serie A':'ita.1',Bundesliga:'ger.1','German Bundesliga':'ger.1','Ligue 1':'fra.1','Ligue 2':'fra.2',Eredivisie:'ned.1','Primeira Liga':'por.1','Greece Super League':'gre.1','Brasileiro Serie A':'bra.1',MLS:'usa.1','AFC Champions League':'afc.champions','AFC Champions League Elite':'afc.champions','AFC Champions League Two':'afc.cup','Chinese Super League':'chn.1','China Super League':'chn.1','EFL Championship':'eng.2','EFL League One':'eng.3','EFL League Two':'eng.4','English National League':'eng.5','Scottish Premiership':'sco.1','Serie B':'ita.2','Indian Super League':'ind.1','Colombian Liga DIMAYOR':'col.1','South African Premiership':'rsa.1','Champions League':'uefa.champions'};
+  const soccer={'Peru Liga 1':'per.1','Peruvian Liga 1':'per.1','Europa League':'uefa.europa','Conference League':'uefa.europa.conf','Saudi Pro League':'ksa.1','Saudi Professional League':'ksa.1','Saudi Premier League':'ksa.1','Roshn Saudi League':'ksa.1','Australia A League':'aus.1','Bundesliga 2':'ger.2','Belgian Pro League':'bel.1','Liga MX':'mex.1','Argentina Primera Division':'arg.1','Ecuador LigaPro':'ecu.1','Liga Portugal':'por.1',EPL:'eng.1','English Premier League':'eng.1',Championship:'eng.2','La Liga':'esp.1','La Liga 2':'esp.2','Serie A':'ita.1',Bundesliga:'ger.1','German Bundesliga':'ger.1','Ligue 1':'fra.1','Ligue 2':'fra.2',Eredivisie:'ned.1','Primeira Liga':'por.1','Greece Super League':'gre.1','Brasileiro Serie A':'bra.1',MLS:'usa.1','AFC Champions League':'afc.champions','AFC Champions League Elite':'afc.champions','AFC Champions League Two':'afc.cup','Chinese Super League':'chn.1','China Super League':'chn.1','EFL Championship':'eng.2','EFL League One':'eng.3','EFL League Two':'eng.4','English National League':'eng.5','Scottish Premiership':'sco.1','Serie B':'ita.2','Indian Super League':'ind.1','Colombian Liga DIMAYOR':'col.1','South African Premiership':'rsa.1','Champions League':'uefa.champions'};
   const alias={asterastripoli:'asterastripolis',alahlisaudi:'alahli',tractortabriz:'tractor',washington:'was',wsh:'was',lar:'la',jac:'jax',arz:'ari'};
   const identity=name=>{const key=MatchdayContext.identity(String(name||'').replace(/\bSt\.$/,'State'));return alias[key]||key;};
   // Explicit competition-scoped spellings, never substring/fuzzy matches.
@@ -229,5 +229,5 @@
     }
     return {enrich,cached,getMatch,compare,timeline,personnel,details};
   }
-  globalThis.MatchdayLiveBackup=Object.freeze({create,plan,matchEvent,board,choose,slim});
+  globalThis.MatchdayLiveBackup=Object.freeze({create,plan,teamMatches,matchEvent,board,choose,slim});
 })();

@@ -351,3 +351,7 @@ article.fifteen-card.supported.model-gap { border-color:#b5a2ff; box-shadow:inse
 .nba-availability .availability-status { font-size: 9px; float: right; margin-left: 4px; }
 .availability-status.is-out { color: #ff5370; }.availability-status.is-uncertain { color: #ffd166; }.availability-status.is-available { color: #49dfaa; }
 .nba-availability small { color: #8b8b98; font-size: 9px; }
+
+.soccer-caution { margin-top:7px; padding:5px 7px; border-left:2px solid #ffac63; border-radius:3px; background:#292014; color:#e7bd8d; display:grid; gap:3px; font-size:9px; }.soccer-caution strong { font-weight:600; color:#ffc27d; }.soccer-caution span { font-size:8px; }
+
+.league-rank{display:inline-block;font:600 .62em ui-monospace,monospace;color:#a9b8d3;vertical-align:middle;margin-left:.35em;white-space:nowrap}

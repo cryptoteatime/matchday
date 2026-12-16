@@ -30,6 +30,8 @@ allowedReports.add('reports/verification-1.78.0.md');
 allowedReports.add('reports/verification-1.78.1.md');
 allowedReports.add('reports/verification-1.78.2.md');
 allowedReports.add('reports/verification-1.78.3.md');
+allowedReports.add('reports/verification-1.78.4.md');
+allowedReports.add('reports/verification-1.78.5.md');
 function collect(v,key=''){
   if(typeof v==='string'&&/key|token|secret|pem/i.test(key)&&v.length>=12)privateValues.add(v);
   else if(v&&typeof v==='object')for(const [k,value] of Object.entries(v))collect(value,k);

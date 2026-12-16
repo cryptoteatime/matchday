@@ -49,6 +49,7 @@
           const k=key(m),old=saved[k],fresh=old&&now()-old.at<(old.data?.ok?(old.data.partial?5*60000:6*3600000):30*60000);
           if(!fresh&&budget>0){budget--;let data;try{data=await lookup(m,game.sport);}catch{}saved[k]={at:now(),data:data?.ok?data:null};}
           const data=saved[k]?.data;
+          if(game.sport==='soccer')game.soccerScoringProfile=globalThis.MatchdaySoccerCaution?.profile(m,game,data,now())||null;
           if(game.sport==='tennis')game.tennisPrior=tennisPrior(data,now());
           else {game.scoringPrior=teamPrior(m,game,data,now());if(game.sport==='soccer')game.redCardStrength=game.scoringPrior;}
         }
