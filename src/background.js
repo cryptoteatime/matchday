@@ -1,4 +1,4 @@
-importScripts('score-cache.js','updates.js','forecast-controls.js','sidebar-check.js','sports-research-plan.js','sports-research.js','research-candidate.js','research-math.js','research-review.js','blue-review.js','fifteen-indicators.js','fifteen-research.js','fifteen-history.js','blue-indicator-plan.js','blue-indicator-math.js','blue-indicator-review.js','paper-export.js','fifteen.js','fifteen-view.js','blue-observer.js','fifteen-wire.js','fifteen-stream.js','fifteen-bridge.js','soccer-events.js','soccer-coverage.js','sports.js','soccer-model.js','hockey-model.js','winner-research.js','prediction-log.js','prediction-archive.js','forecast.js','feed-checks.js','settings.js','tennis.js','markets.js','tracking.js','tennis-context.js','context.js','live-backup.js','additional-feeds.js','hockey-feed.js','comparison.js','nba-availability.js','streams.js','polymarket-streams.js','portfolio.js','tim-streams.js','livetv.js','atp-streams.js','watch-catalog.js','sofascore.js','sofa-window.js');
+importScripts('panel-launcher.js','score-cache.js','updates.js','forecast-controls.js','sidebar-check.js','sports-research-plan.js','sports-research.js','research-candidate.js','research-math.js','research-review.js','blue-review.js','fifteen-indicators.js','fifteen-research.js','fifteen-history.js','blue-indicator-plan.js','blue-indicator-math.js','blue-indicator-review.js','paper-export.js','fifteen.js','fifteen-view.js','blue-observer.js','fifteen-wire.js','fifteen-stream.js','fifteen-bridge.js','soccer-events.js','soccer-coverage.js','sports.js','soccer-model.js','hockey-model.js','winner-research.js','prediction-log.js','prediction-archive.js','forecast.js','feed-checks.js','settings.js','tennis.js','markets.js','tracking.js','tennis-context.js','context.js','live-backup.js','additional-feeds.js','hockey-feed.js','comparison.js','nba-availability.js','streams.js','polymarket-streams.js','portfolio.js','tim-streams.js','livetv.js','atp-streams.js','watch-catalog.js','sofascore.js','sofa-window.js');
 const updates=MatchdayUpdates.create({storage:chrome.storage.local,fetch:(...args)=>fetch(...args),version:chrome.runtime.getManifest?.().version||'1.76.0'});
 const sidebarCheck=typeof chrome.runtime.getContexts==='function'?MatchdaySidebarCheck.broker(chrome.runtime):null;
 const fifteen=MatchdayFifteen.create({fetch:(url,options)=>portfolio.marketData?portfolio.marketData(url,options):fetch(url,options),storage:chrome.storage.local});
@@ -68,7 +68,8 @@ const fifteenStream=MatchdayFifteenStream.create({Socket:PriceSocket,auth:()=>po
 }});
 MatchdayPaperExport.listen({runtime:chrome.runtime,exportData:async mode=>{if(mode==='checks'){const data=MatchdayPaperExport.checks(await fifteenHistory.comparisonRecords());data.summary.blueIndicatorComparison=await blueIndicatorReview.status();return data;}const data=await fifteenHistory.report(true);data.summary.comparison=await researchReview.status({includeEvidence:true});data.summary.blueComparison=await blueReview.status({includeEvidence:true});data.summary.blueIndicatorComparison=await blueIndicatorReview.status({includeEvidence:true});data.summary.feed={...fifteen.status?.(),stream:{...fifteenStream.status(),bridge:PriceSocket.status?.()}};return data;}});
 chrome.webRequest?.onSendHeaders.addListener(d=>fifteenStream.observeHandshake(d),{urls:['wss://external-api-ws.kalshi.com/trade-api/ws/v2'],types:['websocket']},['requestHeaders','extraHeaders']);
-chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(console.error);
+chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: false }).catch(console.error);
+const panelLauncher=MatchdayPanelLauncher.create({action:chrome.action,windows:chrome.windows,tabs:chrome.tabs,sidePanel:chrome.sidePanel,runtime:chrome.runtime,storage:chrome.storage.local});
 const BASE = 'https://api.elections.kalshi.com/trade-api/v2';
 let discovery = [];
 let milestoneInventory = [];
@@ -531,14 +532,16 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if(sidebarCheck?.handle(message,sender,respond))return true;
   if(sender.id===chrome.runtime.id&&sender.url===chrome.runtime.getURL('monitor.html')&&message?.type==='matchday:monitor-tick'){sportsTick();Promise.allSettled([historyTick(),blueTick()]).then(()=>respond({ok:true}));return true;}
   const ownSidebar = sender.id === chrome.runtime.id && sender.url === chrome.runtime.getURL('sidebar.html');
+  if(ownSidebar&&message?.type==='matchday:companion-view'){panelLauncher.isCompanion(sender).then(companion=>respond({ok:true,companion})).catch(()=>respond({ok:false}));return true;}
+  if(ownSidebar&&message?.type==='matchday:companion-navigate'){panelLauncher.navigate(sender,message.url).then(opened=>respond({ok:true,opened})).catch(()=>respond({ok:false}));return true;}
   if(ownSidebar&&message?.type==='matchday:updates'){(message.check===true?updates.check({force:true}):updates.read()).then(data=>respond({ok:true,...data})).catch(()=>respond({ok:false}));return true;}
   if(ownSidebar&&message?.type==='matchday:fifteen-watch'){
     if(message.visible===false){priceLease=0;ensureMonitor();respond({ok:true});return;}
     ensureMonitor(true);
     fifteenStream.watch(fifteen.snapshot()?.rows||[],{until:priceLease}).then(()=>respond({ok:true})).catch(()=>respond({ok:false}));return true;
   }
-  if(ownSidebar&&!sender.tab&&message?.type==='matchday:fifteen-snapshot'){respond({ok:true,frame:fifteenWire.snapshot()});return;}
-  if(ownSidebar&&!sender.tab&&message?.type==='matchday:blue-observations'&&Array.isArray(message.rows)&&message.rows.length<=80){fifteenHistory.recordBlue(message.rows).then(recorded=>respond({ok:true,recorded})).catch(()=>respond({ok:false}));return true;}
+  if(ownSidebar&&(!sender.tab||panelLauncher.owns(sender))&&message?.type==='matchday:fifteen-snapshot'){respond({ok:true,frame:fifteenWire.snapshot()});return;}
+  if(ownSidebar&&(!sender.tab||panelLauncher.owns(sender))&&message?.type==='matchday:blue-observations'&&Array.isArray(message.rows)&&message.rows.length<=80){fifteenHistory.recordBlue(message.rows).then(recorded=>respond({ok:true,recorded})).catch(()=>respond({ok:false}));return true;}
   if(ownSidebar&&message?.type==='matchday:price-watches'&&Array.isArray(message.rows)&&message.rows.length<=80){fifteenHistory.recordWatches(message.rows).then(recorded=>respond({ok:true,recorded})).catch(()=>respond({ok:false}));return true;}
   if(ownSidebar&&message?.type==='matchday:fifteen-quotes'){
     ensureMonitor(true);

@@ -12,6 +12,8 @@ A clean checkout/release has no account configuration, API credentials, holdings
 | --- | --- |
 | Preferences, favorites, tracking and forecast configuration | Extension `chrome.storage.local`; no cloud sync |
 | Provider cache, original timestamps, quotas and cooldowns | Local storage, preserved across reloads |
+| Companion window/source IDs and window bounds | Extension local storage; only the owned companion and launching Kalshi app are reused |
+| Companion filters, search and list scroll | Extension-origin localStorage; native panels keep separate view state |
 | Optional sports API keys | Local extension storage; request authentication only to their intended provider |
 | Kalshi signing key material | Non-exportable Web Crypto key in extension-origin IndexedDB; not ordinary content-script storage |
 | Portfolio connection/status and minimal holdings metadata | Local storage; no account credentials in diagnostics |

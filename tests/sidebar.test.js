@@ -68,6 +68,8 @@ test('sidebar filters approved sports, pins and saves favorites, navigates the c
   assert.equal(w.document.querySelectorAll('article').length,2);
   w.document.querySelector('article a').click();await tick();
   assert.equal(navigations.length,1);assert.match(navigations[0].url,/^https:\/\/kalshi.com\//);
+  const opened=[];w.chrome.tabs.getCurrent=async()=>({id:99});w.chrome.tabs.create=async options=>opened.push(options);w.document.querySelector('article a').click();await tick();assert.equal(navigations.length,1,'companion must not navigate itself');assert.equal(opened.length,1);assert.match(opened[0].url,/^https:\/\/kalshi.com\//);
+  const routed=[];w.chrome.runtime.sendMessage=async m=>{if(m.type==='matchday:companion-navigate'){routed.push(m.url);return {ok:true,opened:true};}return {ok:true,games,fetchedAt:Date.now()};};const matchLink=w.document.querySelector('article a');matchLink.click();await tick();matchLink.target='_blank';matchLink.click();await tick();assert.equal(routed.length,2,'normal and new-tab Kalshi links both route to the PWA');assert.equal(opened.length,1);const stream=w.document.querySelector('article a.watch-link');stream.click();await tick();assert.equal(routed.length,2);assert.equal(opened.length,2,'external stream keeps its normal new-tab behavior');w.chrome.runtime.sendMessage=async()=>({ok:false,error:'Scores unavailable.'});
   fail=true;w.document.getElementById('refresh').click();await tick();
   assert.match(w.document.querySelector('.error').textContent,/last update/);
   assert.equal(w.document.querySelectorAll('.pace-strip').length,1,'a failed request keeps the last still-fresh estimate');

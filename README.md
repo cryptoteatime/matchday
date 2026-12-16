@@ -42,6 +42,8 @@ Requires **Chrome or Brave 120+** with Chromium's side panel API. Safari and Fir
 4. Pin Matchday's **M** icon and click it to open the side panel.
 5. Refresh existing Kalshi tabs once to activate the content scripts.
 
+In a Kalshi app/PWA window, the toolbar opens a reusable Matchday companion window. The companion remembers its size, position, filters and list scroll. Kalshi links for every sport and 15m return to the app window that launched it; external streams open normally. Normal browser windows keep the native side panel.
+
 ```sh
 git clone https://github.com/cryptoteatime/matchday.git
 ```

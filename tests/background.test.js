@@ -174,7 +174,7 @@ test('public-data requests respect Retry-After and do not retry early during a l
   const FakeDate=class extends Date {static now(){return now;}};
   const context=vm.createContext({Date:FakeDate,URLSearchParams,AbortSignal,console,setTimeout:(fn,ms)=>{waits.push(ms);now+=ms;fn();},fetch:async()=>{
     calls++;return calls===1||long?{ok:false,status:429,headers:{get:()=>long?'120':'2'}}:{ok:true,json:async()=>({ok:true})};
-  },chrome:{storage:{local:{get:async()=>({})},onChanged:{addListener(){}}},sidePanel:{setPanelBehavior:async()=>{}},alarms:{create(){},onAlarm:{addListener(){}}},runtime:{onInstalled:{addListener(){}},onStartup:{addListener(){}},onMessage:{addListener(){}}}}});
+  },chrome:{storage:{local:{get:async()=>({})},onChanged:{addListener(){}}},sidePanel:{setPanelBehavior:async()=>{}},alarms:{create(){},onAlarm:{addListener(){}}},runtime:{getURL:n=>'chrome-extension://test/'+n,onInstalled:{addListener(){}},onStartup:{addListener(){}},onMessage:{addListener(){}}}}});
   context.importScripts=(...names)=>names.forEach(n=>vm.runInContext(source(n),context));vm.runInContext(source('background.js'),context);
   assert.equal((await context.get('/events?tickers=TEST')).ok,true);assert.deepEqual(waits,[2000]);assert.equal(calls,2);
   long=true;await assert.rejects(context.get('/events?tickers=TEST'),/rate-limiting/);assert.equal(calls,3);

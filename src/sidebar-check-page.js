@@ -1,6 +1,10 @@
 (() => {
   'use strict';
-  if(window!==window.top||location.href!=='https://kalshi.com/#matchday-check')return;
+  if(window!==window.top)return;
+  chrome.runtime.onMessage?.addListener((message,sender,respond)=>{
+    if(message?.type==='matchday:companion-location'&&sender.id===chrome.runtime.id&&!sender.tab)respond({kalshi:location.origin==='https://kalshi.com'});
+  });
+  if(location.href!=='https://kalshi.com/#matchday-check')return;
   const panel=document.createElement('section');panel.id='matchday-sidebar-check';panel.setAttribute('aria-label','Matchday sidebar check');
   panel.style.cssText='position:fixed;inset:12px;z-index:2147483647;background:#101014;color:#ddd;padding:20px;overflow:auto;font:14px/1.5 monospace;border:1px solid #555;border-radius:10px';
   const title=document.createElement('h1');title.textContent='Matchday sidebar check';const button=document.createElement('button');button.textContent='Refresh check';const output=document.createElement('pre');output.id='matchday-sidebar-check-result';output.textContent='Checking…';panel.append(title,button,output);document.documentElement.append(panel);

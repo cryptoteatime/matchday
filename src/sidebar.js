@@ -8,6 +8,21 @@
   let tracking=MatchdayTracking.normalize();
   let favorites = [], preferences = normalize(), sport = 'all', view = 'games', settingsOpen = false, settingsTab = 'general';
   let games = [], busy = false, fetchedAt = 0, error = '', errorDetail = '', staleTimer;
+  let companionView=false,companionScroll=null,companionSaved='';
+  function saveCompanionView(){
+    if(!companionView||companionScroll!==null)return;
+    const value=JSON.stringify({schema:1,sport,view,fifteen:fifteenMode,sort:$('sort').value,query:$('fifteen-search').value.slice(0,100),scroll:Math.round($('games').scrollTop)});
+    if(value===companionSaved)return;try{localStorage.setItem('matchdayCompanionView',value);companionSaved=value;}catch{}
+  }
+  function restoreCompanionScroll(){if(companionScroll!==null&&($('games').querySelector('article')||(fifteenMode?fifteenData?.checkedAt:fetchedAt))){$('games').scrollTop=companionScroll;companionScroll=null;}saveCompanionView();}
+  async function restoreCompanionView(){
+    try{if(!await chrome.tabs?.getCurrent?.())return;const r=await chrome.runtime.sendMessage({type:'matchday:companion-view'});if(r?.companion!==true)return;companionView=true;const v=JSON.parse(localStorage.getItem('matchdayCompanionView'));if(v?.schema!==1)return;
+      if(['all',...SPORTS.map(s=>s.id)].includes(v.sport))sport=v.sport;if(['games','favorites','entered','combos'].includes(v.view))view=v.view;fifteenMode=v.fifteen===true;
+      if([...$('sort').options].some(o=>o.value===v.sort))$('sort').value=v.sort;if(typeof v.query==='string')$('fifteen-search').value=v.query.slice(0,100);if(Number.isFinite(v.scroll)&&v.scroll>=0)companionScroll=Math.min(100000,v.scroll);
+    }catch{}
+  }
+  window.addEventListener('pagehide',saveCompanionView);
+
   let fifteenData=null,fifteenBusy=false,fifteenError='',fifteenAttempt=0,fifteenTimer,fifteenMode=false,fifteenMeta={},fifteenFavorites=[],fifteenFavoriteMigration=false,fifteenPaintAt=0,fifteenChartViews={},chartSave=Promise.resolve();
   let fifteenReadingOrder=null,fifteenOrderScope='',fifteenPointerCard=null,fifteenForceOrder=false,fifteenWasScrolled=false;
   const fifteenState=globalThis.MatchdayFifteenView?.createState?.();
@@ -449,7 +464,7 @@
     drainEventQueue();
   }
   $('games').addEventListener('scroll',()=>{
-    clearTimeout(eventScrollTimer);eventScrollTimer=setTimeout(preloadEvents,120);
+    clearTimeout(eventScrollTimer);eventScrollTimer=setTimeout(()=>{preloadEvents();saveCompanionView();},120);
     if(fifteenMode){const scrolled=$('games').scrollTop>8;if(fifteenWasScrolled&&!scrolled){fifteenForceOrder=true;scheduleRender();}fifteenWasScrolled=scrolled;}
   },{passive:true});
   $('games').addEventListener('pointerover',event=>{fifteenPointerCard=event.target.closest?.('[data-fifteen-card]')||null;});
@@ -640,7 +655,7 @@
       if(focus.id)$(focus.id)?.focus({preventScroll:true});
       if(focus.fifteen)([...document.querySelectorAll('[data-fifteen-market]')].find(a=>a.dataset.fifteenMarket===focus.fifteen)||document.querySelector('[data-view="fifteen"]'))?.focus({preventScroll:true});
       if(focus.view)document.querySelector(`[data-view="${focus.view}"]`)?.focus({preventScroll:true});
-      return;
+      restoreCompanionScroll();return;
     }
     fifteenReadingOrder=null;fifteenOrderScope='';fifteenWasScrolled=false;
     const candidates = games.filter(g=>!preferences.hiddenSports.includes(g.sport) && (sport==='all'||g.sport===sport) && (view==='combos'?g.comboEligible===true:tracking.entered.includes(g.id)||tracking.exited.includes(g.id)||MatchdayMarkets.include(g,preferences)) && (g.live || g.paused || ((preferences.showUpcoming||tracking.entered.includes(g.id)) && (g.future===true||Date.parse(g.start)>Date.now()))));
@@ -671,7 +686,7 @@
     else if(focus.sport) document.querySelector(`[data-sport="${focus.sport}"]`)?.focus({preventScroll:true});
     else if(focus.view) document.querySelector(`[data-view="${focus.view}"]`)?.focus({preventScroll:true});
     Promise.resolve().then(preloadEvents);
-    recordDisplayed(sorted);
+    recordDisplayed(sorted);restoreCompanionScroll();
   }
   function receiveScores(data,allowEqual=false){
     if(!Array.isArray(data?.games)||!Number.isFinite(data.fetchedAt)||data.fetchedAt<fetchedAt||data.fetchedAt===fetchedAt&&!allowEqual)return false;
@@ -721,9 +736,10 @@
   });
   document.addEventListener('click',async event=>{
     const anchor = event.target.closest('a[href]');
-    if(anchor) {event.preventDefault();const href=anchor.href,target=anchor.target;if(anchor.closest('.stream-menu')){const game=games.find(g=>g.id===anchor.dataset.streamGame);if(game){const options=MatchdayStreams.alternatives(game),item=[...options.matched,...options.directories].find(item=>item.url===anchor.href&&item.label===anchor.dataset.streamProvider);if(item)selectedStreams.set(game.id,item.label);}closeStreams();render();}if(target==='_blank')await chrome.tabs.create({url:href});else await chrome.tabs.update({url:href});return;}
+    if(anchor) {event.preventDefault();const href=anchor.href,target=anchor.target;if(anchor.closest('.stream-menu')){const game=games.find(g=>g.id===anchor.dataset.streamGame);if(game){const options=MatchdayStreams.alternatives(game),item=[...options.matched,...options.directories].find(item=>item.url===anchor.href&&item.label===anchor.dataset.streamProvider);if(item)selectedStreams.set(game.id,item.label);}closeStreams();render();}const ownTab=await chrome.tabs.getCurrent?.();if(ownTab&&/^https:\/\/(?:www\.)?kalshi\.com\//i.test(href)){try{const r=await chrome.runtime.sendMessage({type:'matchday:companion-navigate',url:href});if(r?.opened)return;}catch{}}if(target==='_blank'||ownTab)await chrome.tabs.create({url:href});else await chrome.tabs.update({url:href});return;}
     const button = event.target.closest('button');
     if(!button) return;
+    if(companionView&&(button.dataset.sport||button.dataset.view))companionScroll=null;
     if(button.id==='fifteen-reorder'){fifteenForceOrder=true;$('games').scrollTop=0;render();}
     else if(button.dataset.chartAction){
       const key=button.dataset.chartKey,action=button.dataset.chartAction;
@@ -803,7 +819,7 @@
   $('fifteen-search').addEventListener('keydown',event=>{if(event.key==='Escape'&&event.target.value){event.preventDefault();event.stopPropagation();event.target.value='';render();}});
   $('sort').addEventListener('change',render);
   chrome.storage.local.get(['matchdayFavorites','matchdayPreferences','matchdayTracking','matchdayDataKeys','matchdayPortfolioStatus','matchdayFifteenFavorites','matchdayChartViews','matchdayFifteenView','matchdaySettingsTab']).then(async values=>{
-    await globalThis.MatchdayForecastControls?.ready;
+    await globalThis.MatchdayForecastControls?.ready;await restoreCompanionView();
     favorites=Array.isArray(values.matchdayFavorites)?values.matchdayFavorites.filter(x=>typeof x==='string'):[];
     fifteenChartViews=globalThis.MatchdayFifteenView?.chartViews(values.matchdayChartViews)||{};
     fifteenFavoriteMigration=values.matchdayFifteenFavorites?.schema===1;

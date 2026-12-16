@@ -5,6 +5,7 @@ Use after every logical edit. Check affected rows against the mapped tests; befo
 ## Required behavior
 
 - [ ] **Filtering:** basketball stays hidden across Kalshi navigation, discovery, lists and search. Soccer, NFL, NCAA football, hockey and tennis remain available. Settings control visibility. Unchecking Basketball enables NBA discovery, its top-row tab and All/Favorites/Entered/Combos cards; rechecking hides them. Default remains hidden, with no NBA discovery requests. NBA uses 12-minute quarters and pts/min.
+- [ ] **PWA launch:** disable automatic native action opening. Only verified normal windows enter the native panel under the toolbar gesture; app/popup/unknown windows reuse an owned companion. Kalshi links route to the exact launching app tab after rechecking its window, URL and ownership; external links and normal-sidebar navigation retain their behavior. Closed/repurposed sources fall back to a new tab. Remember owned companion normal bounds through close/reopen and restarts; reject minimized/foreign/invalid geometry and fall back safely if a display disappears. Companion filters/search/list scroll persist separately from native-panel state. Preserve storage, links, updates and strict document ownership; never navigate or adopt user tabs. Map to `tests/panel-launcher.test.js`, background/sidebar and private ticket regressions.
 - [ ] **Navigation:** top-row sports and 15m tabs; All, Favorites, Entered and Combos below. No redundant Live/Favorites section headings or sorting/polling banners.
 - [ ] **Settings:** General, Data, Forecasts, Portfolio and History tabs retain their relevant fields and values, without execution controls. Opening General does not query provider checks or history; History loads local reports.
 - [ ] **Appearance:** black/gray with restrained neon, transparent logo corners, orange badge, red LIVE. Compact Compare/stream controls; no redundant market links or explanatory card bloat.
@@ -314,3 +315,20 @@ Use after every logical edit. Check affected rows against the mapped tests; befo
 - [x] Exact NBA matchup/team identity, one shared two-minute keyless league cache, persistent source/note timestamps and cooldowns, missing/conflicting/stale reports and safe text rendering are covered. Report updates do not change weights, keys, forecast/archive inputs or public read-only scope.
 - [x] Focused suite: 40 passed. Background reports do not block scores, refresh after TTL and survive restart without new requests; hidden NBA makes no injury requests. Rendered Compare updates preserve history nodes, scroll and collapsed reports. Full package and clean public-index checkout: 679 passed each; personal overlay: 176 passed. Public audit: 266 files; eight protected and 85 build hashes matched.
 - [x] Actual installed 1.78.0 NBA Compare showed Nets/Pistons injury names, status, reason, original note dates and ESPN time beside existing history. New live status transitions and actual closed-sidebar/restart cases were not observed and are distinguished from tests in verification-1.78.0.md.
+
+## 1.78.1 safe PWA launch
+
+- [x] Reviewed guarded native launch, owned single companion, restart reuse, normal sidebar behavior, companion link navigation and strict personal ticket document ownership. No cache reset, new polling, permissions, keys or weight changes.
+- [x] Full package: 686 public checks; personal overlay: 177 checks. Eight protected hashes matched. Installed 1.78.1 PWA launch/reuse/minimize-restore and normal native sidebar observed, with automatic refreshes and no new crash report. User confirmed the view. Restart/navigation-away and private ticket cases are fixture-only; see verification-1.78.1.md.
+
+## 1.78.2 companion links
+
+- [x] Reviewed exact original app tab/window routing, owned companion sender checks, restored app focus, external-link behavior, stale source fallback and persisted launch origin. No new permissions, timers, model/key changes or feed requests.
+- [x] Final package: 691 public checks; personal overlay: 177 checks. Eight protected hashes matched. Actual 1.78.2 companion soccer and 15m links navigated the original Kalshi PWA while preserving the companion. Initial live URL-redaction fallback was corrected using the existing top-frame reader, with no new permission. Other routing cases are regression-tested; see verification-1.78.2.md.
+
+## 1.78.3 companion persistence
+
+- [x] Reviewed shared routing for all supported sports and 15m, durable owned normal-window bounds, safe missing-display fallback and companion-only view/filter/search/scroll persistence. No new permissions/feed requests or model/key/cache changes.
+- [x] Final package: 697 public tests; personal overlay: 177 tests. Eight protected hashes matched. Actual 1.78.3 saved the user-selected placement; both close/reopen and extension reload/reopen matched all four position/size values exactly and retained Hockey. Hockey link opened the same Kalshi PWA. Initial default placement was reported by the user and is distinguished from final proof; other fixture-only cases are documented in verification-1.78.3.md.
+
+- [x] 1.78.3 public release preparation: clean public-index package passed 697 tests and privacy audit; ZIP source entries matched the tested public source. Private directories remain untracked and eight protected hashes unchanged. Release digest is recorded in verification-1.78.3.md.

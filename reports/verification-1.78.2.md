@@ -1,0 +1,11 @@
+# Matchday 1.78.2 verification
+
+Kalshi links in the owned companion return to the exact app tab that launched it. The saved companion entry adds only source tab/window IDs. Navigation requires an owned top-level companion sender, HTTPS Kalshi frontend URL and a still-valid non-incognito app/popup source containing the captured Kalshi tab. Closed/moved/repurposed source tabs fall back to opening a new browser tab. Other providers and normal side-panel navigation retain their behavior. No new permissions, timers, feed requests, keys, forecasts or storage-clearing migrations.
+
+Final public package: 691/691 tests passed; personal overlay: 177/177 passed. Eight protected source/configuration hashes matched. Public audit verifies packaged source against the public index; private files remain excluded.
+
+Loaded 1.78.2 was observed in Brave. After activating the corrected build and refreshing only the Kalshi PWA page reader, opening Matchday from that PWA captured its source. At 08:46–08:48 ET on December 16, clicking Richards Bay vs Orlando Pirates in the actual companion navigated the Kalshi native app to that exact soccer market. Opening the companion again and clicking BTC in 15m navigated the same Kalshi app to its 09:00 BTC round. The companion retained its extension document and remained usable. The temporary extension-management tab and DevTools were closed. No Buy, cashout, key or settings action was performed.
+
+Normal sidebar navigation, external streams, closed/repurposed source fallback, foreign senders and worker restart routing are regression-tested. Those cases were not newly exercised live in this update. Original feed ages, caches, archives and settings remain untouched.
+
+First installed test caught a fallback to a browser tab: Brave exposes PWA window IDs/type but redacts Kalshi tab URLs without a separate permission. Use the existing Kalshi top-frame content reader to confirm origin, without requesting a broader tabs permission. This reader adds no page UI, timer or feed request; only the owning extension background may ask it. The first reload also left an old native-sidebar context-invalidated error at chrome://newtab; it was inspected without clearing diagnostics or storage.
