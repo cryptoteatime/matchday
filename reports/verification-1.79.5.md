@@ -1,0 +1,19 @@
+# Matchday 1.79.5 strict color window
+
+The user reported blue and purple before two minutes. Source review distinguishes base assessments from rendered colors: 1.79.4 already gated blue/Tracking/badge/blue recording, but deliberately converted early Ready candidates to purple. This release gates the shared card renderer before either supported color is emitted: 120001 ms is neutral, 120000 ms is eligible subject to existing confirmation/freshness. Legacy ready flags cannot override it. Early color priority is removed along with the color. Model outputs, weights, tracking direction, research records, original timestamps, caches and quotas are unchanged. No claim is made that an actual early-blue bug was reproduced in 1.79.4.
+
+Added direct independent renderer-path regressions for ready/model highlights and strengthened both-direction exact-boundary and legacy-state tests. Existing favorite/order/scroll/DOM regressions now expect neutral cards before the window. Natural live rendering, packaging and personal checks are pending.
+
+A fresh local compact export was obtained through the actual personal sidebar using native Save, then its dialog was promptly dismissed. Raw records and research outputs remain private. Reviewed confirmed original signal-time model-3 quotes and frozen EMA/Stoch/volume comparisons offline; no live weight or API setting changed. Quotes are not fills or account profits. Forecast review details are kept in the private local report rather than distributed with source.
+
+Initial full suite: 760/761 passed. A fixed Dec 16 standings fixture used the real wall clock in Compare and expired overnight; its VM clock now consistently matches its declared fixture clock. No provider or production freshness rule changed. Initial personal run also found an incorrect relative source path when copying the new boundary test; corrected it to the installed extension path. Failures are retained here rather than omitted.
+
+
+Final source tests: 761 passed, zero failures/skips. Personal installed-source suite: 180 passed. The clock repair was narrowed to the single fixed-date fixture; an initial global frozen clock exposed a different dynamic-time fixture and was corrected before the passing full run. Protected eight model/config hashes unchanged; source-only ZIP has 85 matching production entries. No raw export/private capability is packaged.
+
+Agent reloaded through its own secondary-monitor Extensions window; native output showed 1.79.5 and explicit Reloaded status. Opened its actual native side panel and selected 15m All. At 21:41:41 ET, the actual cards showed 3:19 remaining with no Ready/Model gap labels; screenshot visually confirmed neutral regular cards while entered XRP retained its green border. This verifies active pre-window suppression, not an exact millisecond live-boundary observation. Inside-window natural verification pending.
+
+
+At 21:43:04 ET in the same closing round, native AX showed 1:56 remaining and one Ready HYPE card; screenshot confirmed the blue border, with green entered XRP above it. No input changed markets, favorites or trades. The agent-owned background checker then authenticated SIDE_PANEL version 1.79.5: 23 rendered/23 expected cards, pass true. Closed the temporary checker and the owned review window. This observes neutral before the window and a natural blue inside it; the exact 120001/120000 ms transition remains test evidence, and natural purple inside the window was not observed.
+
+Final public audit passed across 301 indexed files. Source-only ZIP SHA-256: 072b53c06da7c481219ea342d92f2c56452260b06690e71e22d9504d45aeed6a. Initial index/ZIP audit mismatch was corrected by staging the reviewed public changes; no private files staged or published. README and the current checklist now state both colors share the final-120-second limit. Historical prior-version reports retain their original early-purple descriptions.

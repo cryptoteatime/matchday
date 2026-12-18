@@ -1,0 +1,17 @@
+# Matchday 1.79.2 verification
+
+The initial authenticated background checker read the actual native SIDE_PANEL, without navigating working tabs. It reported 1.79.0; the incorrect Liverpool Premier League #4 was still on Burnley Women/Liverpool. Correct independent ranks remained for Palace #20 / Sunderland #17 and Majadahonda #19 (Primera Federación) / Osasuna #12 (LaLiga). This was an activation failure, not proof of the 1.79.1 correction. The temporary diagnostic tab was closed.
+
+Limit blue display, retained tracking, badge counts and newly collected observations to the exact interval 0 < time remaining ≤120 seconds. Earlier strong candidates remain purple. The shared view/observer gate leaves fifteen.js and all probability/model controls unchanged. Existing historical early-blue records and pending archive retries retain their original values. No storage reset or new feed requests.
+
+Focused regressions: 146 passed, zero failures. Boundary tests exercise 120001ms versus 120000ms, both directions, settlement, legacy early-blue restart proof, renderer/badge/observer agreement, original prices/indicator retries, and stable card/scroll behavior. The first focused run caught three old early-blue expectations; these were updated to the requested window and rerun.
+
+Full source packaging: 748 public checks passed, zero failures/skips. Rebuilt personal overlay: 179 passed. Eight protected model/config hashes match the pre-maintenance baseline, including fifteen.js and forecast-controls.js. The 85 ZIP members match src exactly; SHA-256 `92dea135681a144e8d957418caf260c3b9721bc38febe4214fe37b8897aa69b6`. Source and personal manifests both read 1.79.2. Privacy audit passed for 298 indexed files, with no private credentials/paths/exports. git diff --check HEAD passed. Installed activation observations pending. Actual live color boundary and women's-rank correction have not yet been observed in 1.79.2.
+
+A second background read after building 1.79.2 still observed actual SIDE_PANEL 1.79.0 and the old Liverpool badge. The user was asked to reload the specifically named personal extension and confirm 1.79.2; native controls remain unavailable from prior attempts, and the background connector cannot click Reload. No working tabs were navigated. Both temporary diagnostic tabs were closed.
+
+## Activated actual-sidebar verification
+
+After the user's next reload, an agent-owned temporary background tab at the authenticated checker observed native SIDE_PANEL version 1.79.2. Burnley Women vs Liverpool had no rank badges: the men's Premier League #4 was removed rather than replaced with an unsupported women's rank. The legitimate men's Liverpool #4 / Bournemouth #11 pair remained. Both independent ranks also remained for Majadahonda #19 (Primera Federación) / Osasuna #12 (LaLiga), Palace #20 / Sunderland #17, Hoek #14 / Alkmaar #5, PSV Eindhoven #1 / Vitesse #16, and Sporting CP #3 / Atletico CP #2. The separate source league labels remained intact. Soccer list was visible; Compare was not open.
+
+The checker used only the agent-owned diagnostic tab; no user tab navigation, native input, filter changes, provider-key changes or weight changes. The temporary tab was closed immediately after verification. This supersedes the activation blocker above. No natural live 15m color transition was observed during this soccer-only read; strict 2:00 timing remains verified by public/personal boundary and rendering regressions.

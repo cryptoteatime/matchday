@@ -26,7 +26,7 @@
   let fifteenData=null,fifteenBusy=false,fifteenError='',fifteenAttempt=0,fifteenTimer,fifteenMode=false,fifteenMeta={},fifteenFavorites=[],fifteenFavoriteMigration=false,fifteenPaintAt=0,fifteenChartViews={},chartSave=Promise.resolve();
   let fifteenReadingOrder=null,fifteenOrderScope='',fifteenPointerCard=null,fifteenForceOrder=false,fifteenWasScrolled=false;
   const fifteenState=globalThis.MatchdayFifteenView?.createState?.();
-  globalThis.MatchdaySidebarCheck?.attach({runtime:chrome.runtime,document,state:()=>({forecasts:!document.hidden&&settingsOpen&&settingsTab==='forecasts',active:!document.hidden&&fifteenMode&&!settingsOpen&&!comparison&&view==='games'&&!MatchdayFifteenView.searchKey($('fifteen-search').value),ready:!!fifteenData&&!fifteenError&&Date.now()>=fifteenData.checkedAt&&Date.now()-fifteenData.checkedAt<=30000,rows:fifteenState?.inspect?.()||[]})});
+  globalThis.MatchdaySidebarCheck?.attach({runtime:chrome.runtime,document,state:()=>({soccer:!document.hidden&&!fifteenMode&&!settingsOpen&&view==='games'&&(comparison?games.find(g=>g.id===comparison.id)?.sport==='soccer':['all','soccer'].includes(sport)),hockey:!document.hidden&&!fifteenMode&&!settingsOpen&&view==='games'&&(comparison?games.find(g=>g.id===comparison.id)?.sport==='hockey':['all','hockey'].includes(sport)),forecasts:!document.hidden&&settingsOpen&&settingsTab==='forecasts',active:!document.hidden&&fifteenMode&&!settingsOpen&&!comparison&&view==='games'&&!MatchdayFifteenView.searchKey($('fifteen-search').value),ready:!!fifteenData&&!fifteenError&&Date.now()>=fifteenData.checkedAt&&Date.now()-fifteenData.checkedAt<=30000,rows:fifteenState?.inspect?.()||[]})});
   const fifteenWire=MatchdayFifteenWire.receiver();let wireRecovery,wireRecoveryAt=0;
   function receiveFifteenWire(frame){if(fifteenWire.seen(frame))return true;const data=fifteenWire.accept(frame);if(!data)return false;acceptFifteen(data);if(fifteenMode&&!settingsOpen)scheduleRender();return true;}
   function recoverFifteenWire(){
@@ -400,14 +400,12 @@
   }
   function soccerCaution(g){
     const info=globalThis.MatchdaySoccerCaution?.summary(g);if(!info||(!info.saudi&&!info.high.length&&!info.open.length))return '';
-    const teams=info.high.length?info.high:info.open.length?info.open:info.teams;
-    const label=info.high.length?'High scoring':info.open.length?'Goal-heavy games':'Scoring';
-    const recent=t=>t.recentScored!==null&&(t.recentScored>=2||t.recentScored+t.recentAllowed>=3.5);
-    const stats=teams.map(t=>`${t.name} · ${(recent(t)?t.recentScored:t.scored).toFixed(1)} scored / ${(recent(t)?t.recentAllowed:t.allowed)?.toFixed(1)??'—'} allowed${recent(t)?' (last 5)':''}`).join(' · '),details=teams.map(t=>`${t.name}: ${t.scored.toFixed(2)} scored${t.allowed!==null?', '+t.allowed.toFixed(2)+' allowed':''} per game over ${t.played} completed games. ${t.recentScored!==null?'Last 5: '+t.recentScored.toFixed(2)+' scored, '+t.recentAllowed.toFixed(2)+' allowed per game. ':''}${t.scope}; through ${t.through}.`).join(' ');
-    return `<div class="soccer-caution">${info.saudi?'<strong>⚠ Saudi league · Keep stakes small</strong>':''}${stats?`<span title="${escape(details+' High scoring: at least 2 goals scored/game; goal-heavy: at least 3.5 combined scored/allowed. Season or last 5 completed games; historical averages, not a prediction.')}"${!info.saudi?' class="scoring-warning"':''}>${label}: ${escape(stats)}</span>`:info.saudi?'<span>Scoring history unavailable</span>':''}</div>`;
+    const teams=info.saudi?info.teams:info.high.length?info.high:info.open;
+    const stats=teams.map(t=>{const label=t.scored>=2?'⚠ High scoring: ':t.allowed!==null&&t.scored+t.allowed>=3.5?'Goal-heavy: ':'';const opponent=t.scored>=2?t.opponent:null,matchup=opponent?` · vs ${opponent.name} #${opponent.rank}/${opponent.leagueSize}`:'';const details=`${t.scope}; ${t.played} ${t.includesLive?'league games; table checked '+new Date(t.at).toLocaleTimeString():'completed games; through '+t.through}. Season goals/game: ${t.scored.toFixed(2)} scored / ${t.allowed?.toFixed(2)??'—'} allowed. ${t.recentScored!==null?'Last 5: '+t.recentScored.toFixed(2)+' scored / '+t.recentAllowed.toFixed(2)+' allowed.':''}${opponent?'Opponent is in the bottom quarter of '+opponent.league+': #'+opponent.rank+' of '+opponent.leagueSize+'.':''}`;return `<span title="${escape(details)}">${escape(label+t.name)} · ${t.scored.toFixed(1)} scored / ${t.allowed?.toFixed(1)??'—'} allowed${escape(matchup)}</span>`;}).join('');
+    return `<div class="soccer-caution">${info.saudi?'<strong>⚠ Saudi league · Keep stakes small</strong>':''}${stats||'<span>Scoring history unavailable</span>'}</div>`;
   }
-  function rankBadge(rank,league){
-    return rank&&Number.isInteger(rank.rank)&&rank.rank>0?`<small class="league-rank" title="${escape(league||'League')} · ${escape(rank.points)} pts · ${escape(rank.played)} played · ESPN">#${rank.rank}</small>`:'';
+  function rankBadge(rank,league,source='ESPN'){
+    return rank&&Number.isInteger(rank.rank)&&rank.rank>0?`<small class="league-rank" title="${escape(rank.league||league||'League')}${rank.conference?' · '+escape(rank.conference.name)+' conference #'+escape(rank.conference.rank):''}${rank.division?' · '+escape(rank.division.name)+' division #'+escape(rank.division.rank):''} · ${escape(rank.points)} pts · ${escape(rank.played)} played · ${escape(rank.source||source)}">#${rank.rank}</small>`:'';
   }
   function matchTitle(g) {
     const parts=String(g.title).split(/(\s+(?:at|vs\.?|@)\s+)/i);
@@ -416,7 +414,7 @@
     const home=Number.isInteger(g.homeIndex)?g.homeIndex:/\s(?:at|@)\s/i.test(g.title)?1:0;
     const icon=name=>`<span class="home-team-icon" role="img" aria-label="Home team: ${escape(name)}" title="Home team"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 7 8 2l6 5M4 6v8h3v-4h2v4h3V6"/></svg></span>`;
     const ranks=globalThis.MatchdayLeagueRanks?.usable(g.leagueRanks)?g.leagueRanks:null;
-    return `<span class="team-name">${escape(parts[0])}${rankBadge(ranks?.teams[0],ranks?.league)}${home===0?icon(parts[0]):''}</span>${escape(parts[1])}<span class="team-name">${escape(parts[2])}${rankBadge(ranks?.teams[1],ranks?.league)}${home===1?icon(parts[2]):''}</span>`;
+    return `<span class="team-name">${escape(parts[0])}${rankBadge(ranks?.teams[0],ranks?.league,ranks?.source)}${home===0?icon(parts[0]):''}</span>${escape(parts[1])}<span class="team-name">${escape(parts[2])}${rankBadge(ranks?.teams[1],ranks?.league,ranks?.source)}${home===1?icon(parts[2]):''}</span>`;
   }
   function yellowCardRow(g) {
     const data=eventData(g);if(g.sport!=='soccer'||!data?.ok)return '';
@@ -583,7 +581,7 @@
     data={...data,teams:(data.teams||[]).map(t=>({...t,recent:Array.isArray(t.recent)?t.recent:[],interruptions:Array.isArray(t.interruptions)?t.interruptions:[]}))};
     if(data.kind==='tennis')return tennisComparison(data);
     const teams=Array.isArray(data.teams)?data.teams:[];
-    return `${data.notice?`<p class="comparison-note">${escape(data.notice)}</p>`:''}${comparisonInfo(data)}<div class="team-columns">${teams.map(t=>`<section class="team-context"><h3>${escape(t.name)}${rankBadge(t.leagueRank,t.leagueRankLabel)}</h3><p class="context-scope">${escape(t.scope||'Available data')}${Number.isInteger(t.played)&&t.played>0?' · '+t.played+' played':''}</p>${t.record?`<strong class="context-record">${escape(t.record)}</strong><small>${escape(t.recordLabel)}</small>`:''}${Number.isFinite(t.averageFor)||Number.isFinite(t.averageAgainst)?`<dl><div><dt>Scored / game</dt><dd>${decimal(t.averageFor)}</dd></div><div><dt>Allowed / game</dt><dd>${decimal(t.averageAgainst)}</dd></div></dl>`:''}${soccerContext(t)}${t.recent.length?`<h4>Last ${t.recent.length}</h4><ol class="recent-results">${t.recent.map(g=>`<li><span class="result-${escape(g.result||(g.for>g.against?'W':g.for<g.against?'L':'D'))}">${escape(g.result||(g.for>g.against?'W':g.for<g.against?'L':'D'))}</span><strong>${g.for}–${g.against}</strong><span title="${escape(g.opponent)}">${escape(g.opponent)}</span><time>${shortDate(g.date)}</time></li>`).join('')}</ol>`:''}${t.through?`<p class="context-through">Through ${shortDate(t.through)}</p>`:''}${data.sport==='basketball'?`<div data-nba-availability="${teams.indexOf(t)}">${nbaAvailabilityMarkup(t.availability)}</div>`:''}${Array.isArray(t.injuries)?`<details class="injuries"><summary>Reported injuries (${t.injuries.length})</summary>${t.injuries.length?t.injuries.map(p=>`<p><strong>${escape(p.name)}</strong><span>${escape(p.status)}${p.description?' · '+escape(p.description):''}</span></p>`).join(''):'<p>No players listed in this report. Availability is unconfirmed.</p>'}</details>`:''}</section>`).join('')}</div>${matchContextEvents(data.matchEvents)}${data.sport==='basketball'?'':`<p class="comparison-note injury-notice">${escape(data.injuryNotice||'Injury reports unavailable')}</p>`}<div class="context-sources">${(data.sources||[]).map(s=>`<div><a href="${escape(s.url)}" target="_blank" rel="noopener">${escape(s.name)} ↗</a><span class="${s.stale?'source-stale':''}">${s.stale?'Older / cached data':s.backup?'Backup feed':s.cached?'Cached':'Loaded'} · ${shortDate(s.fetchedAt)}${s.updated?' · File updated '+shortDate(s.updated):''}</span></div>`).join('')}</div>`;
+    return `${data.notice?`<p class="comparison-note">${escape(data.notice)}</p>`:''}${comparisonInfo(data)}<div class="team-columns">${teams.map(t=>`<section class="team-context"><h3>${escape(t.name)}${rankBadge(t.leagueRank,t.leagueRankLabel,t.leagueRankSource)}</h3><p class="context-scope">${escape(t.scope||'Available data')}${Number.isInteger(t.played)&&t.played>0?' · '+t.played+' played':''}</p>${t.record?`<strong class="context-record">${escape(t.record)}</strong><small>${escape(t.recordLabel)}</small>`:''}${Number.isFinite(t.averageFor)||Number.isFinite(t.averageAgainst)?`<dl><div><dt>Scored / game</dt><dd>${decimal(t.averageFor)}</dd></div><div><dt>Allowed / game</dt><dd>${decimal(t.averageAgainst)}</dd></div></dl>`:''}${soccerContext(t)}${t.recent.length?`<h4>Last ${t.recent.length}</h4><ol class="recent-results">${t.recent.map(g=>`<li><span class="result-${escape(g.result||(g.for>g.against?'W':g.for<g.against?'L':'D'))}">${escape(g.result||(g.for>g.against?'W':g.for<g.against?'L':'D'))}</span><strong>${g.for}–${g.against}</strong><span title="${escape(g.opponent)}">${escape(g.opponent)}</span><time>${shortDate(g.date)}</time></li>`).join('')}</ol>`:''}${t.through?`<p class="context-through">Through ${shortDate(t.through)}</p>`:''}${data.sport==='basketball'?`<div data-nba-availability="${teams.indexOf(t)}">${nbaAvailabilityMarkup(t.availability)}</div>`:''}${Array.isArray(t.injuries)?`<details class="injuries"><summary>Reported injuries (${t.injuries.length})</summary>${t.injuries.length?t.injuries.map(p=>`<p><strong>${escape(p.name)}</strong><span>${escape(p.status)}${p.description?' · '+escape(p.description):''}</span></p>`).join(''):'<p>No players listed in this report. Availability is unconfirmed.</p>'}</details>`:''}</section>`).join('')}</div>${matchContextEvents(data.matchEvents)}${data.sport==='basketball'?'':`<p class="comparison-note injury-notice">${escape(data.injuryNotice||'Injury reports unavailable')}</p>`}<div class="context-sources">${(data.sources||[]).map(s=>`<div><a href="${escape(s.url)}" target="_blank" rel="noopener">${escape(s.name)} ↗</a><span class="${s.stale?'source-stale':''}">${s.stale?'Older / cached data':s.backup?'Backup feed':s.cached?'Cached':'Loaded'} · ${shortDate(s.fetchedAt)}${s.updated?' · File updated '+shortDate(s.updated):''}</span></div>`).join('')}</div>`;
   }
   function nbaAvailabilityMarkup(a){
     if(!a)return '<p class="context-scope">Availability unavailable</p>';
@@ -623,7 +621,17 @@
     render();$('comparison').scrollTop=0;$('compare-back').focus();
     let data;try{data=await chrome.runtime.sendMessage({type:'matchday:compare',gameId:id});}catch{data={ok:false,message:'Couldn’t load the free feeds. Try again later.'};}
     if(request!==comparisonRequest||comparison?.id!==id)return;
+    comparison.data=data;comparison.signature=undefined;
     $('comparison-content').innerHTML=`<h2 class="comparison-title">${escape(game.title)}</h2>${comparisonMarkup(compose(data))}`;
+    refreshSoccerComparison();
+  }
+  function refreshSoccerComparison(){
+    if(!comparison||comparison.data===undefined||!globalThis.MatchdayComparison)return;const g=games.find(g=>g.id===comparison.id);if(g?.sport!=='soccer')return;
+    const signature=JSON.stringify([g.stage,g.homeScore,g.awayScore,g.soccerStats,g.soccerEvents,g.soccerPage,g.leagueRanks]);if(comparison.signature===signature)return;comparison.signature=signature;
+    const content=$('comparison-content'),pane=$('comparison'),scroll=pane.scrollTop,focus=document.activeElement,teams=[...content.querySelectorAll('.team-context')],key=e=>teams.indexOf(e.closest('.team-context'))+':'+e.querySelector('summary')?.textContent,opened=new Set([...content.querySelectorAll('details[open]')].map(key));
+    const m={title:g.title,start_date:g.start,details:{league:g.league}},next=content.cloneNode(false);next.innerHTML=`<h2 class="comparison-title">${escape(g.title)}</h2>${comparisonMarkup(MatchdayComparison.compose(m,g,comparison.data))}`;
+    const freshTeams=[...next.querySelectorAll('.team-context')];for(const d of next.querySelectorAll('details'))d.open=opened.has(freshTeams.indexOf(d.closest('.team-context'))+':'+d.querySelector('summary')?.textContent);
+    patch(content,next);if(focus?.isConnected&&document.activeElement!==focus)focus.focus({preventScroll:true});pane.scrollTop=scroll;
   }
   function closeComparison() {
     const id=comparison?.id;comparison=null;comparisonRequest++;render();
@@ -634,6 +642,7 @@
     return list.length ? `<section class="game-group" aria-label="${ariaLabel}">${label ? `<h2 class="group-title">${label}</h2>` : ''}${list.map(gameRow).join('')}</section>` : '';
   }
   function render() {
+    refreshSoccerComparison();
     renderRequest=null;
     const focused = document.activeElement;
     const focus = {id:focused?.id,favorite:focused?.dataset.favorite,entered:focused?.dataset.entered,sport:focused?.dataset.sport,view:focused?.dataset.view,fifteen:focused?.dataset.fifteenMarket,events:focused?.closest('[data-soccer-events]')?.dataset.soccerEvents,stream:focused?.closest('[data-stream-options]')?.dataset.streamOptions};
@@ -723,7 +732,7 @@
     for(const pending of pendingEnrichment.splice(0))applyEnrichment(pending);
   }
   const pendingEnrichment=[];
-  const allowedExtras=new Set(['leagueRanks','scoringPrior','redCardStrength','tennisPrior','broadcast','polyBroadcast','timBroadcast','liveTvBroadcast','atpBroadcast','extraBroadcast','extraBroadcasts','soccerStats','soccerScoringProfile','soccerPersonnel','hockeyLive','nbaAvailability','comboEligible']);
+  const allowedExtras=new Set(['leagueRanks','scoringPrior','redCardStrength','tennisPrior','broadcast','polyBroadcast','timBroadcast','liveTvBroadcast','atpBroadcast','extraBroadcast','extraBroadcasts','soccerStats','soccerPage','soccerScoringProfile','soccerPersonnel','hockeyLive','nbaAvailability','comboEligible']);
   function applyEnrichment(data) {
     if(data.fetchedAt!==fetchedAt||!Array.isArray(data.patches))return;
     let changed=false;

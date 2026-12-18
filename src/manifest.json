@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Matchday \u2014 Kalshi Focus",
-  "version": "1.78.5",
+  "version": "1.79.7",
   "minimum_chrome_version": "120",
   "description": "Hide basketball on Kalshi. A simple sidebar for Soccer, NFL, NCAA Football, Hockey, Tennis and optional NBA scores, favorites and upcoming games.",
   "permissions": [
@@ -41,7 +41,8 @@
     "https://v1.hockey.api-sports.io/*",
     "https://v1.american-football.api-sports.io/*",
     "https://streameastol.cx/*",
-    "https://www.sofascore.com/*"
+    "https://www.sofascore.com/*",
+    "https://generativelanguage.googleapis.com/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -140,10 +141,13 @@
         "https://www.sofascore.com/",
         "https://www.sofascore.com/football",
         "https://www.sofascore.com/football/2*",
-        "https://www.sofascore.com/football/"
+        "https://www.sofascore.com/football/",
+        "https://www.sofascore.com/football/team/*"
       ],
       "js": [
+        "context.js",
         "sofascore.js",
+        "sofascore-standings.js",
         "sofascore-page.js"
       ],
       "run_at": "document_idle",

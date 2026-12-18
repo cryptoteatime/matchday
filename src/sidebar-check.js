@@ -10,20 +10,27 @@
     }catch{return null;}
   }
   function clean(value,now){
-    if(value?.schema!==1||!['checking','forecast-settings','not-15m-all','waiting-for-data'].includes(value.state)||!Number.isFinite(value.at)||value.at>now||now-value.at>5000||!/^\d+\.\d+\.\d+$/.test(value.version||''))return null;
+    if(value?.schema!==1||!['checking','forecast-settings','not-15m-all','waiting-for-data','soccer','hockey'].includes(value.state)||!Number.isFinite(value.at)||value.at>now||now-value.at>5000||!/^\d+\.\d+\.\d+$/.test(value.version||''))return null;
     const result={schema:1,version:value.version,at:value.at,state:value.state};
     if(value.state==='forecast-settings'){
       if(!['fifteen','soccer','hockey','nfl','ncaaf','tennis'].includes(value.forecastModel)||!['fields','invalid','helpLinked'].every(k=>Number.isInteger(value[k])&&value[k]>=0&&value[k]<=10)||value.invalid>value.fields||value.helpLinked>value.fields)return null;
       return {...result,forecastModel:value.forecastModel,fields:value.fields,invalid:value.invalid,helpLinked:value.helpLinked,apply:value.apply===true,reset:value.reset===true,pass:value.fields>0&&value.invalid===0&&value.helpLinked===value.fields&&value.apply===true&&value.reset===true};
+    }
+    if(value.state==='soccer'||value.state==='hockey'){
+      const short=(v,n)=>typeof v==='string'?v.slice(0,n):'',ranks=xs=>(Array.isArray(xs)?xs:[]).slice(0,2).filter(r=>/^#\d{1,2}$/.test(r?.text||'')).map(r=>({text:r.text,league:short(r.league,300)}));
+      const cards=(Array.isArray(value.cards)?value.cards:[]).slice(0,100).filter(r=>typeof r?.title==='string').map(r=>({title:short(r.title,240),ranks:ranks(r.ranks),warning:short(r.warning,600),visible:r.visible===true}));
+      const comparison=value.comparison&&typeof value.comparison.title==='string'?{title:short(value.comparison.title,240),teams:(value.comparison.teams||[]).slice(0,2).map(t=>({name:short(t.name,160),ranks:ranks(t.ranks),scope:short(t.scope,220),record:/^\d+–\d+–\d+$/.test(t.record||'')?t.record:null,stats:(t.stats||[]).slice(0,12).filter(s=>['Scored / game','Allowed / game','Score','On target','Total shots','Possession','Expected goals'].includes(s.name)&&/^[\d.%–— -]{1,30}$/.test(s.value||'')).map(s=>({name:s.name,value:s.value}))}))}:null;
+      return {...result,cards,comparison};
     }
     for(const key of counts){if(!Number.isInteger(value[key])||value[key]<0||value[key]>160)return null;result[key]=value[key];}
     result.pass=value.state==='checking'?result.rendered===result.expected&&['unavailableRendered','availableMissing','unexpected'].every(k=>result[k]===0):null;
     result.events=(Array.isArray(value.events)?value.events:[]).slice(-32).filter(e=>['disappeared','returned'].includes(e?.kind)&&/^[A-Z0-9/:]{1,20}$/.test(e.asset||'')&&Number.isFinite(e.at)&&e.at<=now).map(e=>({kind:e.kind,asset:e.asset,at:e.at}));
     return result;
   }
-  // Only sanitized public availability evidence leaves the extension. No UI,
+  // Only sanitized public availability evidence leaves the extension. Only bounded public soccer rank/stat labels are added. No
   // portfolio, favorites, probabilities, settings or arbitrary HTML is exposed.
-  function broker(runtime,{now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout,nonce=()=>crypto.randomUUID()}={}){
+  // An optional fixed source reader adds public soccer collection diagnostics.
+  function broker(runtime,{now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout,nonce=()=>crypto.randomUUID(),sources}={}){
     let pending=null,lastAt=-Infinity,flight;
     async function inspect(){
       if(pending)return pending.promise;
@@ -54,7 +61,7 @@
       }
       if(message?.type!==REQUEST||sender.id!==runtime.id||sender.frameId!==0||sender.origin&&sender.origin!=='https://kalshi.com'||!Number.isInteger(sender.tab?.id)||sender.url!==PAGE||sender.tab.url&&sender.tab.url!==PAGE)return false;
       if(!flight)flight=inspect().finally(()=>flight=undefined);
-      flight.then(respond).catch(()=>respond({ok:false,state:'inspection-unavailable'}));return true;
+      flight.then(async result=>respond(sources?{...result,soccer:await sources()}:result)).catch(()=>respond({ok:false,state:'inspection-unavailable'}));return true;
     }
     return {handle};
   }
@@ -66,6 +73,12 @@
       if(s.forecasts){
         const root=document.getElementById('settings-panel-forecasts'),fields=[...root.querySelectorAll('[data-forecast-field]')];
         return {schema:1,version:result.version,at,state:'forecast-settings',forecastModel:root.querySelector('#forecast-sport')?.value,fields:fields.length,invalid:fields.filter(f=>!f.validity.valid||f.value==='').length,helpLinked:fields.filter(f=>document.getElementById(f.getAttribute('aria-describedby'))?.textContent.trim()).length,apply:!!root.querySelector('#forecast-apply'),reset:!!root.querySelector('#forecast-reset')};
+      }
+      if(s.soccer||s.hockey){
+        const sport=s.soccer?'soccer':'hockey';
+        const ranks=root=>[...root.querySelectorAll('.league-rank')].slice(0,2).map(r=>({text:r.textContent,league:r.title})),compare=document.getElementById('comparison'),cards=[...document.querySelectorAll('#games article')].filter(n=>n.querySelector('.sport-'+sport)).slice(0,100).map(n=>({title:n.querySelector('h2')?.textContent||'',ranks:ranks(n),warning:n.querySelector('.soccer-caution')?.textContent||'',visible:!n.closest('[hidden]')}));
+        const comparison=compare&&!compare.hidden?{title:compare.querySelector('.comparison-title')?.textContent||'',teams:[...compare.querySelectorAll('.team-context')].slice(0,2).map(n=>({name:n.querySelector('h3')?.textContent||'',ranks:ranks(n),scope:n.querySelector('.context-scope')?.textContent||'',record:n.querySelector('.context-record')?.textContent||'',stats:[...n.querySelectorAll('dl > div')].slice(0,12).map(r=>({name:r.querySelector('dt')?.textContent||'',value:r.querySelector('dd')?.textContent||''}))}))}:null;
+        return {...result,state:sport,cards,comparison};
       }
       if(!s.active||s.ready===false){previous.clear();return result;}
       const pane=document.getElementById('games'),nodes=[...pane.querySelectorAll('[data-fifteen-card]')].filter(n=>{const style=document.defaultView.getComputedStyle(n);return !n.hidden&&style.display!=='none'&&style.visibility!=='hidden';}),visible=new Set(nodes.map(n=>n.dataset.fifteenCard));

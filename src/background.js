@@ -1,6 +1,6 @@
-importScripts('panel-launcher.js','soccer-caution.js','score-cache.js','updates.js','forecast-controls.js','sidebar-check.js','sports-research-plan.js','sports-research.js','research-candidate.js','research-math.js','research-review.js','blue-review.js','fifteen-indicators.js','fifteen-research.js','fifteen-history.js','blue-indicator-plan.js','blue-indicator-math.js','blue-indicator-review.js','paper-export.js','fifteen.js','fifteen-view.js','blue-observer.js','fifteen-wire.js','fifteen-stream.js','fifteen-bridge.js','soccer-events.js','soccer-coverage.js','sports.js','soccer-model.js','hockey-model.js','winner-research.js','prediction-log.js','prediction-archive.js','forecast.js','feed-checks.js','settings.js','tennis.js','markets.js','tracking.js','tennis-context.js','context.js','live-backup.js','league-ranks.js','additional-feeds.js','hockey-feed.js','comparison.js','nba-availability.js','streams.js','polymarket-streams.js','portfolio.js','tim-streams.js','livetv.js','atp-streams.js','watch-catalog.js','sofascore.js','sofa-window.js');
+importScripts('panel-launcher.js','soccer-caution.js','score-cache.js','updates.js','forecast-controls.js','sidebar-check.js','sports-research-plan.js','sports-research.js','research-candidate.js','research-math.js','research-review.js','blue-review.js','fifteen-indicators.js','fifteen-research.js','fifteen-history.js','blue-indicator-plan.js','blue-indicator-math.js','blue-indicator-review.js','paper-export.js','fifteen.js','fifteen-view.js','blue-observer.js','fifteen-wire.js','fifteen-stream.js','fifteen-bridge.js','soccer-events.js','soccer-coverage.js','sports.js','soccer-model.js','hockey-model.js','winner-research.js','prediction-log.js','prediction-archive.js','forecast.js','feed-checks.js','settings.js','tennis.js','markets.js','tracking.js','tennis-context.js','context.js','live-backup.js','league-ranks.js','additional-feeds.js','hockey-feed.js','comparison.js','nba-availability.js','streams.js','polymarket-streams.js','portfolio.js','tim-streams.js','livetv.js','atp-streams.js','watch-catalog.js','sofascore.js','sofascore-standings.js','sofa-window.js','gemini-clubs.js');
 const updates=MatchdayUpdates.create({storage:chrome.storage.local,fetch:(...args)=>fetch(...args),version:chrome.runtime.getManifest?.().version||'1.76.0'});
-const sidebarCheck=typeof chrome.runtime.getContexts==='function'?MatchdaySidebarCheck.broker(chrome.runtime):null;
+const sidebarCheck=typeof chrome.runtime.getContexts==='function'?MatchdaySidebarCheck.broker(chrome.runtime,{sources:async()=>({collector:await sofaHost.status(),...await sofaPages.inspect()})}):null;
 const fifteen=MatchdayFifteen.create({fetch:(url,options)=>portfolio.marketData?portfolio.marketData(url,options):fetch(url,options),storage:chrome.storage.local});
 let researchReview,blueReview,blueIndicatorReview;
 const fifteenHistory=MatchdayFifteenHistory.create({onResultsUpdated:changedIds=>{researchReview?.check();blueReview?.check({changedIds});blueIndicatorReview?.check({changedIds});},onBlueUpdated:changedIds=>{blueReview?.check({changedIds});blueIndicatorReview?.check({changedIds});},storage:chrome.storage.local});
@@ -25,7 +25,7 @@ sportsResearch.check().catch(()=>{});
 const comparisons = MatchdayContext.create({fetch:(...args)=>fetch(...args),storage:chrome.storage.local});
 const forecasts=MatchdayForecast.create({storage:chrome.storage.local});
 const feedChecks=MatchdayFeedChecks.create({fetch:(...args)=>fetch(...args),storage:chrome.storage.local});
-const leagueRanks=MatchdayLeagueRanks.create({resource:comparisons.resource});
+const leagueRanks=MatchdayLeagueRanks.create({resource:comparisons.resource,fallback:m=>sofaPages.ranksForGame(m)});
 const liveBackup = MatchdayLiveBackup.create({fetch:(...args)=>fetch(...args),storage:chrome.storage.local,historyResource:comparisons.resource});
 const hockeyFeed=MatchdayHockeyFeed.create({resource:comparisons.resource,liveBackup,storage:chrome.storage.local});
 const soccerCoverage=MatchdaySoccerCoverage.create({storage:chrome.storage.local,keyless:async m=>{
@@ -50,10 +50,11 @@ const liveTv=MatchdayLiveTV.create({fetch:(...args)=>fetch(...args),storage:chro
 const sofaHost=MatchdaySofaWindow.create({storage:chrome.storage.local,tabs:chrome.tabs,windows:chrome.windows,runtime:chrome.runtime});
 const sofaPages=MatchdaySofascore.create({storage:chrome.storage.local,tabs:sofaHost,runtime:chrome.runtime,publish:()=>{
   const entries=[];let scoreChanged=false;for(const m of discovery){const game=cache?.games.find(g=>g.id===m.id&&g.start===m.start_date);if(!game)continue;const before=JSON.stringify([game.score,game.elapsedMinutes,game.delayed,game.scoreSourceAt]);if(attachSofascore(m,game))entries.push({milestone:m,game});if(before!==JSON.stringify([game.score,game.elapsedMinutes,game.delayed,game.scoreSourceAt]))scoreChanged=true;}
-  if(entries.length)publishSupplements(entries,['soccerStats','soccerPage']);
+  if(entries.length)publishSupplements(entries,['soccerStats','soccerPage','leagueRanks']);
   if(scoreChanged&&cache){cache={...cache,fetchedAt:Math.max(Date.now(),cache.fetchedAt+1)};scoreRecovery.remember(cache);chrome.runtime.sendMessage?.({type:'matchday:scores-updated',...cache}).catch(()=>{});updateBadge(cache).catch(()=>{});}
 }});
-function attachSofascore(m,game){const score=sofaPages.scoreForGame(m,game);if(score)Object.assign(game,score);const page=sofaPages.forGame(m,game);if(!page)return Boolean(score);game.soccerPage=page;if(page.statsData){const merged=MatchdaySoccerCoverage.merge([game.soccerStats,page.statsData],Date.now());if(merged)game.soccerStats=merged;}return true;}
+const geminiClubs=MatchdayGeminiClubs.create({storage:chrome.storage.local,fetch:(...args)=>fetch(...args),remember:(m,refs)=>sofaPages.rememberClubs(m,refs)});
+function attachSofascore(m,game){if(game.sport!=='soccer')return false;const beforeRanks=JSON.stringify(game.leagueRanks),ranks=sofaPages.ranksForGame(m)||sofaPages.validateRanks(m,game.leagueRanks);if(ranks)game.leagueRanks=ranks;else delete game.leagueRanks;const ranksChanged=beforeRanks!==JSON.stringify(game.leagueRanks);const score=sofaPages.scoreForGame(m,game);if(score)Object.assign(game,score);const page=sofaPages.forGame(m,game);if(!page)return Boolean(score||ranks||ranksChanged);game.soccerPage=page;if(page.statsData){const merged=MatchdaySoccerCoverage.merge([game.soccerStats,page.statsData],Date.now());if(merged)game.soccerStats=merged;}return true;}
 const portfolio=MatchdayPortfolio.create({fetch:(...args)=>fetch(...args),storage:chrome.storage.local,bootstrap:async()=>{
   const response=await fetch(chrome.runtime.getURL('portfolio.local.json'),{credentials:'omit',cache:'no-store'});
   return response.ok?response.json():null;
@@ -280,6 +281,10 @@ function flushSupplements(){
 function applySupplements(game) {
   const saved=supplements.get(game.id);if(!saved||saved.start!==game.start)return;
   for(const field of extraFields){const item=saved.fields[field];if(item&&Date.now()-item.at>=0&&Date.now()-item.at<supplementTTL(field)){if(item.value===undefined)delete game[field];else game[field]=item.value;}}
+  if(game.sport==='soccer'&&game.leagueRanks&&typeof sofaPages!=='undefined'&&typeof discovery!=='undefined'){
+    const m=discovery.find(m=>m.id===game.id&&m.start_date===game.start)||{id:game.id,title:game.title,start_date:game.start,details:{league:game.league}};
+    const checked=sofaPages.validateRanks(m,game.leagueRanks);if(JSON.stringify(checked)!==JSON.stringify(game.leagueRanks)){if(checked)game.leagueRanks=checked;else delete game.leagueRanks;saved.fields.leagueRanks={...saved.fields.leagueRanks,value:checked};persistSupplements();}
+  }
 }
 function publishSupplements(entries,fields) {
   const patches=[];
@@ -469,7 +474,8 @@ async function load(force=false) {
   const recordable=games.filter(g=>!hidden.includes(g.sport)&&(entered.includes(g.id)||MatchdayMarkets.include(g,preferences)));
   if(deferBackup)updateBackupInBackground(backupMatches,backupOptions);
   updateHockeyInBackground(active,prefs,track,followed.matchdayFavorites||[]);
-  sofaPages.tick(active,{hidden,priority:[...entered,...(followed.matchdayFavorites||[])]}).catch(()=>{});
+  geminiClubs.tick(active.filter(e=>e.game.sport==='soccer').map(e=>({...e,missing:sofaPages.needsClubDiscovery(e.milestone)}))).catch(()=>{});
+  sofaPages.tick(active.map(e=>({...e,game:{...e.game,needsStandings:e.game.sport==='soccer'&&e.game.future&&(!e.game.leagueRanks?.teams?.every(t=>t&&Number.isInteger(t.rank))||!sofaPages.known(e.milestone))}})),{hidden,priority:[...entered,...(followed.matchdayFavorites||[])]}).catch(()=>{});
   if(prefs.liveBackup)soccerCoverage.tick(active,{hidden,priority:[...entered,...(followed.matchdayFavorites||[])]});
   predictionLog.record(recordable,{milestones:discovery}).then(()=>predictionLog.settle(lives,{checkedIds:predictionChecks})).catch(()=>{});
   return cache;
@@ -577,7 +583,11 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
     fifteenStream.stop();
     portfolio.disconnect().then(status=>{cache=undefined;respond({ok:true,status});}).catch(()=>respond({ok:false,status:{message:'Couldn’t disconnect. Try again.'}}));return true;
   }
-  if(message?.type==='matchday:sofa-permit'){sofaPages.permit(sender,message.nonce).then(ok=>respond({ok})).catch(()=>respond({ok:false}));return true;}
+  if(message?.type==='matchday:sofa-club'){sofaPages.receiveClub(message.data,sender,message.nonce).then(ok=>respond({ok})).catch(()=>respond({ok:false}));return true;}
+  if(message?.type==='matchday:sofa-progress'){sofaPages.progress(sender,message.nonce,message.stage).then(ok=>respond({ok})).catch(()=>respond({ok:false}));return true;}
+  if(message?.type==='matchday:sofa-ready'){sofaPages.readerReady(sender).then(job=>respond({job})).catch(()=>respond({job:null}));return true;}
+  if(message?.type==='matchday:sofa-permit'){sofaPages.permit(sender,message.nonce,message.wait===true).then(ok=>respond({ok})).catch(()=>respond({ok:false}));return true;}
+  if(message?.type==='matchday:sofa-standings'){sofaPages.receiveStandings(message.data,sender).then(ok=>respond({ok})).catch(()=>respond({ok:false}));return true;}
   if(message?.type==='matchday:sofa-page'){sofaPages.receive(message.data,sender,message.nonce).then(ok=>respond({ok})).catch(()=>respond({ok:false}));return true;}
   if(message?.type==='matchday:sofa-lookup'){sofaPages.lookup(message.data,sender,message.nonce).then(ok=>respond({ok})).catch(()=>respond({ok:false}));return true;}
   if(message?.type==='matchday:sofa-done'){sofaPages.done(sender,message.nonce).then(ok=>respond({ok})).catch(()=>respond({ok:false}));return true;}
@@ -633,12 +643,11 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
       if(sport==='soccer'){
         const profile=fragments.map(data=>MatchdaySoccerCaution.profile(milestone,game,data)).find(Boolean);
         if(profile){game.soccerScoringProfile=profile;publishSupplements([{milestone,game}],['soccerScoringProfile']);}
-        try{game.leagueRanks=await leagueRanks.get(milestone)||undefined;if(game.leagueRanks)publishSupplements([{milestone,game}],['leagueRanks']);}catch{}
       }
+      if(sport==='soccer'||sport==='hockey')try{game.leagueRanks=await leagueRanks.get(milestone)||undefined;if(game.leagueRanks)publishSupplements([{milestone,game}],['leagueRanks']);}catch{}
       let combined=MatchdayComparison.compose(milestone,game,...fragments);
       try{combined=await additionalFeeds.enrich(milestone,sport,combined);}catch{}
       const result=MatchdayComparison.compose(milestone,game,combined,...fragments);
-      if(game.leagueRanks)result.teams.forEach((t,i)=>{t.leagueRank=game.leagueRanks.teams[i];t.leagueRankLabel=game.leagueRanks.league;});
       return result;
     }).then(respond).catch(()=>respond({ok:false,message:'Comparison data is temporarily unavailable.'}));return true;
   }

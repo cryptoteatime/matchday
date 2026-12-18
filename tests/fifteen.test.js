@@ -108,7 +108,7 @@ test('one card per market shows both sides through the whole round; highlighted 
  const make=(name,strike,ask)=>{const market={...f.market(native(),time),id:'KXBTC15M-'+name+'-00',event:'KXBTC15M-'+name,title:name,strike,yesAsk:ask,noAsk:1-ask+.01};const chart={...f.chart(f.market(native(),time),data(f.market(native(),time),points(time,102)),time),event:market.event};return {market,chart};};
  const normal=make('A watched',102,.6),highlight=make('Z highlighted',100,.7),missing=make('B missing',100,.4);missing.chart=null;
  const html=v.markup({rows:[normal,missing,highlight],nextClose:close},time);
- assert.equal((html.match(/<article /g)||[]).length,3);assert.ok(html.indexOf('Z highlighted')<html.indexOf('A watched'));assert.match(html,/Ready/);assert.match(html,/Down 31¢/);assert.match(html,/5:00/);assert.match(html,/Asset data unavailable/);
+ assert.equal((html.match(/<article /g)||[]).length,3);assert.ok(html.indexOf('Z highlighted')<html.indexOf('A watched'));assert.doesNotMatch(html,/class="fifteen-card[^"]*(?:supported|model-gap)/);assert.doesNotMatch(html,/>Ready</);assert.match(html,/Down 31¢/);assert.match(html,/5:00/);assert.match(html,/Asset data unavailable/);
  const blank={...normal,market:{...normal.market,yesAsk:null,noAsk:null}};assert.match(v.markup({rows:[blank]},time),/Up <b>—/);assert.doesNotMatch(v.markup({rows:[blank]},time),/fifteen-card supported/);
 });
 
@@ -126,11 +126,11 @@ test('Treasury chart aliases match only their exact maturity and event',()=>{
   assert.ok(f.chart(m,{live_data:ld},at));assert.equal(f.chart(m,{live_data:{...ld,details:{...ld.details,asset:'US99Y'}}},at),null);assert.equal(f.chart(m,{live_data:{...ld,details:{...ld.details,event_ticker:'OTHER'}}},at),null);
  }
 });
-test('purple watch candidates lead ordinary favorites and become blue late while checks still pass',()=>{
+test('early candidates remain neutral below favorites and become blue only inside the window',()=>{
  const {MatchdayFifteen:f,MatchdayFifteenView:v}=setup(),early=close-300000;
  const m={...f.market(native({yes_ask_dollars:'.70',floor_strike:101.5}),early),title:'Highlighted'},c=f.chart(m,data(m,points(early,102)),early);
  const favorite={market:{...m,id:'KXBTC15M-FAVORITE-00',title:'Favorite',yesAsk:.99},chart:c};
- const markup=v.markup({rows:[{market:m,chart:c},favorite]},early,false,'',{favorites:[favorite.market.id]});assert.ok(markup.indexOf('data-fifteen-card="'+m.id)<markup.indexOf('data-fifteen-card="'+favorite.market.id));assert.match(markup,/supported model-gap/);
+ const markup=v.markup({rows:[{market:m,chart:c},favorite]},early,false,'',{favorites:[favorite.market.id]});assert.ok(markup.indexOf('data-fifteen-card="'+favorite.market.id)<markup.indexOf('data-fifteen-card="'+m.id));assert.doesNotMatch(markup,/class="fifteen-card[^"]*(?:supported|model-gap)/);
  assert.equal(f.assess(m,c,early).find(a=>a.side==='yes').highlight,'model');
  const fresh={...m,quoteAt:at},freshChart=f.chart(fresh,data(fresh,points(at,102.4)),at);
  assert.equal(f.assess(fresh,freshChart,at).find(a=>a.side==='yes').highlight,'ready');assert.doesNotMatch(v.markup({rows:[{market:fresh,chart:freshChart}]},at),/supported model-gap/);
@@ -221,13 +221,13 @@ test('rate limits slow future requests durably and preserve original cached data
  let feed=f.create(options);await assert.rejects(feed.read(),/rate-limited/);assert.equal(store.matchdayFifteenLimits.pacingMs,400);const count=calls;feed=f.create(options);await feed.ready;assert.equal(feed.status().pacingMs,400);clock+=1000;await assert.rejects(feed.read(),/rate-limited/);assert.equal(calls,count);
 });
 
-test('confirmed purple becomes blue at exactly two minutes without restarting confirmation, and gaps do not erase evidence',()=>{
+test('confirmed neutral candidate becomes blue at exactly two minutes without restarting confirmation, and gaps do not erase evidence',()=>{
  const {MatchdayFifteen:f,MatchdayFifteenView:v}=setup(),state=v.createState(),time=close-130000;
  const row=(t,value=102)=>{const m=f.market(native({yes_ask_dollars:'.70',floor_strike:101.5}),t);return {market:m,chart:f.chart(m,data(m,points(t,value)),t)};};
  let b=state.prepare({rows:[row(time)]},time);assert.equal(b.rows[0].ready,false);
  for(let i=1;i<5;i++){b=state.prepare({rows:[row(time)]},time+i*1000);assert.equal(b.rows[0].signal.count,1);assert.equal(b.rows[0].ready,false);}
- b=state.prepare({rows:[row(time+6000)]},time+6000);assert.equal(b.rows[0].ready,true);assert.match(v.markup(b,time+6000),/supported model-gap/);
- b=state.prepare(null,close-120001);assert.match(v.markup(b,close-120001),/supported model-gap/);
+ b=state.prepare({rows:[row(time+6000)]},time+6000);assert.equal(b.rows[0].ready,true);assert.doesNotMatch(v.markup(b,time+6000),/class="fifteen-card[^"]*(?:supported|model-gap)/);
+ b=state.prepare(null,close-120001);assert.doesNotMatch(v.markup(b,close-120001),/class="fifteen-card[^"]*(?:supported|model-gap)/);
  b=state.prepare(null,close-120000);assert.match(v.markup(b,close-120000),/tracking supported\"/);assert.doesNotMatch(v.markup(b,close-120000),/class="fifteen-card[^"]*model-gap/);
  b=state.prepare(null,time+20000);assert.equal(b.rows[0].ready,false);assert.equal(b.rows[0].signal.count,2);assert.doesNotMatch(v.markup(b,time+20000),/tracking supported/);
  b=state.prepare({rows:[row(time+21000,102.4)]},time+21000);assert.equal(b.rows[0].ready,true);
@@ -243,7 +243,7 @@ test('slow chart batches refill expired quotes without relabeling old charts or 
  const b=await feed.read();assert.equal(calls,3);assert.equal(b.rows[0].market.quoteAt,at+10000);assert.equal(b.rows[0].chart.receivedAt,at+10000);assert.equal(store.matchdayFifteenCache.entries['window:'+Math.floor(at/900000)+':'].at,at);
 });
 
-test('strong early opportunities become blue for Up and Down, with no change to the asset probability',()=>{
+test('strong early assessment stays an unchanged probability input for the purple watch screen',()=>{
  const {MatchdayFifteen:f}=setup(),time=close-300000,m=f.market(native({yes_ask_dollars:'.90',no_ask_dollars:'.90'}),time);
  for(const side of ['yes','no']){
   const c=f.chart(m,data(m,points(time,side==='yes'?102:98)),time),before=f.estimate(m,c,time),a=f.assess(m,c,time).find(a=>a.side===side);
@@ -253,14 +253,14 @@ test('strong early opportunities become blue for Up and Down, with no change to 
  }
 });
 
-test('early blue needs two strong independent checks, not old purple confirmations or cached responses',()=>{
+test('early strong candidates stay neutral despite repeated independent checks',()=>{
  const {MatchdayFifteen:f,MatchdayFifteenView:v}=setup(),time=close-300000,state=v.createState();
  const row=(t,value)=>{const m=f.market(native({yes_ask_dollars:'.70',floor_strike:101.35}),t);return {market:m,chart:f.chart(m,data(m,points(t,value)),t)};};
- state.prepare({rows:[row(time,102)]},time);let b=state.prepare({rows:[row(time+5000,102)]},time+5000);assert.match(v.markup(b,time+5000),/tracking supported model-gap/);
- const strong=row(time+10000,103);b=state.prepare({rows:[strong]},time+10000);assert.equal(b.rows[0].blueReady,false);assert.match(v.markup(b,time+10000),/tracking supported model-gap/);
+ state.prepare({rows:[row(time,102)]},time);let b=state.prepare({rows:[row(time+5000,102)]},time+5000);assert.doesNotMatch(v.markup(b,time+5000),/class="fifteen-card[^"]*(?:supported|model-gap)/);
+ const strong=row(time+10000,103);b=state.prepare({rows:[strong]},time+10000);assert.equal(b.rows[0].blueReady,false);assert.doesNotMatch(v.markup(b,time+10000),/class="fifteen-card[^"]*(?:supported|model-gap)/);
  b=state.prepare({rows:[strong]},time+11000);assert.equal(b.rows[0].signal.blueCount,1);
- b=state.prepare({rows:[row(time+15000,103)]},time+15000);assert.equal(b.rows[0].blueReady,true);assert.match(v.markup(b,time+15000),/class="fifteen-card tracking supported"/);
- b=state.prepare({rows:[row(time+20000,102)]},time+20000);assert.equal(b.rows[0].blueReady,false);assert.match(v.markup(b,time+20000),/tracking supported model-gap/);
+ b=state.prepare({rows:[row(time+15000,103)]},time+15000);assert.equal(b.rows[0].blueReady,false);assert.doesNotMatch(v.markup(b,time+15000),/class="fifteen-card[^"]*(?:supported|model-gap)/);assert.equal(v.readyCount(b,time+15000),0);assert.equal(v.blueObservation(b.rows[0],time+15000),null);
+ b=state.prepare({rows:[row(time+20000,102)]},time+20000);assert.equal(b.rows[0].blueReady,false);assert.doesNotMatch(v.markup(b,time+20000),/class="fifteen-card[^"]*(?:supported|model-gap)/);
 });
 
 test('fresh chart estimates are reused across quote changes, but freshness and contract identity are rechecked',()=>{
@@ -428,7 +428,7 @@ test('market contract-volume fields retain their own timestamps and cannot alter
 
 test('previously confirmed blue keeps tracking both directions after price catches up, without a new entry or badge',()=>{
  for(const comparison of ['greater_or_equal','less'])for(const side of ['yes','no']){
-  const {MatchdayFifteen:f,MatchdayFifteenView:v}=setup(),state=v.createState(),time=close-300000,value=(comparison==='less')===(side==='yes')?98:102;
+  const {MatchdayFifteen:f,MatchdayFifteenView:v}=setup(),state=v.createState(),time=close-120000,value=(comparison==='less')===(side==='yes')?98:102;
   const row=(t,ask=.70)=>{const m=f.market(native({strike_type:comparison,yes_ask_dollars:side==='yes'?String(ask):'.01',no_ask_dollars:side==='no'?String(ask):'.01'}),t);return {market:m,chart:f.chart(m,data(m,points(t,value)),t)};};
   state.prepare({rows:[row(time)]},time);let board=state.prepare({rows:[row(time+5000)]},time+5000);assert.equal(board.rows[0].blueReady,true);assert.equal(v.readyCount(board,time+5000),1);
   const prior=board.rows[0],probability=f.estimate(prior.market,prior.chart,time+5000),caught={...prior,market:{...prior.market,[side+'Ask']:1,quoteAt:time+6000}};
@@ -445,7 +445,7 @@ test('previously confirmed blue keeps tracking both directions after price catch
 });
 
 test('tracking blue clears on fresh weakness and cannot hide stale data, missing asks or closed rounds',()=>{
- const {MatchdayFifteen:f,MatchdayFifteenView:v}=setup(),time=close-300000,state=v.createState();
+ const {MatchdayFifteen:f,MatchdayFifteenView:v}=setup(),time=close-120000,state=v.createState();
  const row=(t,value=102,ask=.70)=>{const m=f.market(native({yes_ask_dollars:String(ask),no_ask_dollars:'.01'}),t);return {market:m,chart:f.chart(m,data(m,points(t,value)),t)};};
  state.prepare({rows:[row(time)]},time);state.prepare({rows:[row(time+5000)]},time+5000);let b=state.prepare({rows:[row(time+10000,102,1)]},time+10000);assert.match(v.markup(b,time+10000),/class="fifteen-card tracking blue-tracking"/);
  b=state.prepare(null,time+23000);assert.doesNotMatch(v.markup(b,time+23000),/class="fifteen-card[^"]*blue-tracking/);assert.equal(b.rows[0].blueTrack.sourceAt,time+10000);
@@ -457,7 +457,7 @@ test('tracking blue clears on fresh weakness and cannot hide stale data, missing
 });
 
 test('tracking proof survives a short restart but rejects changed contracts, versions, future times and expired evidence',()=>{
- const {MatchdayFifteen:f,MatchdayFifteenView:v}=setup(),time=close-300000,state=v.createState();
+ const {MatchdayFifteen:f,MatchdayFifteenView:v}=setup(),time=close-120000,state=v.createState();
  const row=(t,ask=.70)=>{const m=f.market(native({yes_ask_dollars:String(ask),no_ask_dollars:'.01'}),t);return {market:m,chart:f.chart(m,data(m,points(t,102)),t)};};
  state.prepare({rows:[row(time)]},time);state.prepare({rows:[row(time+5000)]},time+5000);state.prepare({rows:[row(time+6000,1)]},time+6000);const saved=JSON.parse(JSON.stringify(state.snapshot(time+6000)));
  const reopened=v.createState();let b=reopened.restore(saved,time+7000);assert.doesNotMatch(v.markup(b,time+7000),/class="fifteen-card[^"]*blue-tracking/);b=reopened.prepare({rows:[row(time+8000,1)]},time+8000);assert.match(v.markup(b,time+8000),/class="fifteen-card tracking blue-tracking"/);assert.equal(v.readyCount(b,time+8000),0);
@@ -495,7 +495,7 @@ test('the reported 90 percent model at a 97 cent same-side ask never qualifies o
   const model=(m,c,t)=>({...f.estimate(m,c,t),yes:side==='yes'?confidence:1-confidence});
   context.MatchdayFifteen={...f,estimate:model,assess:(m,c,t,e)=>f.assess(m,c,t,e||model(m,c,t))};
   const row=(t,ask=.9)=>{const m=f.market(native({yes_ask_dollars:side==='yes'?String(ask):'.01',no_ask_dollars:side==='no'?String(ask):'.01'}),t);return {market:m,chart:f.chart(m,data(m,points(t,side==='yes'?102:98)),t)};};
-  state.prepare({rows:[row(time)]},time);let board=state.prepare({rows:[row(time+1000)]},time+1000);assert.equal(v.readyCount(board,time+1000),1);
+  state.prepare({rows:[row(time)]},time);let board=state.prepare({rows:[row(time+1000)]},time+1000);assert.equal(v.readyCount(board,time+1000),close-time<=120000?1:0);
   confidence=.90;board=state.prepare({rows:[row(time+2000,.97)]},time+2000);assert.equal(v.readyCount(board,time+2000),0);assert.equal(board.rows[0].blueTrack,null);assert.doesNotMatch(v.markup(board,time+2000),/class="fifteen-card[^"]*(?:supported|blue-tracking)/);
  }
 });
@@ -551,4 +551,28 @@ test('Stoch RSI has known range/K/D values, resets smoothing at gaps and leaves 
  assert.equal(i.stochRsi(Array.from({length:40},(_,n)=>[n*minute,50])).length,0);assert.equal(i.stochRsi(source,0).length,0);
  const interrupted=[...source,...source.map(([t,v])=>[t+20*minute,v])];assert.deepEqual(JSON.parse(JSON.stringify(i.stochRsi(interrupted,3,2,2).slice(-2))),[[23*minute,50,null],[24*minute,25,37.5]]);
  assert.deepEqual(JSON.parse(JSON.stringify(i.stochRsi([...source,[4*minute,99],[NaN,1],[5*minute,101]],3,2,2))),JSON.parse(JSON.stringify(out)));
+});
+
+test('buyable displayed-side quotes lead 100-cent favorites and tracking without changing held positions or probabilities',()=>{
+ for(const side of ['yes','no']){
+  const c=setup(),f=c.MatchdayFifteen,v=c.MatchdayFifteenView,m=f.market(native(),at),chart=f.chart(m,data(m),at);
+  c.MatchdayFifteen={...f,assess:market=>[{side,ask:market.ask,probability:market.p,model:{ok:true,yes:side==='yes'?market.p:1-market.p},fresh:market.fresh!==false,supported:!!market.highlight,highlight:market.highlight}]};
+  const row=(id,ask,p=.99,highlight=null,extra={})=>({market:{...m,id,event:id,title:id,ask,p,highlight,...extra},chart,trackedSide:side});
+  const rows=[row('FULL',1),row('ROUND100',.9999),row('FULL-SAVED',1),row('BUY',.98,.96),row('BUY-999',.999,.97),row('HELD',1),row('LOW',.91,.85),row('BLUE',.94,.96,'ready'),row('STALE',.8,.995,null,{fresh:false}),row('NOQUOTE',null)];
+  const options={favorites:['FULL-SAVED'],portfolioReady:true,holdingsAt:at,enteredEvents:['HELD']},ids=()=>[...v.markup({rows},at,false,'',options).matchAll(/data-fifteen-card="([^"]+)"/g)].map(m=>m[1]);
+  const before=rows.map(r=>r.market.p);let order=ids();assert.equal(order[0],'HELD');assert.deepEqual(order.slice(1,5),['BLUE','BUY-999','BUY','LOW']);for(const id of ['FULL','ROUND100','FULL-SAVED','STALE','NOQUOTE'])assert.ok(order.indexOf(id)>order.indexOf('LOW'),`${side}: ${id}`);
+  rows.find(r=>r.market.id==='BUY').market.ask=1;order=ids();assert.ok(order.indexOf('BUY')>order.indexOf('LOW'));
+  rows.find(r=>r.market.id==='BUY').market.ask=.98;assert.deepEqual(ids().slice(1,5),['BLUE','BUY-999','BUY','LOW']);assert.deepEqual(rows.map(r=>r.market.p),before);
+ }
+});
+
+test('confirmed final-two-minute 96-99 cent candidates lead other buyable markets without promoting confidence alone',()=>{
+ for(const side of ['yes','no']){
+  const c=setup(),f=c.MatchdayFifteen,v=c.MatchdayFifteenView,m=f.market(native(),at),chart=f.chart(m,data(m),at);
+  c.MatchdayFifteen={...f,assess:market=>[{side,ask:market.ask,probability:market.p,model:{ok:true},fresh:true,supported:market.qualifies,highlight:market.qualifies?'ready':null}]};
+  const row=(id,ask,p,qualifies=true,extra={})=>({market:{...m,id,event:id,title:id,ask,p,qualifies,...extra},chart,trackedSide:side});
+  const rows=[row('CHEAPER',.95,.995),row('TOOEXPENSIVE',.991,.995),row('AT96',.96,.98),row('AT99',.99,.992),row('HIGH-ONLY',.99,.999,false),row('EARLY',.98,.995,true,{close:at+120001}),row('UNCONFIRMED',.98,.995)];rows.at(-1).ready=false;
+  const before=rows.map(r=>r.market.p),html=v.markup({rows},at),ids=[...html.matchAll(/data-fifteen-card="([^"]+)"/g)].map(m=>m[1]);
+  assert.deepEqual(ids.slice(0,2),['AT99','AT96']);assert.ok(ids.indexOf('CHEAPER')>1);assert.ok(ids.indexOf('TOOEXPENSIVE')>1);assert.ok(ids.indexOf('HIGH-ONLY')>1);assert.ok(ids.indexOf('EARLY')>1);assert.ok(ids.indexOf('UNCONFIRMED')>1);assert.deepEqual(rows.map(r=>r.market.p),before);
+ }
 });
